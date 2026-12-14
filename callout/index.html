@@ -461,9 +461,9 @@ async function renderUser(key) {
   const bd = el('div', 'flex flex-wrap gap-1.5 mt-3'); u.badges.forEach((x) => { const s = el('span', 'text-[11px] rounded-full border border-volt/30 bg-volt/10 px-2.5 py-1', x.name); s.title = x.desc; bd.append(s); }); head.append(bd);
   const acts = el('div', 'flex flex-wrap gap-2 mt-4');
   if (me && me.id !== u.id) { const c = el('a', 'rounded-xl bg-volt text-ink font-bold px-4 py-2 text-sm', '⚔️ Compare with me'); c.href = '#vs/' + encodeURIComponent(me.id) + '/' + encodeURIComponent(u.id); acts.append(c); }
-  const key = u.named ? u.name : u.id;
-  const sh = el('a', 'rounded-xl border border-line px-4 py-2 text-sm hover:border-volt/60', '↗ Share profile'); sh.href = xIntent(`${u.name} on CalloutCore: ${u.points} points · ${u.rank} 🎯 #dOckie`, `${SHARE}/u/${encodeURIComponent(key)}`); sh.target = '_blank'; sh.rel = 'noopener';
-  const sc = el('button', 'rounded-xl border border-line px-4 py-2 text-sm hover:border-volt/60', '🃏 Season card'); sc.onclick = () => seasonCard(key, u.name);
+  const ukey = u.named ? u.name : u.id;
+  const sh = el('a', 'rounded-xl border border-line px-4 py-2 text-sm hover:border-volt/60', '↗ Share profile'); sh.href = xIntent(`${u.name} on CalloutCore: ${u.points} points · ${u.rank} 🎯 #dOckie`, `${SHARE}/u/${encodeURIComponent(ukey)}`); sh.target = '_blank'; sh.rel = 'noopener';
+  const sc = el('button', 'rounded-xl border border-line px-4 py-2 text-sm hover:border-volt/60', '🃏 Season card'); sc.onclick = () => seasonCard(ukey, u.name);
   acts.append(sh, sc); head.append(acts);
   list.append(head, el('h3', 'text-[11px] uppercase tracking-[0.25em] text-zinc-500 mt-6 mb-2', 'Settled calls'));
   if (!u.history.length) list.append(el('p', 'text-sm text-zinc-500', 'Nothing settled yet.'));
