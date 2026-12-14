@@ -472,8 +472,9 @@ async function renderUser(key) {
 
 async function renderDuel(id, by) {
   const list = $('list'); list.className = 'block'; list.textContent = '';
-  const r = await api('/callout/api/duel?market=' + encodeURIComponent(id) + '&vs=' + encodeURIComponent(by));
+  const r = await api('/callout/api/duel?market=' + encodeURIComponent(id) + (by ? '&vs=' + encodeURIComponent(by) : ''));
   if (r.error) { list.append(el('p', 'text-zinc-400', r.error)); return; }
+  if (!r.challenger) { const g = el('div', 'grid sm:grid-cols-2 gap-3'); g.append(card(r.market, 0)); const bk = el('a', 'inline-block text-xs text-zinc-400 underline mt-3', '← all questions'); bk.href = '#'; list.append(g, bk); return; }
   const ban = el('div', 'rounded-3xl border border-volt/50 bg-volt/[.07] p-4 mb-3 flex items-center gap-3 rise');
   const t = el('div', 'min-w-0 flex-1');
   t.append(el('p', 'font-display font-extrabold', '⚔️ ' + r.challenger.name + ' challenges you'));
@@ -514,7 +515,7 @@ function render() {
   renderCats();
   if (h[0] === 'u' && h[1]) return renderUser(h[1]);
   if (h[0] === 'vs' && h[1] && h[2]) return renderVs(h[1], h[2]);
-  if (h[0] === 'q' && h[1]) return h[2] ? renderDuel(h[1], h[2]) : renderDuel(h[1], h[1] && myKey() ? myKey() : h[1]);
+  if (h[0] === 'q' && h[1]) return renderDuel(h[1], h[2] || '');
   if (tab === 'board') return renderBoard(list);
   if (tab === 'how') return;
   if (tab === 'new') { if (!token) { list.className = 'block'; const b = el('button', 'rounded-xl bg-volt text-ink font-bold px-5 py-3 mb-4', 'Log in to ask a question'); b.onclick = startLogin; list.append(b); } return; }
