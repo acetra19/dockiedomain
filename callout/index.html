@@ -129,6 +129,20 @@
 const BASE = 'https://mcp.coredrop.fun';
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+// CorePass app-link return (same phone): CorePass sends us back with ?signature&session&coreID
+async function finishAppLink() {
+  const q = new URLSearchParams(location.search);
+  const sig = q.get('signature'), sess = q.get('session'), id = q.get('coreID');
+  if (!sig || !sess || !id) return false;
+  history.replaceState({}, '', location.pathname + location.hash);
+  await fetch('https://mcp.coredrop.fun/quest/login-callback', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ signature: sig, session: sess, coreID: id }) }).catch(() => {});
+  const s = await (await fetch('https://mcp.coredrop.fun/quest/api/login/' + sess)).json().catch(() => ({}));
+  if (s.status === 'ok') { localStorage.setItem('coreLicenseToken', s.token); return true; }
+  alert('CorePass login could not be confirmed. Please try again.');
+  return false;
+}
+const isPhone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
 let token = localStorage.getItem('coreLicenseToken');
 let tab = 'open', sub = 'month', data = { markets: [] }, templates = [], cfg = { avatars: [], colors: [] }, me = null;
 const api = async (path, opt = {}) => {
@@ -163,9 +177,9 @@ function shareLink(m, value) {
 // ---------- login ----------
 let poll;
 $('login').onclick = async () => {
-  const r = await api('/quest/api/login', { method: 'POST' });
+  const r = await api('/quest/api/login?return=' + encodeURIComponent(location.origin + location.pathname), { method: 'POST' });
   if (!r.session) return;
-  $('loginQr').classList.remove('hidden'); $('loginQr').querySelector('.qr').innerHTML = r.qr; $('loginOpen').href = r.corepass;
+  $('loginQr').classList.remove('hidden'); $('loginQr').querySelector('.qr').innerHTML = r.qr; $('loginOpen').href = r.app || r.corepass; $('loginOpen').classList.toggle('hidden', !isPhone);
   clearInterval(poll);
   poll = setInterval(async () => {
     const s = await api('/quest/api/login/' + r.session);
@@ -374,7 +388,7 @@ async function load() {
   $('beta').classList.toggle('hidden', cfg.kyc !== 'preview');
   renderMe(); render();
 }
-loadTemplates(); load();
+loadTemplates(); finishAppLink().then((ok) => { if (ok) token = localStorage.getItem('coreLicenseToken'); load(); });
 </script>
 </body>
 </html>
