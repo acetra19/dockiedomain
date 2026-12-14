@@ -176,6 +176,9 @@ function questCard(q, me) {
     const chk = el('button', 'block mt-3 text-xs text-slate-400 underline', 'I did both: check again');
     chk.onclick = load;
     body.append(row, qrBox, open, el('p', 'text-xs text-slate-500 mt-2', 'Step 1 allows a dead address to spend 1 dOckie of yours; step 2 takes that permission back. You need a little XCB for the two fees, no dOckie.'), chk);
+  } else if (q.id === 'callout') {
+    const a = el('a', 'inline-block rounded-lg border border-yellow-400/60 text-yellow-300 px-3 py-2 text-sm', 'Go to CalloutCore'); a.href = '/callout/';
+    body.append(a);
   } else if (q.id === 'wall') {
     const a = el('a', 'inline-block rounded-lg border border-yellow-400/60 text-yellow-300 px-3 py-2 text-sm', 'Go to the dOckie Wall'); a.href = '/wall/';
     body.append(a);

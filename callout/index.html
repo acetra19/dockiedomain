@@ -71,6 +71,11 @@
         <div class="rounded-lg bg-black/30 p-2"><p class="text-base font-bold" id="meStreak">0</p><p class="text-slate-500">streak</p></div>
         <div class="rounded-lg bg-black/30 p-2"><p class="text-base font-bold" id="meCalls">0</p><p class="text-slate-500">calls</p></div>
       </div>
+      <div class="grid grid-cols-2 gap-2 mt-2 text-center text-xs">
+        <div class="rounded-lg bg-black/30 p-2"><p class="text-base font-bold" id="meDays">0</p><p class="text-slate-500">days in a row</p></div>
+        <div class="rounded-lg bg-black/30 p-2"><p class="text-base font-bold" id="meVs">0</p><p class="text-slate-500">vs. the crowd</p></div>
+      </div>
+      <p id="meElig" class="text-xs mt-3"></p>
       <div id="meBadges" class="flex flex-wrap gap-1.5 mt-3"></div>
     </section>
 
@@ -111,7 +116,9 @@
     <section class="mt-10 text-xs text-slate-400 leading-relaxed space-y-2">
       <p class="text-slate-300 font-semibold">How points work</p>
       <p><b>Yes/no:</b> you call a probability. Right and sure: up to +100. 50 % is always 0. Sure and wrong: down to −300. So only go big when you really know.</p>
-      <p><b>Numbers:</b> the closest call gets 100, the rest of the top half gets fewer, the others 0.</p>
+      <p><b>Early counts:</b> points are averaged over the whole time a question is open, and before your first call you sit at 50 %. Calling early and updating when you learn something beats copying the crowd at the last minute.</p>
+      <p><b>Numbers:</b> the closest call gets 100, the rest of the top half gets fewer, the others 0; early calls count up to double.</p>
+      <p><b>Weekly:</b> every week two fresh XCB questions open by themselves. Everything settles from public data, nobody decides by hand.</p>
       <p><b>Ranks:</b> Rookie → Caller (100) → Sharp (300) → Prophet (700) → Oracle (1,500). Badges for streaks, bold calls, beating the crowd and more.</p>
       <p><b>Tamper-evident:</b> every call gets a receipt in a public hash chain (<a class="underline" href="https://mcp.coredrop.fun/callout/api/log" target="_blank" rel="noopener">log</a>); anyone can check that no call was changed afterwards. Anchoring the latest hash on Core is coming next.</p>
       <p>Calls close before the settle date, so nobody can just read the answer. You can change your call until then. No stake, nothing to lose: rewards come from a fixed monthly $DOCKIE budget for the top callers.</p>
@@ -136,6 +143,22 @@ const left = (iso) => { const d = Date.parse(iso) - Date.now(); if (d <= 0) retu
 const avatar = (p, size = 'w-9 h-9 text-xl') => { const a = el('span', size + ' rounded-full grid place-items-center shrink-0', p.avatar); a.style.background = p.color + '33'; a.style.border = '2px solid ' + p.color; return a; };
 const nameLink = (p) => { const a = el('a', 'font-semibold hover:text-yellow-300 truncate', p.name); a.href = '#u/' + encodeURIComponent(p.named ? p.name : p.id); return a; };
 const pts = (n) => (n > 0 ? '+' : '') + n;
+function spark(m) {
+  const h = m.history, W = 300, H = 36, xs = h.map((p) => p[0]), ys = h.map((p) => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs) || x0 + 1, y0 = m.type === 'yesno' ? 0 : Math.min(...ys), y1 = m.type === 'yesno' ? 100 : Math.max(...ys);
+  const X = (x) => ((x - x0) / Math.max(1, x1 - x0)) * W, Y = (y) => H - 2 - ((y - y0) / Math.max(1e-9, y1 - y0)) * (H - 4);
+  const d = h.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join(' ');
+  const wrap = el('div', 'mt-2'); wrap.title = 'How the crowd moved';
+  wrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-9" preserveAspectRatio="none">${m.type === 'yesno' ? `<line x1="0" x2="${W}" y1="${Y(50)}" y2="${Y(50)}" stroke="#334155" stroke-dasharray="3 3"/>` : ''}<path d="${d}" fill="none" stroke="#facc15" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+  return wrap;
+}
+function shareLink(m, value) {
+  const call = m.type === 'yesno' ? value + ' % YES' : fmtVal(m, value);
+  const t = `My call: ${call} on "${m.question}" 🎯 Make yours on CalloutCore #dOckie`;
+  const a = el('a', 'text-xs text-yellow-300 underline', 'Share your call on X');
+  a.href = 'https://x.com/intent/post?text=' + encodeURIComponent(t) + '&url=' + encodeURIComponent('https://dockie.coredrop.fun/callout/'); a.target = '_blank'; a.rel = 'noopener';
+  return a;
+}
 
 // ---------- login ----------
 let poll;
@@ -181,6 +204,9 @@ function renderMe() {
   $('meVer').textContent = me.certified ? '✔ verified' : ''; $('meVer').className = 'text-xs align-middle text-emerald-400';
   $('meRank').textContent = me.rank; $('mePts').textContent = me.points; $('meMonth').textContent = pts(me.monthPoints);
   $('meAcc').textContent = me.accuracy == null ? '–' : me.accuracy + ' %'; $('meStreak').textContent = (me.streak >= 3 ? '🔥' : '') + me.streak; $('meCalls').textContent = me.calls;
+  $('meDays').textContent = (me.dayStreak >= 3 ? '📅' : '') + me.dayStreak; $('meVs').textContent = pts(me.vsCrowd);
+  $('meElig').className = 'text-xs mt-3 ' + (me.eligible ? 'text-emerald-400' : 'text-slate-400');
+  $('meElig').textContent = me.eligible ? '🎁 You qualify for this month\'s $DOCKIE prize.' : `🎁 Monthly prize: ${Math.max(0, 3 - me.monthSettled)} more settled call${3 - me.monthSettled === 1 ? '' : 's'} this month to qualify` + (cfg.kyc === 'required' && !me.certified ? ', and a verified CorePass account.' : '.');
   const b = $('meBadges'); b.textContent = '';
   if (!me.badges.length) b.append(el('span', 'text-xs text-slate-500', 'No badges yet: make your first call.'));
   me.badges.forEach((x) => { const s = el('span', 'text-xs rounded-full border border-yellow-400/40 bg-yellow-400/10 px-2 py-0.5', x.name); s.title = x.desc; b.append(s); });
@@ -201,18 +227,20 @@ function card(m) {
   top.append(el('span', '', (m.type === 'yesno' ? 'YES / NO' : 'NUMBER') + ' · asked by ' + m.by), el('span', 'whitespace-nowrap', m.status === 'open' ? left(m.closesAt) : m.status === 'resolved' ? 'settled' : 'settles ' + when(m.resolvesAt)));
   c.append(top, el('p', 'font-semibold mt-1', m.question), el('p', 'text-xs text-slate-500 mt-1', m.detail));
   const cr = el('div', 'mt-3 text-sm');
-  if (m.type === 'yesno') {
+  if (m.crowd.hidden) cr.append(el('p', 'text-slate-400', (m.crowd.tips ? `${m.crowd.tips} caller${m.crowd.tips > 1 ? 's' : ''} so far.` : 'No calls yet. Be the first (Early Bird badge).') + ' The crowd is revealed after your own call, so everyone calls independently.'));
+  else if (m.type === 'yesno') {
     const yes = m.crowd.tips ? m.crowd.yes : 50;
     const bar = el('div', 'h-2 rounded-full bg-rose-500/60 overflow-hidden'); const fill = el('div', 'h-full bg-emerald-400'); fill.style.width = yes + '%'; bar.append(fill);
-    cr.append(el('p', 'text-slate-300 mb-1', m.crowd.tips ? `Crowd: ${yes} % yes · ${m.crowd.tips} caller${m.crowd.tips > 1 ? 's' : ''}` : 'No calls yet. Be the first (Early Bird badge).'), bar);
-  } else cr.append(el('p', 'text-slate-300', m.crowd.tips ? `Crowd median: ${fmtVal(m, m.crowd.median)} · ${m.crowd.tips} caller${m.crowd.tips > 1 ? 's' : ''}` : 'No calls yet. Be the first (Early Bird badge).'));
+    cr.append(el('p', 'text-slate-300 mb-1', `Crowd: ${yes} % yes · ${m.crowd.tips} caller${m.crowd.tips > 1 ? 's' : ''}`), bar);
+  } else cr.append(el('p', 'text-slate-300', `Crowd median: ${fmtVal(m, m.crowd.median)} · ${m.crowd.tips} caller${m.crowd.tips > 1 ? 's' : ''}`));
+  if (m.history && m.history.length > 1) cr.append(spark(m));
   c.append(cr);
   if (m.status === 'resolved') {
     c.append(el('p', 'mt-3 text-sm font-bold ' + (m.type === 'yesno' ? (m.outcome ? 'text-emerald-400' : 'text-rose-400') : 'text-yellow-300'), 'Result: ' + (m.type === 'yesno' ? (m.outcome ? 'YES' : 'NO') : fmtVal(m, m.outcome))));
     if (m.mine) c.append(el('p', 'text-sm text-slate-300', 'Your call: ' + (m.type === 'yesno' ? m.mine.value + ' % yes' : fmtVal(m, m.mine.value)) + ' → ' + pts(m.mine.points) + ' points'));
     return c;
   }
-  if (m.mine) c.append(el('p', 'mt-2 text-xs text-yellow-300', 'Your call: ' + (m.type === 'yesno' ? m.mine.value + ' % yes' : fmtVal(m, m.mine.value))));
+  if (m.mine) { const l = el('p', 'mt-2 text-xs text-yellow-300 flex flex-wrap gap-x-3', 'Your call: ' + (m.type === 'yesno' ? m.mine.value + ' % yes' : fmtVal(m, m.mine.value)) + (m.mine.updates ? ' · updated ' + m.mine.updates + '×' : '')); l.append(shareLink(m, m.mine.value)); c.append(l); }
   if (m.status !== 'open') return c;
   if (!token) { c.append(el('p', 'mt-3 text-xs text-slate-500', 'Log in to make your call.')); return c; }
   const box = el('div', 'mt-3 flex flex-wrap items-center gap-3');
@@ -243,13 +271,13 @@ async function renderBoard(list) {
   for (const [k, l] of [['month', 'This month'], ['all', 'All time']]) { const b = el('button', 'rounded-full px-3 py-1 border ' + (sub === k ? 'border-yellow-400 text-yellow-300' : 'border-slate-700 text-slate-400'), l); b.onclick = () => { sub = k; render(); }; t2.append(b); }
   list.append(t2);
   const r = await api('/callout/api/leaderboard?period=' + sub);
-  if (sub === 'month') list.append(el('p', 'text-xs text-slate-400 mb-3', 'Top callers of ' + new Date(r.month + '-01').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) + ' share the monthly $DOCKIE prize.'));
+  if (sub === 'month') list.append(el('p', 'text-xs text-slate-400 mb-3', 'Top callers of ' + new Date(r.month + '-01').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) + ' share the monthly $DOCKIE prize (🎁 = qualified: 3+ settled calls this month).'));
   const box = el('div', 'rounded-2xl border border-slate-700/70 bg-slate-900/50 divide-y divide-slate-800 text-sm');
   if (!r.leaderboard?.length) box.append(el('p', 'p-4 text-slate-500', 'No settled calls yet. The board fills up as questions settle.'));
   for (const x of r.leaderboard || []) {
     const row = el('div', 'flex items-center gap-3 px-3 py-2' + (me && x.id === me.id ? ' bg-yellow-400/10' : ''));
     const medal = ['🥇', '🥈', '🥉'][x.place - 1] || x.place + '.';
-    const mid = el('div', 'min-w-0 flex-1 flex flex-col'); mid.append(nameLink(x), el('span', 'text-xs text-slate-500', x.rank + (x.accuracy != null ? ' · ' + x.accuracy + ' % right' : '') + (x.streak >= 3 ? ' · 🔥' + x.streak : '') + (x.verified ? ' · ✔' : '')));
+    const mid = el('div', 'min-w-0 flex-1 flex flex-col'); mid.append(nameLink(x), el('span', 'text-xs text-slate-500', x.rank + (x.accuracy != null ? ' · ' + x.accuracy + ' % right' : '') + (x.streak >= 3 ? ' · 🔥' + x.streak : '') + (x.dayStreak >= 3 ? ' · 📅' + x.dayStreak : '') + (x.verified ? ' · ✔' : '') + (sub === 'month' && x.eligible ? ' · 🎁' : '')));
     row.append(el('span', 'w-7 text-center', medal), avatar(x), mid, el('span', 'text-yellow-300 font-bold tabular-nums', pts(x.points)));
     box.append(row);
   }
@@ -287,7 +315,7 @@ async function renderVs(a, b) {
     const c = el('div', 'rounded-2xl border border-slate-700/70 bg-slate-900/50 p-3 text-center');
     const av = avatar(p, 'w-12 h-12 text-2xl mx-auto'); c.append(av, nameLink(p), el('p', 'text-3xl font-black text-yellow-300 mt-1', String(w)), el('p', 'text-[10px] text-slate-500', 'head-to-head wins'));
     const st = el('div', 'text-xs text-slate-300 mt-2 space-y-0.5');
-    st.append(el('p', '', p.points + ' pts · ' + p.rank), el('p', '', (p.accuracy == null ? '–' : p.accuracy + ' %') + ' right'), el('p', '', 'best streak ' + p.bestStreak), el('p', '', p.badges.length + ' badges'));
+    st.append(el('p', '', p.points + ' pts · ' + p.rank), el('p', '', pts(p.vsCrowd) + ' vs. crowd'), el('p', '', (p.accuracy == null ? '–' : p.accuracy + ' %') + ' right'), el('p', '', 'best streak ' + p.bestStreak), el('p', '', p.badges.length + ' badges'));
     c.append(st); g.append(c);
   }
   list.append(g);
