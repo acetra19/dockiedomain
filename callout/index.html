@@ -3,132 +3,171 @@
 <head>
   <meta charset="UTF-8" />
   <title>CalloutCore – call it before it happens</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="CalloutCore: free predictions about Core Blockchain. Make your call, the chain settles it, the sharpest callers top the board." />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="CalloutCore: free predictions about Core Blockchain. Make your call, the chain settles it, the sharpest callers top the board and win $DOCKIE." />
   <meta property="og:title" content="CalloutCore – call it before it happens" />
   <meta property="og:description" content="Free predictions about Core Blockchain. The chain settles every call." />
   <meta property="og:image" content="https://mcp.coredrop.fun/logos/dockie-512.png" />
+  <meta name="theme-color" content="#07070a" />
   <link rel="icon" href="https://mcp.coredrop.fun/logos/dockie-32.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: {
+      fontFamily: { display: ['Unbounded', 'system-ui'], sans: ['Inter', 'system-ui'], mono: ['JetBrains Mono', 'monospace'] },
+      colors: { ink: '#07070a', card: '#101016', line: '#22222c', volt: '#facc15', yes: '#22e584', no: '#ff4d6d' },
+    } } };
+  </script>
   <style>
-    html { background: #000; }
-    body { background: radial-gradient(circle at top, #18181b 0, #020617 42%, #000 100%); }
-    .glow-border { box-shadow: 0 0 60px rgba(250,204,21,0.15), 0 0 120px rgba(234,179,8,0.18); }
-    .dockie-orb { background: radial-gradient(circle at 30% 20%, #facc15 0, #eab308 32%, #854d0e 70%); }
+    html { background: #07070a; }
+    body { background:
+      radial-gradient(900px 500px at 85% -10%, rgba(250,204,21,.16), transparent 60%),
+      radial-gradient(700px 500px at -10% 10%, rgba(139,92,246,.14), transparent 60%),
+      #07070a; }
+    .grid-bg { background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 44px 44px; mask-image: linear-gradient(to bottom, #000 0, transparent 520px); }
+    .ticker { display: flex; gap: 2.5rem; animation: tick 45s linear infinite; width: max-content; }
+    .ticker:hover { animation-play-state: paused; }
+    @keyframes tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    .pop { animation: pop .35s cubic-bezier(.2,1.6,.4,1); }
+    @keyframes pop { 0% { transform: translateX(-50%) scale(.92); opacity: .4; } 100% { transform: translateX(-50%) scale(1); opacity: 1; } }
+    .rise { animation: rise .5s ease both; }
+    @keyframes rise { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+    .pulse-dot { animation: pd 1.6s ease-in-out infinite; }
+    @keyframes pd { 50% { opacity: .25; } }
+    .qcard { background: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.01)); }
+    .qcard:hover { border-color: rgba(250,204,21,.35); }
+    .chip-on { background: #facc15; color: #07070a; border-color: #facc15; }
     .qr svg { width: 100%; height: auto; display: block; }
-    input[type=range] { accent-color: #facc15; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
   </style>
 </head>
-<body class="text-slate-100 antialiased min-h-screen">
-  <div class="absolute inset-0 opacity-25 pointer-events-none overflow-hidden">
-    <div class="dockie-orb w-[520px] h-[520px] rounded-full blur-3xl absolute -top-48 -left-40"></div>
-  </div>
+<body class="text-zinc-100 font-sans antialiased min-h-screen">
+  <canvas id="confetti"></canvas>
+  <div class="absolute inset-x-0 top-0 h-[600px] grid-bg pointer-events-none"></div>
 
-  <nav class="relative z-10 max-w-3xl mx-auto px-4 py-6 flex items-center justify-between">
-    <a href="/" class="flex items-center gap-3">
-      <img src="https://mcp.coredrop.fun/logos/dockie-64.png" alt="" class="w-9 h-9 rounded-full border border-yellow-400/60" />
-      <div class="flex flex-col leading-tight">
-        <span class="text-sm uppercase tracking-[0.3em] text-yellow-300/90">$DOCKIE</span>
-        <span class="text-xs text-slate-400">by CoreDrop</span>
-      </div>
+  <nav class="relative z-20 max-w-5xl mx-auto px-4 pt-5 flex items-center justify-between">
+    <a href="/" class="flex items-center gap-2.5">
+      <img src="https://mcp.coredrop.fun/logos/dockie-64.png" alt="" class="w-8 h-8 rounded-full ring-2 ring-volt/60" />
+      <span class="font-display font-extrabold text-sm tracking-tight">Callout<span class="text-volt">Core</span></span>
     </a>
-    <div class="flex gap-4 text-xs font-semibold">
-      <a href="/license/" class="text-slate-400 hover:text-yellow-300">Core License</a>
-      <button id="logout" class="hidden text-slate-400 hover:text-yellow-300">Log out</button>
+    <div class="flex items-center gap-3 text-xs font-semibold">
+      <a href="/license/" class="hidden sm:inline text-zinc-400 hover:text-volt">Core License</a>
+      <a href="/wall/" class="hidden sm:inline text-zinc-400 hover:text-volt">Wall</a>
+      <button id="meChip" class="hidden items-center gap-2 rounded-full border border-line bg-card/80 pl-1 pr-3 py-1 hover:border-volt/50"></button>
+      <button id="loginTop" class="rounded-full bg-volt text-ink px-4 py-1.5 font-bold hover:brightness-110">Log in</button>
     </div>
   </nav>
 
-  <main class="relative z-10 max-w-3xl mx-auto px-4 pb-20">
-    <header class="text-center pt-2 pb-8">
-      <p class="uppercase tracking-[0.35em] text-xs text-yellow-300/80">FREE · NO STAKE · SETTLED BY THE CHAIN</p>
-      <h1 class="text-4xl sm:text-5xl font-black tracking-tight mt-2">Callout<span class="text-yellow-300">Core</span></h1>
-      <p class="text-slate-300 mt-3 max-w-xl mx-auto text-sm sm:text-base">Call what happens next on Core. Every question settles itself from public data, nobody decides by hand. The sharpest callers top the board and win <b class="text-yellow-300">$DOCKIE</b> each month.</p>
+  <main class="relative z-10 max-w-5xl mx-auto px-4 pb-28">
+    <header class="pt-8 sm:pt-12 pb-6">
+      <div class="inline-flex items-center gap-2 rounded-full border border-yes/30 bg-yes/10 px-3 py-1 text-[11px] font-semibold text-yes"><span class="w-1.5 h-1.5 rounded-full bg-yes pulse-dot"></span>LIVE · FREE · SETTLED BY THE CHAIN</div>
+      <h1 class="font-display font-black text-[2.6rem] leading-[1.02] sm:text-6xl tracking-tight mt-4">Call it before it <span class="text-transparent bg-clip-text bg-gradient-to-r from-volt via-amber-300 to-orange-400">happens.</span></h1>
+      <p class="text-zinc-400 mt-4 max-w-xl text-[15px]">Predict what happens next on Core. No stake, nothing to lose: the chain settles every question, the sharpest callers top the board and win <b class="text-volt">$DOCKIE</b> every month.</p>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-7">
+        <div class="rounded-2xl border border-line bg-card/70 p-3"><p class="font-display font-extrabold text-2xl tabular-nums" id="stOpen">–</p><p class="text-[11px] text-zinc-500 uppercase tracking-wider">open calls</p></div>
+        <div class="rounded-2xl border border-line bg-card/70 p-3"><p class="font-display font-extrabold text-2xl tabular-nums" id="stCallers">–</p><p class="text-[11px] text-zinc-500 uppercase tracking-wider">callers</p></div>
+        <div class="rounded-2xl border border-line bg-card/70 p-3"><p class="font-display font-extrabold text-2xl tabular-nums" id="stCalls">–</p><p class="text-[11px] text-zinc-500 uppercase tracking-wider">calls made</p></div>
+        <div class="rounded-2xl border border-volt/30 bg-volt/[.06] p-3"><p class="font-display font-extrabold text-2xl tabular-nums text-volt" id="stNext">–</p><p class="text-[11px] text-zinc-500 uppercase tracking-wider">next settle</p></div>
+      </div>
     </header>
 
-    <section id="loginBox" class="rounded-2xl border border-yellow-400/40 bg-slate-900/60 p-5 text-center glow-border mb-8">
-      <p class="text-sm text-slate-300">Log in with your verified CorePass to make calls. Browsing is open to everyone.</p>
-      <button id="login" class="mt-3 rounded-xl bg-yellow-400 text-slate-950 font-black px-6 py-3 hover:bg-yellow-300 transition">Log in with CorePass</button>
-      <div id="loginQr" class="hidden mt-5">
-        <div class="qr bg-white rounded-xl p-2 w-60 mx-auto"></div>
-        <a id="loginOpen" href="#" class="inline-block mt-3 text-yellow-300 underline text-sm">Open in CorePass (on this phone)</a>
-        <p id="loginState" class="text-xs text-slate-400 mt-2">Waiting for CorePass …</p>
-      </div>
-    </section>
-    <p id="beta" class="hidden text-xs text-amber-300/90 border border-amber-400/30 bg-amber-400/5 rounded-xl p-3 mb-6">Open beta: soon only verified CorePass accounts (ID document checked in CorePass) can make calls. Your calls and points carry over.</p>
+    <div id="tickerWrap" class="hidden -mx-4 mb-6 border-y border-line bg-card/50 overflow-hidden py-2 text-xs"><div id="ticker" class="ticker"></div></div>
 
-    <section id="meCard" class="hidden rounded-2xl border border-yellow-400/40 bg-slate-900/60 p-4 glow-border mb-6">
+    <p id="beta" class="hidden text-[12px] text-amber-200/90 border border-amber-400/25 bg-amber-400/[.06] rounded-xl px-3 py-2 mb-5">Open beta · soon only verified CorePass accounts can call. Your calls and points carry over.</p>
+
+    <section id="loginBox" class="hidden rounded-3xl border border-volt/40 bg-card p-6 mb-6 text-center rise">
+      <p class="font-display font-extrabold text-lg">Log in with CorePass</p>
+      <p class="text-sm text-zinc-400 mt-1">Your Core ID is your caller ID. No sign-up, no email, no password.</p>
+      <div class="qr bg-white rounded-2xl p-2 w-56 mx-auto mt-4"></div>
+      <a id="loginOpen" href="#" class="hidden mt-4 inline-block rounded-xl bg-volt text-ink font-bold px-5 py-3">Open CorePass on this phone</a>
+      <p id="loginState" class="text-xs text-zinc-500 mt-3">Waiting for CorePass …</p>
+    </section>
+
+    <section id="meCard" class="hidden rounded-3xl border border-line bg-card p-4 sm:p-5 mb-6 rise">
       <div class="flex items-center gap-3">
-        <button id="meAvatar" class="w-14 h-14 rounded-full text-3xl grid place-items-center shrink-0" title="Edit profile"></button>
+        <button id="meAvatar" class="w-14 h-14 rounded-2xl text-3xl grid place-items-center shrink-0" title="Edit profile"></button>
         <div class="min-w-0 flex-1">
-          <p class="font-black text-lg truncate"><span id="meName"></span> <span id="meVer" class="text-xs align-middle"></span></p>
-          <p class="text-xs text-slate-400"><span id="meRank"></span> · <button id="editProfile" class="underline">edit profile</button></p>
+          <p class="font-display font-extrabold text-lg truncate"><span id="meName"></span> <span id="meVer" class="text-xs text-yes align-middle"></span></p>
+          <div class="flex items-center gap-2 text-xs text-zinc-400"><span id="meRank" class="font-semibold text-volt"></span><span>·</span><button id="editProfile" class="underline hover:text-zinc-200">edit profile</button></div>
+          <div class="h-1.5 rounded-full bg-zinc-800 mt-2 overflow-hidden"><div id="meRankBar" class="h-full bg-gradient-to-r from-volt to-orange-400" style="width:0%"></div></div>
+          <p id="meRankNext" class="text-[10px] text-zinc-500 mt-1"></p>
         </div>
-        <div class="text-right"><p class="text-2xl font-black text-yellow-300 tabular-nums" id="mePts">0</p><p class="text-[10px] text-slate-400">points</p></div>
+        <div class="text-right"><p class="font-display font-black text-3xl text-volt tabular-nums" id="mePts">0</p><p class="text-[10px] text-zinc-500 uppercase tracking-wider">points</p></div>
       </div>
-      <div class="grid grid-cols-4 gap-2 mt-4 text-center text-xs">
-        <div class="rounded-lg bg-black/30 p-2"><p class="text-base font-bold" id="meMonth">0</p><p class="text-slate-500">this month</p></div>
-        <div class="rounded-lg bg-black/30 p-2"><p class="text-base font-bold" id="meAcc">–</p><p class="text-slate-500">right</p></div>
-        <div class="rounded-lg bg-black/30 p-2"><p class="text-base font-bold" id="meStreak">0</p><p class="text-slate-500">streak</p></div>
-        <div class="rounded-lg bg-black/30 p-2"><p class="text-base font-bold" id="meCalls">0</p><p class="text-slate-500">calls</p></div>
-      </div>
-      <div class="grid grid-cols-2 gap-2 mt-2 text-center text-xs">
-        <div class="rounded-lg bg-black/30 p-2"><p class="text-base font-bold" id="meDays">0</p><p class="text-slate-500">days in a row</p></div>
-        <div class="rounded-lg bg-black/30 p-2"><p class="text-base font-bold" id="meVs">0</p><p class="text-slate-500">vs. the crowd</p></div>
+      <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 mt-4 text-center">
+        <div class="rounded-xl bg-black/40 p-2"><p class="font-bold tabular-nums" id="meMonth">0</p><p class="text-[10px] text-zinc-500">this month</p></div>
+        <div class="rounded-xl bg-black/40 p-2"><p class="font-bold tabular-nums" id="meAcc">–</p><p class="text-[10px] text-zinc-500">right</p></div>
+        <div class="rounded-xl bg-black/40 p-2"><p class="font-bold tabular-nums" id="meVs">0</p><p class="text-[10px] text-zinc-500">vs. crowd</p></div>
+        <div class="rounded-xl bg-black/40 p-2"><p class="font-bold tabular-nums" id="meStreak">0</p><p class="text-[10px] text-zinc-500">win streak</p></div>
+        <div class="rounded-xl bg-black/40 p-2"><p class="font-bold tabular-nums" id="meDays">0</p><p class="text-[10px] text-zinc-500">days in a row</p></div>
+        <div class="rounded-xl bg-black/40 p-2"><p class="font-bold tabular-nums" id="meCalls">0</p><p class="text-[10px] text-zinc-500">calls</p></div>
       </div>
       <p id="meElig" class="text-xs mt-3"></p>
       <div id="meBadges" class="flex flex-wrap gap-1.5 mt-3"></div>
     </section>
 
-    <section id="profileBox" class="hidden rounded-2xl border border-yellow-400/60 bg-slate-900/80 p-5 mb-6">
-      <p class="font-semibold">Your caller profile</p>
-      <p class="text-xs text-slate-400 mt-1">This is how others see you on the board. Your Core ID stays visible in short form.</p>
-      <input id="pName" class="mt-3 w-full bg-black/40 border border-slate-700 rounded-lg p-2 text-sm" placeholder="Caller name (3–20: letters, numbers, _ . -)" maxlength="20" />
-      <p class="text-xs text-slate-400 mt-3 mb-1">Avatar</p><div id="pAv" class="flex flex-wrap gap-1.5"></div>
-      <p class="text-xs text-slate-400 mt-3 mb-1">Color</p><div id="pCol" class="flex flex-wrap gap-1.5"></div>
-      <div class="flex gap-2 mt-4"><button id="pSave" class="rounded-lg bg-yellow-400 text-slate-950 font-bold px-4 py-2 text-sm">Save</button><button id="pCancel" class="text-sm text-slate-400 px-3">Cancel</button></div>
+    <section id="profileBox" class="hidden rounded-3xl border border-volt/50 bg-card p-5 mb-6 rise">
+      <p class="font-display font-extrabold">Your caller profile</p>
+      <p class="text-xs text-zinc-400 mt-1">This is how others see you on the board.</p>
+      <input id="pName" class="mt-3 w-full bg-black/50 border border-line rounded-xl p-3 text-sm focus:border-volt outline-none" placeholder="Caller name (3–20: letters, numbers, _ . -)" maxlength="20" />
+      <p class="text-[11px] text-zinc-500 mt-4 mb-1.5 uppercase tracking-wider">Avatar</p><div id="pAv" class="flex flex-wrap gap-1.5"></div>
+      <p class="text-[11px] text-zinc-500 mt-4 mb-1.5 uppercase tracking-wider">Color</p><div id="pCol" class="flex flex-wrap gap-2"></div>
+      <div class="flex gap-2 mt-5"><button id="pSave" class="rounded-xl bg-volt text-ink font-bold px-5 py-2.5 text-sm">Save</button><button id="pCancel" class="text-sm text-zinc-400 px-3">Cancel</button></div>
       <p id="pMsg" class="text-sm mt-2"></p>
     </section>
 
-    <div class="flex gap-2 mb-4 text-sm">
-      <button data-tab="open" class="tab rounded-full px-4 py-1.5 border border-yellow-400 bg-yellow-400 text-slate-950 font-bold">Open</button>
-      <button data-tab="done" class="tab rounded-full px-4 py-1.5 border border-slate-700 text-slate-300">Settled</button>
-      <button data-tab="board" class="tab rounded-full px-4 py-1.5 border border-slate-700 text-slate-300">Ranking</button>
-      <button data-tab="new" class="tab rounded-full px-4 py-1.5 border border-slate-700 text-slate-300">+ Ask</button>
+    <div class="sticky top-0 z-30 -mx-4 px-4 py-3 bg-ink/85 backdrop-blur border-b border-line/60 mb-4">
+      <div class="flex gap-1.5 text-sm font-semibold overflow-x-auto no-scrollbar">
+        <button data-tab="open" class="tab rounded-full px-4 py-1.5 border border-line whitespace-nowrap">Open</button>
+        <button data-tab="done" class="tab rounded-full px-4 py-1.5 border border-line whitespace-nowrap">Settled</button>
+        <button data-tab="board" class="tab rounded-full px-4 py-1.5 border border-line whitespace-nowrap">🏆 Ranking</button>
+        <button data-tab="new" class="tab rounded-full px-4 py-1.5 border border-line whitespace-nowrap">＋ Ask</button>
+        <button data-tab="how" class="tab rounded-full px-4 py-1.5 border border-line whitespace-nowrap">How it works</button>
+      </div>
+      <div id="cats" class="flex gap-1.5 text-xs mt-2 overflow-x-auto no-scrollbar"></div>
     </div>
-    <div class="flex gap-2 mb-4 text-sm flex-wrap" id="tabs2"></div>
-    <div id="list" class="space-y-4"></div>
 
-    <section id="newBox" class="hidden rounded-2xl border border-slate-700/70 bg-slate-900/50 p-5">
-      <p class="font-semibold">Ask the community</p>
-      <p class="text-sm text-slate-400 mt-1">Pick a template: every question settles itself automatically from chain or market data. Up to 2 new questions per day.</p>
+    <div id="list" class="grid sm:grid-cols-2 gap-3"></div>
+
+    <section id="newBox" class="hidden rounded-3xl border border-line bg-card p-5">
+      <p class="font-display font-extrabold text-lg">Ask the community</p>
+      <p class="text-sm text-zinc-400 mt-1">Pick a template. Every question settles itself from chain or market data, nobody decides by hand. Up to 2 new questions per day.</p>
       <div class="mt-4 space-y-3 text-sm">
-        <select id="tpl" class="w-full bg-black/40 border border-slate-700 rounded-lg p-2"></select>
-        <input id="tplN" class="hidden w-full bg-black/40 border border-slate-700 rounded-lg p-2" inputmode="decimal" />
-        <input id="tplAddr" class="hidden w-full bg-black/40 border border-slate-700 rounded-lg p-2 font-mono" placeholder="Token address cb…" />
-        <input id="tplLabel" class="hidden w-full bg-black/40 border border-slate-700 rounded-lg p-2" placeholder="Token name (optional)" maxlength="20" />
-        <label class="block text-slate-400">Settles on <input id="tplDate" type="date" class="ml-2 bg-black/40 border border-slate-700 rounded-lg p-2 text-slate-100" /></label>
-        <button id="create" class="rounded-lg bg-yellow-400 text-slate-950 font-bold px-4 py-2">Publish question</button>
+        <select id="tpl" class="w-full bg-black/50 border border-line rounded-xl p-3"></select>
+        <input id="tplN" class="hidden w-full bg-black/50 border border-line rounded-xl p-3" inputmode="decimal" />
+        <input id="tplAddr" class="hidden w-full bg-black/50 border border-line rounded-xl p-3 font-mono" placeholder="Token address cb…" />
+        <input id="tplLabel" class="hidden w-full bg-black/50 border border-line rounded-xl p-3" placeholder="Token name (optional)" maxlength="20" />
+        <label class="flex items-center gap-3 text-zinc-400">Settles on <input id="tplDate" type="date" class="bg-black/50 border border-line rounded-xl p-2.5 text-zinc-100" /></label>
+        <button id="create" class="rounded-xl bg-volt text-ink font-bold px-5 py-3">Publish question</button>
         <p id="createMsg" class="text-sm"></p>
       </div>
     </section>
 
-
-    <section class="mt-10 text-xs text-slate-400 leading-relaxed space-y-2">
-      <p class="text-slate-300 font-semibold">How points work</p>
-      <p><b>Yes/no:</b> you call a probability. Right and sure: up to +100. 50 % is always 0. Sure and wrong: down to −300. So only go big when you really know.</p>
-      <p><b>Early counts:</b> points are averaged over the whole time a question is open, and before your first call you sit at 50 %. Calling early and updating when you learn something beats copying the crowd at the last minute.</p>
-      <p><b>Numbers:</b> the closest call gets 100, the rest of the top half gets fewer, the others 0; early calls count up to double.</p>
-      <p><b>Weekly:</b> every week two fresh XCB questions open by themselves. Everything settles from public data, nobody decides by hand.</p>
-      <p><b>Ranks:</b> Rookie → Caller (100) → Sharp (300) → Prophet (700) → Oracle (1,500). Badges for streaks, bold calls, beating the crowd and more.</p>
-      <p><b>Tamper-evident:</b> every call gets a receipt in a public hash chain (<a class="underline" href="https://mcp.coredrop.fun/callout/api/log" target="_blank" rel="noopener">log</a>); anyone can check that no call was changed afterwards. Anchoring the latest hash on Core is coming next.</p>
-      <p>Calls close before the settle date, so nobody can just read the answer. You can change your call until then. No stake, nothing to lose: rewards come from a fixed monthly $DOCKIE budget for the top callers.</p>
+    <section id="howBox" class="hidden rounded-3xl border border-line bg-card p-5 text-sm text-zinc-300 leading-relaxed space-y-3">
+      <p class="font-display font-extrabold text-lg text-zinc-100">How it works</p>
+      <p><b class="text-zinc-100">Yes / no:</b> pick YES or NO and how sure you are. Right and sure: up to <b class="text-yes">+100</b>. 50 % is always 0. Sure and wrong: down to <b class="text-no">−300</b>. Only go big when you really know.</p>
+      <p><b class="text-zinc-100">Early counts:</b> points are averaged over the whole time a question is open; before your first call you sit at 50 %. Calling early and updating when you learn something beats copying the crowd at the last minute.</p>
+      <p><b class="text-zinc-100">Numbers:</b> the closest call gets 100, the rest of the top half fewer, the others 0. Early calls count up to double.</p>
+      <p><b class="text-zinc-100">Independent:</b> the crowd is revealed only after your own call, so nobody just follows the herd.</p>
+      <p><b class="text-zinc-100">Always fresh:</b> daily, weekly and monthly questions open by themselves, and the community can add more from templates.</p>
+      <p><b class="text-zinc-100">Ranks:</b> Rookie → Caller (100) → Sharp (300) → Prophet (700) → Oracle (1,500), plus badges for streaks, bold calls and beating the crowd.</p>
+      <p><b class="text-zinc-100">Monthly prize:</b> the top callers with at least 3 settled calls in the month share a fixed $DOCKIE budget.</p>
+      <p><b class="text-zinc-100">Tamper-evident:</b> every call gets a receipt in a public hash chain (<a class="underline text-volt" href="https://mcp.coredrop.fun/callout/api/log" target="_blank" rel="noopener">log</a>), so anyone can check that no call was changed afterwards. Anchoring it on Core is coming next.</p>
+      <p><b class="text-zinc-100">Ask your AI:</b> connect <span class="font-mono text-volt">mcp.coredrop.fun/mcp</span> to Claude or ChatGPT and ask about the open CalloutCore questions: it gets the live facts, you make the call.</p>
     </section>
   </main>
+
+  <div id="toast" class="hidden"></div>
 
 <script>
 const BASE = 'https://mcp.coredrop.fun';
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const isPhone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+let toastT; function toast(msg, bad) { const t = $('toast'); t.textContent = msg; t.className = 'fixed bottom-5 left-1/2 -translate-x-1/2 z-50 rounded-2xl border bg-card/95 backdrop-blur px-4 py-3 text-sm shadow-2xl max-w-[92vw] pop ' + (bad ? 'border-no/50 text-no' : 'border-volt/40'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hidden'), 4200); }
 
 // CorePass app-link return (same phone): CorePass sends us back with ?signature&session&coreID
 async function finishAppLink() {
@@ -136,58 +175,53 @@ async function finishAppLink() {
   const sig = q.get('signature'), sess = q.get('session'), id = q.get('coreID');
   if (!sig || !sess || !id) return false;
   history.replaceState({}, '', location.pathname + location.hash);
-  await fetch('https://mcp.coredrop.fun/quest/login-callback', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ signature: sig, session: sess, coreID: id }) }).catch(() => {});
-  const s = await (await fetch('https://mcp.coredrop.fun/quest/api/login/' + sess)).json().catch(() => ({}));
+  await fetch(BASE + '/quest/login-callback', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ signature: sig, session: sess, coreID: id }) }).catch(() => {});
+  const s = await (await fetch(BASE + '/quest/api/login/' + sess)).json().catch(() => ({}));
   if (s.status === 'ok') { localStorage.setItem('coreLicenseToken', s.token); return true; }
-  alert('CorePass login could not be confirmed. Please try again.');
+  toast('CorePass login could not be confirmed. Please try again.', true);
   return false;
 }
-const isPhone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+
 let token = localStorage.getItem('coreLicenseToken');
-let tab = 'open', sub = 'month', data = { markets: [] }, templates = [], cfg = { avatars: [], colors: [] }, me = null;
+let tab = 'open', sub = 'month', cat = 'All', data = { markets: [] }, templates = [], cfg = { avatars: [], colors: [] }, me = null, pulse = null;
 const api = async (path, opt = {}) => {
   const r = await fetch(BASE + path, { ...opt, headers: { 'content-type': 'application/json', ...(token ? { authorization: 'Bearer ' + token } : {}) } });
   const j = await r.json().catch(() => ({}));
   if (r.status === 401 && token && !path.includes('/tip')) { token = null; localStorage.removeItem('coreLicenseToken'); }
   return j;
 };
-const fmtVal = (m, v) => m.unit === 'USD' ? '$' + Number(v).toLocaleString('en', { maximumFractionDigits: 4 }) : Number(v).toLocaleString('en') + (m.unit ? ' ' + m.unit : '');
-const when = (iso) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-const left = (iso) => { const d = Date.parse(iso) - Date.now(); if (d <= 0) return 'closed'; const h = d / 3600000; return h > 48 ? Math.round(h / 24) + ' days left' : Math.max(1, Math.round(h)) + ' h left'; };
-const avatar = (p, size = 'w-9 h-9 text-xl') => { const a = el('span', size + ' rounded-full grid place-items-center shrink-0', p.avatar); a.style.background = p.color + '33'; a.style.border = '2px solid ' + p.color; return a; };
-const nameLink = (p) => { const a = el('a', 'font-semibold hover:text-yellow-300 truncate', p.name); a.href = '#u/' + encodeURIComponent(p.named ? p.name : p.id); return a; };
+const fmtVal = (m, v) => m.unit === 'USD' ? '$' + Number(v).toLocaleString('en', { maximumFractionDigits: 4 }) : Number(v).toLocaleString('en', { maximumFractionDigits: 4 }) + (m.unit ? ' ' + m.unit : '');
 const pts = (n) => (n > 0 ? '+' : '') + n;
-function spark(m) {
-  const h = m.history, W = 300, H = 36, xs = h.map((p) => p[0]), ys = h.map((p) => p[1]);
-  const x0 = Math.min(...xs), x1 = Math.max(...xs) || x0 + 1, y0 = m.type === 'yesno' ? 0 : Math.min(...ys), y1 = m.type === 'yesno' ? 100 : Math.max(...ys);
-  const X = (x) => ((x - x0) / Math.max(1, x1 - x0)) * W, Y = (y) => H - 2 - ((y - y0) / Math.max(1e-9, y1 - y0)) * (H - 4);
-  const d = h.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join(' ');
-  const wrap = el('div', 'mt-2'); wrap.title = 'How the crowd moved';
-  wrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-9" preserveAspectRatio="none">${m.type === 'yesno' ? `<line x1="0" x2="${W}" y1="${Y(50)}" y2="${Y(50)}" stroke="#334155" stroke-dasharray="3 3"/>` : ''}<path d="${d}" fill="none" stroke="#facc15" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
-  return wrap;
-}
-function shareLink(m, value) {
-  const call = m.type === 'yesno' ? value + ' % YES' : fmtVal(m, value);
-  const t = `My call: ${call} on "${m.question}" 🎯 Make yours on CalloutCore #dOckie`;
-  const a = el('a', 'text-xs text-yellow-300 underline', 'Share your call on X');
-  a.href = 'https://x.com/intent/post?text=' + encodeURIComponent(t) + '&url=' + encodeURIComponent('https://dockie.coredrop.fun/callout/'); a.target = '_blank'; a.rel = 'noopener';
-  return a;
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ago = (iso) => { const s = (Date.now() - Date.parse(iso)) / 1000; return s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + 'm ago' : s < 86400 ? Math.round(s / 3600) + 'h ago' : Math.round(s / 86400) + 'd ago'; };
+const countdown = (iso) => { let s = Math.max(0, Math.floor((Date.parse(iso) - Date.now()) / 1000)); const d = Math.floor(s / 86400); s -= d * 86400; const h = Math.floor(s / 3600); s -= h * 3600; const m = Math.floor(s / 60); s -= m * 60; return d ? `${d}d ${h}h` : h ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}m ${String(s).padStart(2, '0')}s`; };
+const CAT = { XCB: ['#38bdf8', '◆'], dOckie: ['#facc15', '🐕'], Market: ['#a78bfa', '⇄'], Listings: ['#34d399', '✔'] };
+const avatar = (p, size = 'w-9 h-9 text-xl rounded-xl') => { const a = el('span', size + ' grid place-items-center shrink-0', p.avatar); a.style.background = p.color + '26'; a.style.boxShadow = 'inset 0 0 0 2px ' + p.color; return a; };
+const nameLink = (p, cls = 'font-semibold hover:text-volt truncate') => { const a = el('a', cls, p.name); a.href = '#u/' + encodeURIComponent(p.named ? p.name : p.id); return a; };
+
+function confetti(color) {
+  const c = $('confetti'), x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
+  const cols = [color || '#facc15', '#ffffff', '#fb923c', '#22e584'];
+  const P = Array.from({ length: 90 }, () => ({ x: innerWidth / 2, y: innerHeight * 0.55, vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 15 - 4, s: Math.random() * 6 + 3, c: cols[Math.floor(Math.random() * cols.length)], r: Math.random() * 6 }));
+  let f = 0; (function step() { x.clearRect(0, 0, c.width, c.height); for (const p of P) { p.vy += 0.45; p.x += p.vx; p.y += p.vy; p.r += 0.2; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore(); } if (++f < 90) requestAnimationFrame(step); else x.clearRect(0, 0, c.width, c.height); })();
 }
 
 // ---------- login ----------
 let poll;
-$('login').onclick = async () => {
+async function startLogin() {
+  $('loginBox').classList.remove('hidden'); $('loginBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
   const r = await api('/quest/api/login?return=' + encodeURIComponent(location.origin + location.pathname), { method: 'POST' });
-  if (!r.session) return;
-  $('loginQr').classList.remove('hidden'); $('loginQr').querySelector('.qr').innerHTML = r.qr; $('loginOpen').href = r.app || r.corepass; $('loginOpen').classList.toggle('hidden', !isPhone);
+  if (!r.session) { $('loginState').textContent = r.error || 'Could not start the login.'; return; }
+  $('loginBox').querySelector('.qr').innerHTML = r.qr; $('loginOpen').href = r.app || r.corepass; $('loginOpen').classList.toggle('hidden', !isPhone);
   clearInterval(poll);
   poll = setInterval(async () => {
     const s = await api('/quest/api/login/' + r.session);
-    if (s.status === 'ok') { clearInterval(poll); token = s.token; localStorage.setItem('coreLicenseToken', token); load(); }
-    else if (s.status === 'expired') { clearInterval(poll); $('loginState').textContent = 'Login expired, try again.'; }
-  }, 3000);
-};
-$('logout').onclick = async () => { await api('/quest/api/logout', { method: 'POST' }); token = null; me = null; localStorage.removeItem('coreLicenseToken'); load(); };
+    if (s.status === 'ok') { clearInterval(poll); token = s.token; localStorage.setItem('coreLicenseToken', token); $('loginBox').classList.add('hidden'); confetti(); load(); }
+    else if (s.status === 'expired') { clearInterval(poll); $('loginState').textContent = 'Login expired. Tap "Log in" again.'; }
+  }, 2500);
+}
+$('loginTop').onclick = startLogin;
+$('meChip').onclick = () => { location.hash = ''; $('meCard').scrollIntoView({ behavior: 'smooth' }); };
 
 // ---------- profile ----------
 let pSel = { avatar: 0, color: 0 };
@@ -195,8 +229,8 @@ function openProfile() {
   $('profileBox').classList.remove('hidden');
   $('pName').value = me.raw.name || '';
   pSel = { avatar: cfg.avatars.indexOf(me.avatar), color: cfg.colors.indexOf(me.color) };
-  const drawAv = () => { $('pAv').textContent = ''; cfg.avatars.forEach((a, i) => { const b = el('button', 'w-10 h-10 rounded-full text-xl grid place-items-center border-2 ' + (i === pSel.avatar ? 'border-yellow-400 bg-yellow-400/10' : 'border-slate-700'), a); b.onclick = () => { pSel.avatar = i; drawAv(); }; $('pAv').append(b); }); };
-  const drawCol = () => { $('pCol').textContent = ''; cfg.colors.forEach((c, i) => { const b = el('button', 'w-8 h-8 rounded-full border-2 ' + (i === pSel.color ? 'border-white' : 'border-transparent')); b.style.background = c; b.onclick = () => { pSel.color = i; drawCol(); }; $('pCol').append(b); }); };
+  const drawAv = () => { $('pAv').textContent = ''; cfg.avatars.forEach((a, i) => { const b = el('button', 'w-11 h-11 rounded-xl text-2xl grid place-items-center border-2 transition ' + (i === pSel.avatar ? 'border-volt bg-volt/15 scale-105' : 'border-line hover:border-zinc-500'), a); b.onclick = () => { pSel.avatar = i; drawAv(); }; $('pAv').append(b); }); };
+  const drawCol = () => { $('pCol').textContent = ''; cfg.colors.forEach((c, i) => { const b = el('button', 'w-9 h-9 rounded-full border-2 transition ' + (i === pSel.color ? 'border-white scale-110' : 'border-transparent')); b.style.background = c; b.onclick = () => { pSel.color = i; drawCol(); }; $('pCol').append(b); }); };
   drawAv(); drawCol();
   $('profileBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
@@ -206,157 +240,227 @@ $('pSave').onclick = async () => {
   const body = { avatar: pSel.avatar, color: pSel.color };
   if ($('pName').value.trim() && $('pName').value.trim() !== me.raw.name) body.name = $('pName').value.trim();
   const r = await api('/callout/api/profile', { method: 'POST', body: JSON.stringify(body) });
-  if (r.ok) { $('profileBox').classList.add('hidden'); load(); }
-  else { $('pMsg').className = 'text-sm mt-2 text-rose-400'; $('pMsg').textContent = r.error || 'Error'; }
+  if (r.ok) { $('profileBox').classList.add('hidden'); toast('Profile saved.'); load(); }
+  else { $('pMsg').className = 'text-sm mt-2 text-no'; $('pMsg').textContent = r.error || 'Error'; }
 };
 
 function renderMe() {
-  $('meCard').classList.toggle('hidden', !me);
-  if (!me) return;
-  const av = $('meAvatar'); av.textContent = me.avatar; av.style.background = me.color + '33'; av.style.border = '2px solid ' + me.color;
-  $('meName').textContent = me.name;
-  $('meVer').textContent = me.certified ? '✔ verified' : ''; $('meVer').className = 'text-xs align-middle text-emerald-400';
-  $('meRank').textContent = me.rank; $('mePts').textContent = me.points; $('meMonth').textContent = pts(me.monthPoints);
-  $('meAcc').textContent = me.accuracy == null ? '–' : me.accuracy + ' %'; $('meStreak').textContent = (me.streak >= 3 ? '🔥' : '') + me.streak; $('meCalls').textContent = me.calls;
-  $('meDays').textContent = (me.dayStreak >= 3 ? '📅' : '') + me.dayStreak; $('meVs').textContent = pts(me.vsCrowd);
-  $('meElig').className = 'text-xs mt-3 ' + (me.eligible ? 'text-emerald-400' : 'text-slate-400');
-  $('meElig').textContent = me.eligible ? '🎁 You qualify for this month\'s $DOCKIE prize.' : `🎁 Monthly prize: ${Math.max(0, 3 - me.monthSettled)} more settled call${3 - me.monthSettled === 1 ? '' : 's'} this month to qualify` + (cfg.kyc === 'required' && !me.certified ? ', and a verified CorePass account.' : '.');
+  const logged = !!me;
+  $('meCard').classList.toggle('hidden', !logged); $('loginTop').classList.toggle('hidden', logged);
+  $('meChip').classList.toggle('hidden', !logged); $('meChip').classList.toggle('flex', logged);
+  if (!logged) return;
+  $('meChip').textContent = ''; $('meChip').append(avatar(me, 'w-7 h-7 text-base rounded-full'), el('span', 'tabular-nums text-volt', me.points + ' pts'));
+  const av = $('meAvatar'); av.textContent = me.avatar; av.style.background = me.color + '26'; av.style.boxShadow = 'inset 0 0 0 2px ' + me.color;
+  $('meName').textContent = me.name; $('meVer').textContent = me.certified ? '✔ verified' : '';
+  $('meRank').textContent = me.rank; $('mePts').textContent = me.points;
+  const ranks = cfg.ranks || [[0, 'Rookie']]; const i = Math.max(0, ranks.findIndex((r) => r[1] === me.rank)); const nx = ranks[i + 1];
+  $('meRankBar').style.width = nx ? Math.max(3, Math.min(100, (100 * (me.points - ranks[i][0])) / (nx[0] - ranks[i][0]))) + '%' : '100%';
+  $('meRankNext').textContent = nx ? `${Math.max(0, nx[0] - me.points)} points to ${nx[1]}` : 'Top rank reached';
+  $('meMonth').textContent = pts(me.monthPoints); $('meAcc').textContent = me.accuracy == null ? '–' : me.accuracy + '%'; $('meVs').textContent = pts(me.vsCrowd);
+  $('meStreak').textContent = (me.streak >= 3 ? '🔥' : '') + me.streak; $('meDays').textContent = (me.dayStreak >= 3 ? '📅' : '') + me.dayStreak; $('meCalls').textContent = me.calls;
+  $('meElig').className = 'text-xs mt-3 ' + (me.eligible ? 'text-yes' : 'text-zinc-400');
+  $('meElig').textContent = me.eligible ? '🎁 You qualify for this month\'s $DOCKIE prize.' : `🎁 Monthly prize: ${Math.max(0, 3 - me.monthSettled)} more settled call${3 - me.monthSettled === 1 ? '' : 's'} this month to qualify` + (cfg.kyc === 'required' && !me.certified ? ', plus a verified CorePass account.' : '.');
   const b = $('meBadges'); b.textContent = '';
-  if (!me.badges.length) b.append(el('span', 'text-xs text-slate-500', 'No badges yet: make your first call.'));
-  me.badges.forEach((x) => { const s = el('span', 'text-xs rounded-full border border-yellow-400/40 bg-yellow-400/10 px-2 py-0.5', x.name); s.title = x.desc; b.append(s); });
+  if (!me.badges.length) b.append(el('span', 'text-xs text-zinc-500', 'No badges yet. Make your first call.'));
+  me.badges.forEach((x) => { const s = el('span', 'text-[11px] rounded-full border border-volt/30 bg-volt/10 px-2.5 py-1', x.name); s.title = x.desc; b.append(s); });
   if (!me.named && !sessionStorage.getItem('askedProfile')) { sessionStorage.setItem('askedProfile', 1); openProfile(); }
 }
 
-// ---------- tabs ----------
+// ---------- pulse (stats + ticker) ----------
+function renderPulse() {
+  if (!pulse || pulse.error) return;
+  $('stOpen').textContent = pulse.open; $('stCallers').textContent = pulse.callers; $('stCalls').textContent = pulse.calls;
+  const items = [];
+  for (const a of pulse.activity || []) items.push(`<span class="whitespace-nowrap text-zinc-400"><b class="text-zinc-100">${esc(a.who.avatar + ' ' + a.who.name)}</b> ${a.update ? 'updated a call on' : 'called'} <span class="text-zinc-200">${esc(a.question)}</span> · ${ago(a.at)}</span>`);
+  for (const s of pulse.settled || []) items.push(`<span class="whitespace-nowrap text-zinc-400">✅ Settled: <span class="text-zinc-200">${esc(s.question)}</span> → <b class="text-volt">${s.type === 'yesno' ? (s.outcome ? 'YES' : 'NO') : esc(fmtVal(s, s.outcome))}</b>${s.top ? ` · top call ${esc(s.top.name)} ${pts(s.top.points)}` : ''}</span>`);
+  $('tickerWrap').classList.toggle('hidden', !items.length);
+  if (items.length) { const html = items.join('<span class="text-zinc-700">•</span>'); $('ticker').innerHTML = html + '<span class="text-zinc-700">•</span>' + html; }
+}
+setInterval(() => {
+  if (pulse?.nextSettle) $('stNext').textContent = countdown(pulse.nextSettle.at);
+  document.querySelectorAll('[data-cd]').forEach((n) => { n.textContent = countdown(n.dataset.cd); });
+}, 1000);
+
+// ---------- tabs & categories ----------
 document.querySelectorAll('.tab').forEach((b) => b.onclick = () => { location.hash = ''; setTab(b.dataset.tab); });
 function setTab(t) {
   tab = t;
-  document.querySelectorAll('.tab').forEach((x) => x.className = 'tab rounded-full px-4 py-1.5 border ' + (x.dataset.tab === t ? 'border-yellow-400 bg-yellow-400 text-slate-950 font-bold' : 'border-slate-700 text-slate-300'));
+  document.querySelectorAll('.tab').forEach((x) => x.className = 'tab rounded-full px-4 py-1.5 border whitespace-nowrap transition ' + (x.dataset.tab === t ? 'chip-on font-bold' : 'border-line text-zinc-300 hover:border-zinc-500'));
   render();
 }
+function renderCats() {
+  const box = $('cats'); box.textContent = '';
+  const show = (tab === 'open' || tab === 'done') && !location.hash;
+  box.classList.toggle('hidden', !show); if (!show) return;
+  for (const c of ['All', '⏳ Closing soon', ...Object.keys(CAT), 'Community']) { const b = el('button', 'rounded-full px-3 py-1 border whitespace-nowrap ' + (cat === c ? 'border-volt text-volt bg-volt/10' : 'border-line text-zinc-400'), CAT[c] ? CAT[c][1] + ' ' + c : c); b.onclick = () => { cat = c; render(); }; box.append(b); }
+}
 
-function card(m) {
-  const c = el('div', 'rounded-2xl border border-slate-700/70 bg-slate-900/50 p-4');
-  const top = el('div', 'flex justify-between gap-3 text-xs text-slate-400');
-  top.append(el('span', '', (m.type === 'yesno' ? 'YES / NO' : 'NUMBER') + ' · asked by ' + m.by), el('span', 'whitespace-nowrap', m.status === 'open' ? left(m.closesAt) : m.status === 'resolved' ? 'settled' : 'settles ' + when(m.resolvesAt)));
-  c.append(top, el('p', 'font-semibold mt-1', m.question), el('p', 'text-xs text-slate-500 mt-1', m.detail));
-  const cr = el('div', 'mt-3 text-sm');
-  if (m.crowd.hidden) cr.append(el('p', 'text-slate-400', (m.crowd.tips ? `${m.crowd.tips} caller${m.crowd.tips > 1 ? 's' : ''} so far.` : 'No calls yet. Be the first (Early Bird badge).') + ' The crowd is revealed after your own call, so everyone calls independently.'));
-  else if (m.type === 'yesno') {
-    const yes = m.crowd.tips ? m.crowd.yes : 50;
-    const bar = el('div', 'h-2 rounded-full bg-rose-500/60 overflow-hidden'); const fill = el('div', 'h-full bg-emerald-400'); fill.style.width = yes + '%'; bar.append(fill);
-    cr.append(el('p', 'text-slate-300 mb-1', `Crowd: ${yes} % yes · ${m.crowd.tips} caller${m.crowd.tips > 1 ? 's' : ''}`), bar);
-  } else cr.append(el('p', 'text-slate-300', `Crowd median: ${fmtVal(m, m.crowd.median)} · ${m.crowd.tips} caller${m.crowd.tips > 1 ? 's' : ''}`));
-  if (m.history && m.history.length > 1) cr.append(spark(m));
-  c.append(cr);
+// ---------- question card ----------
+function spark(m) {
+  const h = m.history, W = 300, H = 34, xs = h.map((p) => p[0]), ys = h.map((p) => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs) || x0 + 1, y0 = m.type === 'yesno' ? 0 : Math.min(...ys), y1 = m.type === 'yesno' ? 100 : Math.max(...ys);
+  const X = (x) => ((x - x0) / Math.max(1, x1 - x0)) * W, Y = (y) => H - 2 - ((y - y0) / Math.max(1e-9, y1 - y0)) * (H - 4);
+  const d = h.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join(' ');
+  const w = el('div', 'mt-3'); w.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-8" preserveAspectRatio="none">${m.type === 'yesno' ? `<line x1="0" x2="${W}" y1="${Y(50)}" y2="${Y(50)}" stroke="#2a2a35" stroke-dasharray="3 3"/>` : ''}<path d="${d}" fill="none" stroke="#facc15" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+  return w;
+}
+function shareLink(m, value) {
+  const call = m.type === 'yesno' ? value + ' % YES' : fmtVal(m, value);
+  const a = el('a', 'text-[11px] font-semibold text-volt hover:underline', '↗ Share on X');
+  a.href = 'https://x.com/intent/post?text=' + encodeURIComponent(`My call: ${call} on "${m.question}" 🎯 Make yours on CalloutCore #dOckie`) + '&url=' + encodeURIComponent('https://dockie.coredrop.fun/callout/'); a.target = '_blank'; a.rel = 'noopener';
+  return a;
+}
+async function sendCall(m, value, msgEl) {
+  const r = await api('/callout/api/tip', { method: 'POST', body: JSON.stringify({ market: m.id, value }) });
+  if (r.ok) { confetti(m.type === 'yesno' ? (value >= 50 ? '#22e584' : '#ff4d6d') : '#facc15'); toast('🎯 Locked in. Receipt ' + r.receipt.slice(0, 12) + '… You can change it until it closes.'); setTimeout(load, 700); }
+  else { msgEl.className = 'text-xs text-no mt-2'; msgEl.textContent = r.error || 'Error'; }
+}
+
+function card(m, i) {
+  const [ccol, cicon] = CAT[m.category] || ['#a1a1aa', '•'];
+  const c = el('article', 'qcard rounded-3xl border border-line p-4 sm:p-5 flex flex-col transition rise'); c.style.animationDelay = Math.min(i, 8) * 40 + 'ms';
+  const top = el('div', 'flex items-center justify-between gap-2 text-[11px] font-semibold');
+  const pill = el('span', 'rounded-full px-2.5 py-1 truncate', cicon + ' ' + m.category + (m.community ? ' · by ' + m.by : '')); pill.style.background = ccol + '1f'; pill.style.color = ccol;
+  const right = el('span', 'flex items-center gap-1.5 text-zinc-400 tabular-nums whitespace-nowrap');
+  if (m.status === 'open') { right.append(el('span', '', '⏳')); const cd = el('span', '', countdown(m.closesAt)); cd.dataset.cd = m.closesAt; right.append(cd); }
+  else right.append(el('span', '', m.status === 'resolved' ? 'settled ' + ago(m.resolvesAt) : 'settles in ' + countdown(m.resolvesAt)));
+  top.append(pill, right);
+  c.append(top, el('h3', 'font-display font-extrabold text-[17px] leading-snug mt-3', m.question), el('p', 'text-xs text-zinc-500 mt-1.5', m.detail));
+  const body = el('div', 'mt-auto pt-4');
+  const msg = el('p', 'text-xs mt-2');
+  const crowdLine = el('div', 'text-xs text-zinc-400 flex items-center justify-between gap-2');
+  if (m.crowd.hidden) crowdLine.append(el('span', '', `👥 ${m.crowd.tips} caller${m.crowd.tips === 1 ? '' : 's'}`), el('span', 'text-zinc-500', 'crowd revealed after your call'));
+  else if (m.crowd.tips) crowdLine.append(el('span', '', `👥 ${m.crowd.tips} caller${m.crowd.tips === 1 ? '' : 's'}`), el('span', 'text-zinc-300', m.type === 'yesno' ? `crowd ${m.crowd.yes}% yes` : 'crowd median ' + fmtVal(m, m.crowd.median)));
+
   if (m.status === 'resolved') {
-    c.append(el('p', 'mt-3 text-sm font-bold ' + (m.type === 'yesno' ? (m.outcome ? 'text-emerald-400' : 'text-rose-400') : 'text-yellow-300'), 'Result: ' + (m.type === 'yesno' ? (m.outcome ? 'YES' : 'NO') : fmtVal(m, m.outcome))));
-    if (m.mine) c.append(el('p', 'text-sm text-slate-300', 'Your call: ' + (m.type === 'yesno' ? m.mine.value + ' % yes' : fmtVal(m, m.mine.value)) + ' → ' + pts(m.mine.points) + ' points'));
-    return c;
+    body.append(el('div', 'rounded-2xl p-3 text-center font-display font-extrabold text-lg ' + (m.type === 'yesno' ? (m.outcome ? 'bg-yes/15 text-yes' : 'bg-no/15 text-no') : 'bg-volt/10 text-volt'), m.type === 'yesno' ? (m.outcome ? 'YES' : 'NO') : fmtVal(m, m.outcome)));
+    if (m.mine) body.append(el('p', 'text-xs text-zinc-300 mt-2 text-center', 'Your call ' + (m.type === 'yesno' ? m.mine.value + '% yes' : fmtVal(m, m.mine.value)) + ' → ' + pts(m.mine.points) + ' points'));
+    const cl = el('div', 'mt-3'); cl.append(crowdLine); body.append(cl); c.append(body); return c;
   }
-  if (m.mine) { const l = el('p', 'mt-2 text-xs text-yellow-300 flex flex-wrap gap-x-3', 'Your call: ' + (m.type === 'yesno' ? m.mine.value + ' % yes' : fmtVal(m, m.mine.value)) + (m.mine.updates ? ' · updated ' + m.mine.updates + '×' : '')); l.append(shareLink(m, m.mine.value)); c.append(l); }
-  if (m.status !== 'open') return c;
-  if (!token) { c.append(el('p', 'mt-3 text-xs text-slate-500', 'Log in to make your call.')); return c; }
-  const box = el('div', 'mt-3 flex flex-wrap items-center gap-3');
-  const msg = el('p', 'text-xs w-full break-all');
-  let input;
+
   if (m.type === 'yesno') {
-    input = el('input', 'flex-1 min-w-[160px]'); input.type = 'range'; input.min = 1; input.max = 99; input.value = m.mine ? m.mine.value : 50;
-    const lab = el('span', 'text-sm font-bold w-20 text-right tabular-nums');
-    const upd = () => lab.textContent = input.value + ' % yes'; input.oninput = upd; upd();
-    box.append(el('span', 'text-xs text-slate-500', 'no'), input, el('span', 'text-xs text-slate-500', 'yes'), lab);
+    const yes = m.crowd.hidden ? null : (m.crowd.tips ? m.crowd.yes : null);
+    if (yes !== null) { const bar = el('div', 'h-1.5 rounded-full bg-no/70 overflow-hidden mb-3'); const f = el('div', 'h-full bg-yes'); f.style.width = yes + '%'; bar.append(f); body.append(bar); }
+    const row = el('div', 'grid grid-cols-2 gap-2');
+    const conf = el('div', 'hidden mt-3');
+    const mk = (side) => {
+      const isYes = side === 'yes';
+      const mineSide = m.mine && (m.mine.value >= 50) === isYes;
+      const b = el('button', 'rounded-2xl py-3 font-display font-extrabold text-base border-2 transition active:scale-95 ' + (isYes ? 'border-yes/50 text-yes bg-yes/10 hover:bg-yes/20' : 'border-no/50 text-no bg-no/10 hover:bg-no/20') + (mineSide ? ' ring-2 ring-offset-2 ring-offset-ink ' + (isYes ? 'ring-yes' : 'ring-no') : ''));
+      b.append(el('span', '', isYes ? 'YES' : 'NO'));
+      if (yes !== null) b.append(el('span', 'block text-[11px] font-sans font-semibold opacity-80', (isYes ? yes : 100 - yes) + '%'));
+      b.onclick = () => {
+        if (!token) return startLogin();
+        conf.classList.remove('hidden'); conf.textContent = '';
+        conf.append(el('p', 'text-xs text-zinc-400 mb-2', `How sure are you it's ${isYes ? 'YES' : 'NO'}?`));
+        const chips = el('div', 'grid grid-cols-5 gap-1.5');
+        for (const p of [55, 65, 75, 85, 95]) {
+          const ch = el('button', 'rounded-xl border py-2 text-sm font-bold transition active:scale-95 ' + (isYes ? 'border-yes/40 hover:bg-yes/20 text-yes' : 'border-no/40 hover:bg-no/20 text-no'), p + '%');
+          ch.onclick = () => sendCall(m, isYes ? p : 100 - p, msg); chips.append(ch);
+        }
+        conf.append(chips, el('p', 'text-[10px] text-zinc-500 mt-2', 'Right & sure → up to +100 · wrong & sure → down to −300'));
+      };
+      return b;
+    };
+    row.append(mk('yes'), mk('no'));
+    body.append(row, conf);
   } else {
-    input = el('input', 'flex-1 bg-black/40 border border-slate-700 rounded-lg p-2 text-sm'); input.inputMode = 'decimal';
-    input.placeholder = m.unit === 'USD' ? 'e.g. 0.075' : 'e.g. 25000'; if (m.mine) input.value = m.mine.value;
-    box.append(input);
+    const box = el('div', 'flex gap-2');
+    const input = el('input', 'flex-1 min-w-0 bg-black/50 border border-line rounded-2xl px-3 py-3 text-sm focus:border-volt outline-none'); input.inputMode = 'decimal';
+    input.placeholder = 'Your number' + (m.unit ? ' (' + m.unit + ')' : ''); if (m.mine) input.value = m.mine.value;
+    const b = el('button', 'rounded-2xl bg-volt text-ink font-display font-extrabold px-5 active:scale-95 transition', m.mine ? 'Update' : 'Call it');
+    b.onclick = () => { if (!token) return startLogin(); sendCall(m, Number(String(input.value).replace(',', '.')), msg); };
+    box.append(input, b); body.append(box);
   }
-  const b = el('button', 'rounded-lg bg-yellow-400 text-slate-950 font-bold px-4 py-2 text-sm', m.mine ? 'Update call' : 'Call it');
-  b.onclick = async () => {
-    const r = await api('/callout/api/tip', { method: 'POST', body: JSON.stringify({ market: m.id, value: Number(String(input.value).replace(',', '.')) }) });
-    if (r.ok) { msg.className = 'text-xs w-full break-all text-emerald-400'; msg.textContent = 'Locked in. Receipt ' + r.receipt.slice(0, 16) + '… You can change it until it closes.'; setTimeout(load, 1500); }
-    else { msg.className = 'text-xs w-full text-rose-400'; msg.textContent = r.error || 'Error'; }
-  };
-  box.append(b, msg); c.append(box);
+  if (m.mine) { const l = el('div', 'flex items-center justify-between gap-2 mt-3 text-[11px]'); l.append(el('span', 'text-volt font-semibold', '✓ Your call: ' + (m.type === 'yesno' ? m.mine.value + '% yes' : fmtVal(m, m.mine.value)) + (m.mine.updates ? ' · updated ' + m.mine.updates + '×' : '')), shareLink(m, m.mine.value)); body.append(l); }
+  const cl = el('div', 'mt-3'); cl.append(crowdLine); body.append(cl);
+  if (m.history && m.history.length > 1) body.append(spark(m));
+  body.append(msg); c.append(body);
   return c;
 }
 
+// ---------- ranking ----------
 async function renderBoard(list) {
-  const t2 = el('div', 'flex gap-2 mb-3 text-xs');
-  for (const [k, l] of [['month', 'This month'], ['all', 'All time']]) { const b = el('button', 'rounded-full px-3 py-1 border ' + (sub === k ? 'border-yellow-400 text-yellow-300' : 'border-slate-700 text-slate-400'), l); b.onclick = () => { sub = k; render(); }; t2.append(b); }
+  list.className = 'block';
+  const t2 = el('div', 'flex gap-1.5 mb-4 text-xs');
+  for (const [k, l] of [['month', 'This month'], ['all', 'All time']]) { const b = el('button', 'rounded-full px-3 py-1 border ' + (sub === k ? 'border-volt text-volt bg-volt/10' : 'border-line text-zinc-400'), l); b.onclick = () => { sub = k; render(); }; t2.append(b); }
   list.append(t2);
   const r = await api('/callout/api/leaderboard?period=' + sub);
-  if (sub === 'month') list.append(el('p', 'text-xs text-slate-400 mb-3', 'Top callers of ' + new Date(r.month + '-01').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) + ' share the monthly $DOCKIE prize (🎁 = qualified: 3+ settled calls this month).'));
-  const box = el('div', 'rounded-2xl border border-slate-700/70 bg-slate-900/50 divide-y divide-slate-800 text-sm');
-  if (!r.leaderboard?.length) box.append(el('p', 'p-4 text-slate-500', 'No settled calls yet. The board fills up as questions settle.'));
-  for (const x of r.leaderboard || []) {
-    const row = el('div', 'flex items-center gap-3 px-3 py-2' + (me && x.id === me.id ? ' bg-yellow-400/10' : ''));
-    const medal = ['🥇', '🥈', '🥉'][x.place - 1] || x.place + '.';
-    const mid = el('div', 'min-w-0 flex-1 flex flex-col'); mid.append(nameLink(x), el('span', 'text-xs text-slate-500', x.rank + (x.accuracy != null ? ' · ' + x.accuracy + ' % right' : '') + (x.streak >= 3 ? ' · 🔥' + x.streak : '') + (x.dayStreak >= 3 ? ' · 📅' + x.dayStreak : '') + (x.verified ? ' · ✔' : '') + (sub === 'month' && x.eligible ? ' · 🎁' : '')));
-    row.append(el('span', 'w-7 text-center', medal), avatar(x), mid, el('span', 'text-yellow-300 font-bold tabular-nums', pts(x.points)));
+  const rows = r.leaderboard || [];
+  if (sub === 'month') list.append(el('p', 'text-xs text-zinc-400 mb-4', 'Top callers of ' + new Date(r.month + '-01').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) + ' share the monthly $DOCKIE prize · 🎁 = qualified (3+ settled calls).'));
+  if (!rows.length) { list.append(el('div', 'rounded-3xl border border-line bg-card p-8 text-center text-zinc-500', 'No settled calls yet. The board fills up as questions settle.')); return; }
+  const pod = el('div', 'grid grid-cols-3 gap-2 items-end mb-4');
+  [rows[1], rows[0], rows[2]].forEach((x, k) => {
+    const col = el('div', 'flex flex-col items-center text-center min-w-0');
+    if (x) col.append(avatar(x, 'w-12 h-12 text-2xl rounded-2xl'), nameLink(x, 'text-xs font-semibold mt-1.5 hover:text-volt truncate max-w-full'), el('span', 'text-[11px] text-volt font-bold tabular-nums', pts(x.points)));
+    col.append(el('div', 'w-full rounded-t-2xl mt-2 flex justify-center pt-2 text-2xl border border-line ' + ['h-24', 'h-32', 'h-20'][k] + (k === 1 ? ' bg-volt/15 border-volt/40' : ' bg-card'), ['🥈', '🥇', '🥉'][k]));
+    pod.append(col);
+  });
+  list.append(pod);
+  const box = el('div', 'rounded-3xl border border-line bg-card divide-y divide-line text-sm overflow-hidden');
+  for (const x of rows) {
+    const row = el('div', 'flex items-center gap-3 px-3 py-2.5' + (me && x.id === me.id ? ' bg-volt/10' : ''));
+    const mid = el('div', 'min-w-0 flex-1 flex flex-col'); mid.append(nameLink(x), el('span', 'text-[11px] text-zinc-500', x.rank + (x.accuracy != null ? ' · ' + x.accuracy + '% right' : '') + (x.streak >= 3 ? ' · 🔥' + x.streak : '') + (x.dayStreak >= 3 ? ' · 📅' + x.dayStreak : '') + (x.verified ? ' · ✔' : '') + (sub === 'month' && x.eligible ? ' · 🎁' : '')));
+    row.append(el('span', 'w-6 text-center text-zinc-500 tabular-nums text-xs', String(x.place)), avatar(x), mid, el('span', 'font-display font-extrabold text-volt tabular-nums', pts(x.points)));
     box.append(row);
   }
   list.append(box);
 }
 
 async function renderUser(key) {
-  const list = $('list'); list.textContent = '';
+  const list = $('list'); list.className = 'block'; list.textContent = '';
   const u = await api('/callout/api/user/' + encodeURIComponent(key));
-  if (u.error) { list.append(el('p', 'text-slate-400', u.error)); return; }
-  const head = el('div', 'rounded-2xl border border-slate-700/70 bg-slate-900/50 p-4');
+  if (u.error) { list.append(el('p', 'text-zinc-400', u.error)); return; }
+  const head = el('div', 'rounded-3xl border border-line bg-card p-5 rise');
   const row = el('div', 'flex items-center gap-3'); const nm = el('div', 'min-w-0 flex-1');
-  nm.append(el('p', 'font-black text-lg truncate', u.name + (u.verified ? ' ✔' : '')), el('p', 'text-xs text-slate-400 font-mono', u.id.slice(0, 6) + '…' + u.id.slice(-4) + ' · ' + u.rank));
-  row.append(avatar(u, 'w-14 h-14 text-3xl'), nm, el('span', 'text-2xl font-black text-yellow-300', u.points));
-  head.append(row);
-  head.append(el('p', 'text-xs text-slate-400 mt-3', `${u.calls} calls · ${u.settled} settled · ${u.accuracy == null ? '–' : u.accuracy + ' % right'} · best streak ${u.bestStreak}`));
-  const bd = el('div', 'flex flex-wrap gap-1.5 mt-2'); u.badges.forEach((x) => { const s = el('span', 'text-xs rounded-full border border-yellow-400/40 bg-yellow-400/10 px-2 py-0.5', x.name); s.title = x.desc; bd.append(s); }); head.append(bd);
-  if (me && me.id !== u.id) { const c = el('a', 'inline-block mt-3 rounded-lg border border-yellow-400/60 text-yellow-300 px-3 py-1.5 text-sm', '⚔️ Compare with me'); c.href = '#vs/' + encodeURIComponent(me.id) + '/' + encodeURIComponent(u.id); head.append(c); }
-  list.append(head);
-  list.append(el('h3', 'text-xs uppercase tracking-[0.25em] text-slate-400 mt-6 mb-2', 'Settled calls'));
-  if (!u.history.length) list.append(el('p', 'text-sm text-slate-500', 'Nothing settled yet.'));
-  for (const h of u.history) {
-    const r = el('div', 'rounded-xl border border-slate-800 p-3 mb-2 text-sm');
-    r.append(el('p', '', (h.right ? '✅ ' : '❌ ') + h.question), el('p', 'text-xs text-slate-400 mt-1', 'Call: ' + (h.type === 'yesno' ? h.call + ' % yes' : fmtVal(h, h.call)) + ' · result: ' + (h.type === 'yesno' ? (h.outcome ? 'YES' : 'NO') : fmtVal(h, h.outcome)) + ' · ' + pts(h.points) + ' pts'));
-    list.append(r);
-  }
+  nm.append(el('p', 'font-display font-extrabold text-xl truncate', u.name + (u.verified ? ' ✔' : '')), el('p', 'text-xs text-zinc-400 font-mono', u.id.slice(0, 6) + '…' + u.id.slice(-4) + ' · ' + u.rank));
+  row.append(avatar(u, 'w-16 h-16 text-4xl rounded-2xl'), nm, el('span', 'font-display font-black text-3xl text-volt', String(u.points)));
+  head.append(row, el('p', 'text-xs text-zinc-400 mt-4', `${u.calls} calls · ${u.settled} settled · ${u.accuracy == null ? '–' : u.accuracy + '% right'} · ${pts(u.vsCrowd)} vs. crowd · best streak ${u.bestStreak}`));
+  const bd = el('div', 'flex flex-wrap gap-1.5 mt-3'); u.badges.forEach((x) => { const s = el('span', 'text-[11px] rounded-full border border-volt/30 bg-volt/10 px-2.5 py-1', x.name); s.title = x.desc; bd.append(s); }); head.append(bd);
+  if (me && me.id !== u.id) { const c = el('a', 'inline-block mt-4 rounded-xl bg-volt text-ink font-bold px-4 py-2 text-sm', '⚔️ Compare with me'); c.href = '#vs/' + encodeURIComponent(me.id) + '/' + encodeURIComponent(u.id); head.append(c); }
+  list.append(head, el('h3', 'text-[11px] uppercase tracking-[0.25em] text-zinc-500 mt-6 mb-2', 'Settled calls'));
+  if (!u.history.length) list.append(el('p', 'text-sm text-zinc-500', 'Nothing settled yet.'));
+  for (const h of u.history) { const r = el('div', 'rounded-2xl border border-line bg-card p-3 mb-2 text-sm'); r.append(el('p', '', (h.right ? '✅ ' : '❌ ') + h.question), el('p', 'text-xs text-zinc-400 mt-1', 'Call ' + (h.type === 'yesno' ? h.call + '% yes' : fmtVal(h, h.call)) + ' · result ' + (h.type === 'yesno' ? (h.outcome ? 'YES' : 'NO') : fmtVal(h, h.outcome)) + ' · ' + pts(h.points) + ' pts')); list.append(r); }
 }
 
 async function renderVs(a, b) {
-  const list = $('list'); list.textContent = '';
+  const list = $('list'); list.className = 'block'; list.textContent = '';
   const r = await api('/callout/api/compare?a=' + encodeURIComponent(a) + '&b=' + encodeURIComponent(b));
-  if (r.error) { list.append(el('p', 'text-slate-400', r.error)); return; }
-  const g = el('div', 'grid grid-cols-2 gap-3');
-  for (const [p, w] of [[r.a, r.headToHead.a], [r.b, r.headToHead.b]]) {
-    const c = el('div', 'rounded-2xl border border-slate-700/70 bg-slate-900/50 p-3 text-center');
-    const av = avatar(p, 'w-12 h-12 text-2xl mx-auto'); c.append(av, nameLink(p), el('p', 'text-3xl font-black text-yellow-300 mt-1', String(w)), el('p', 'text-[10px] text-slate-500', 'head-to-head wins'));
-    const st = el('div', 'text-xs text-slate-300 mt-2 space-y-0.5');
-    st.append(el('p', '', p.points + ' pts · ' + p.rank), el('p', '', pts(p.vsCrowd) + ' vs. crowd'), el('p', '', (p.accuracy == null ? '–' : p.accuracy + ' %') + ' right'), el('p', '', 'best streak ' + p.bestStreak), el('p', '', p.badges.length + ' badges'));
-    c.append(st); g.append(c);
-  }
-  list.append(g);
-  list.append(el('h3', 'text-xs uppercase tracking-[0.25em] text-slate-400 mt-6 mb-2', 'Questions you both called'));
-  if (!r.shared.length) list.append(el('p', 'text-sm text-slate-500', 'No shared calls yet.'));
-  for (const x of r.shared) {
-    const row = el('div', 'rounded-xl border border-slate-800 p-3 mb-2 text-sm');
-    const v = (val) => x.type === 'yesno' ? val + ' %' : fmtVal(x, val);
-    row.append(el('p', '', x.question), el('p', 'text-xs text-slate-400 mt-1', `${r.a.name}: ${v(x.a)}${x.aPoints !== undefined ? ' (' + pts(x.aPoints) + ')' : ''} · ${r.b.name}: ${v(x.b)}${x.bPoints !== undefined ? ' (' + pts(x.bPoints) + ')' : ''}${x.outcome !== undefined ? ' · result ' + (x.type === 'yesno' ? (x.outcome ? 'YES' : 'NO') : fmtVal(x, x.outcome)) : ''}`));
-    list.append(row);
-  }
+  if (r.error) { list.append(el('p', 'text-zinc-400', r.error)); return; }
+  const g = el('div', 'grid grid-cols-[1fr_auto_1fr] gap-2 items-stretch');
+  const side = (p, w) => {
+    const c = el('div', 'rounded-3xl border border-line bg-card p-4 text-center rise min-w-0');
+    c.append(avatar(p, 'w-14 h-14 text-3xl rounded-2xl mx-auto'), nameLink(p, 'block font-display font-extrabold mt-2 hover:text-volt truncate'), el('p', 'font-display font-black text-4xl text-volt mt-1', String(w)), el('p', 'text-[10px] text-zinc-500 uppercase tracking-wider', 'wins'));
+    const st = el('div', 'text-xs text-zinc-300 mt-3 space-y-0.5'); st.append(el('p', '', p.points + ' pts · ' + p.rank), el('p', '', (p.accuracy == null ? '–' : p.accuracy + '%') + ' right'), el('p', '', pts(p.vsCrowd) + ' vs. crowd'), el('p', '', p.badges.length + ' badges'));
+    c.append(st); return c;
+  };
+  g.append(side(r.a, r.headToHead.a), el('div', 'self-center font-display font-black text-zinc-600 text-xl', 'VS'), side(r.b, r.headToHead.b));
+  list.append(g, el('h3', 'text-[11px] uppercase tracking-[0.25em] text-zinc-500 mt-6 mb-2', 'Questions you both called'));
+  if (!r.shared.length) list.append(el('p', 'text-sm text-zinc-500', 'No shared calls yet.'));
+  for (const x of r.shared) { const v = (val) => x.type === 'yesno' ? val + '%' : fmtVal(x, val); const row = el('div', 'rounded-2xl border border-line bg-card p-3 mb-2 text-sm'); row.append(el('p', '', x.question), el('p', 'text-xs text-zinc-400 mt-1', `${r.a.name}: ${v(x.a)}${x.aPoints !== undefined ? ' (' + pts(x.aPoints) + ')' : ''} · ${r.b.name}: ${v(x.b)}${x.bPoints !== undefined ? ' (' + pts(x.bPoints) + ')' : ''}${x.outcome !== undefined ? ' · result ' + (x.type === 'yesno' ? (x.outcome ? 'YES' : 'NO') : fmtVal(x, x.outcome)) : ''}`)); list.append(row); }
 }
 
 function render() {
   const h = location.hash.slice(1).split('/').map(decodeURIComponent);
-  $('newBox').classList.toggle('hidden', tab !== 'new' || h[0] === 'u' || h[0] === 'vs');
+  const list = $('list'); list.textContent = ''; list.className = 'grid sm:grid-cols-2 gap-3';
+  $('newBox').classList.toggle('hidden', tab !== 'new' || !!h[0]); $('howBox').classList.toggle('hidden', tab !== 'how' || !!h[0]);
+  renderCats();
   if (h[0] === 'u' && h[1]) return renderUser(h[1]);
   if (h[0] === 'vs' && h[1] && h[2]) return renderVs(h[1], h[2]);
-  const list = $('list'); list.textContent = '';
   if (tab === 'board') return renderBoard(list);
-  if (tab === 'new') { if (!token) list.append(el('p', 'text-sm text-slate-400', 'Log in to ask a question.')); return; }
-  const ms = data.markets.filter((m) => tab === 'open' ? m.status !== 'resolved' : m.status === 'resolved');
-  if (!ms.length) list.append(el('p', 'text-sm text-slate-500', tab === 'open' ? 'No open questions.' : 'Nothing settled yet.'));
-  ms.forEach((m) => list.append(card(m)));
+  if (tab === 'how') return;
+  if (tab === 'new') { if (!token) { list.className = 'block'; const b = el('button', 'rounded-xl bg-volt text-ink font-bold px-5 py-3 mb-4', 'Log in to ask a question'); b.onclick = startLogin; list.append(b); } return; }
+  let ms = data.markets.filter((m) => tab === 'open' ? m.status !== 'resolved' : m.status === 'resolved');
+  if (cat === '⏳ Closing soon') ms = ms.filter((m) => m.status === 'open').sort((a, b) => Date.parse(a.closesAt) - Date.parse(b.closesAt)).slice(0, 6);
+  else if (cat === 'Community') ms = ms.filter((m) => m.community);
+  else if (cat !== 'All') ms = ms.filter((m) => m.category === cat);
+  if (tab === 'open' && cat === 'All') ms.sort((a, b) => (!!a.mine - !!b.mine) || Date.parse(a.closesAt) - Date.parse(b.closesAt));
+  if (!ms.length) { list.className = 'block'; list.append(el('div', 'rounded-3xl border border-line bg-card p-8 text-center text-zinc-500', tab === 'open' ? 'No open questions here.' : 'Nothing settled yet.')); }
+  ms.forEach((m, i) => list.append(card(m, i)));
 }
 window.addEventListener('hashchange', render);
 
+// ---------- ask ----------
 async function loadTemplates() {
   templates = (await api('/callout/api/templates')).templates || [];
   const s = $('tpl'); s.textContent = '';
@@ -366,29 +470,30 @@ async function loadTemplates() {
 }
 function tplUi() {
   const t = templates.find((x) => x.kind === $('tpl').value) || {};
-  $('tplN').classList.toggle('hidden', !['usd', 'amount', 'count'].includes(t.needs));
-  $('tplN').placeholder = t.needs === 'usd' ? 'Price in USD, e.g. 0.08' : t.needs === 'amount' ? 'dOckie amount, e.g. 50000' : 'Number of posts, e.g. 25';
+  $('tplN').classList.toggle('hidden', !['usd', 'amount', 'count', 'ctn'].includes(t.needs));
+  $('tplN').placeholder = { usd: 'Price in USD, e.g. 0.08', amount: 'dOckie amount, e.g. 50000', count: 'Number, e.g. 500', ctn: 'CTN per 1,000 dOckie, e.g. 12' }[t.needs] || '';
   $('tplAddr').classList.toggle('hidden', t.needs !== 'address'); $('tplLabel').classList.toggle('hidden', t.needs !== 'address');
 }
 $('create').onclick = async () => {
   const resolvesAt = new Date($('tplDate').value + 'T22:59:00Z').toISOString();
   const r = await api('/callout/api/create', { method: 'POST', body: JSON.stringify({ kind: $('tpl').value, n: Number(String($('tplN').value).replace(',', '.')), address: $('tplAddr').value, label: $('tplLabel').value, resolvesAt }) });
   const msg = $('createMsg');
-  if (r.ok) { msg.className = 'text-sm text-emerald-400'; msg.textContent = 'Published: ' + r.market.question; await load(); }
-  else { msg.className = 'text-sm text-rose-400'; msg.textContent = r.error || 'Error'; }
+  if (r.ok) { msg.className = 'text-sm text-yes'; msg.textContent = 'Published: ' + r.market.question; confetti(); await load(); }
+  else { msg.className = 'text-sm text-no'; msg.textContent = r.error || 'Error'; }
 };
 
 async function load() {
-  [data, cfg] = await Promise.all([api('/callout/api/markets'), cfg.avatars.length ? cfg : api('/callout/api/config')]);
+  [data, cfg, pulse] = await Promise.all([api('/callout/api/markets'), cfg.avatars.length ? cfg : api('/callout/api/config'), api('/callout/api/pulse')]);
   data.markets ||= [];
   me = data.me ? await api('/callout/api/me') : null;
   if (me && me.error) me = null;
-  const logged = !!me;
-  $('loginBox').classList.toggle('hidden', logged); $('logout').classList.toggle('hidden', !logged);
   $('beta').classList.toggle('hidden', cfg.kyc !== 'preview');
-  renderMe(); render();
+  renderMe(); renderPulse(); render();
 }
-loadTemplates(); finishAppLink().then((ok) => { if (ok) token = localStorage.getItem('coreLicenseToken'); load(); });
+setTab('open');
+loadTemplates();
+finishAppLink().then((ok) => { if (ok) { token = localStorage.getItem('coreLicenseToken'); confetti(); } load(); });
+setInterval(() => { if (!document.hidden && !location.hash) api('/callout/api/pulse').then((p) => { pulse = p; renderPulse(); }); }, 30000);
 </script>
 </body>
 </html>
