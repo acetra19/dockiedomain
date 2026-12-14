@@ -174,6 +174,7 @@
       <p><b class="text-zinc-100">Duels:</b> tap ⚔️ Challenge on any of your calls and send the link. Your friend sees the question, makes their call, then both calls are revealed and the chain decides who was right.</p>
       <p><b class="text-zinc-100">Leagues:</b> once 30 callers finish a month, everyone plays in a league based on last month: top 20 % Gold, next 30 % Silver, the rest Bronze.</p>
       <p><b class="text-zinc-100">Season card:</b> your month in one picture (place, points, accuracy) to share on X.</p>
+      <p><b class="text-zinc-100">Prize split:</b> qualified callers with positive points share the pot in proportion to their points squared (the Metaculus way): the best earn the most, one lucky streak cannot take everything. One person, one account: duplicates are excluded from prizes.</p>
       <p><b class="text-zinc-100">Monthly prize:</b> the top callers with at least 3 settled calls in the month share a fixed $DOCKIE budget.</p>
       <p><b class="text-zinc-100">Tamper-evident:</b> every call gets a receipt in a public hash chain (<a class="underline text-volt" href="https://mcp.coredrop.fun/callout/api/log" target="_blank" rel="noopener">log</a>), so anyone can check that no call was changed afterwards. Anchoring it on Core is coming next.</p>
       <p><b class="text-zinc-100">Ask your AI:</b> connect <span class="font-mono text-volt">mcp.coredrop.fun/mcp</span> to Claude or ChatGPT and ask about the open CalloutCore questions: it gets the live facts, you make the call.</p>
@@ -356,7 +357,7 @@ function numberPanel(m, msg) {
       const hist = (s.points || []).filter((p) => p[1] != null); const now = s.now ?? hist[hist.length - 1]?.[1]; if (!hist.length || now == null) return;
       input.dataset.now = now; if (val == null) input.placeholder = 'now ' + fmtShort(m, now);
       const W = 320, H = 150, P = 6, PR = 22, settleT = Date.parse(m.resolvesAt), t0 = hist[0][0], t1 = settleT, nowT = Date.now();
-      const hv = hist.map((p) => p[1]); let lo = Math.min(...hv, now) * 0.6, hi = Math.max(...hv, now) * 1.5; if (m.mine) { lo = Math.min(lo, m.mine.value * 0.9); hi = Math.max(hi, m.mine.value * 1.1); }
+      const hv = hist.map((p) => p[1]).sort((a, b) => a - b); const pct = (q) => hv[Math.min(hv.length - 1, Math.floor(q * hv.length))]; let lo = Math.min(pct(0.05), now) * 0.75, hi = Math.max(pct(0.95), now) * 1.35; if (m.mine) { lo = Math.min(lo, m.mine.value * 0.9); hi = Math.max(hi, m.mine.value * 1.1); }
       const X = (t) => P + ((t - t0) / (t1 - t0)) * (W - P - PR), Y = (v) => H - P - ((v - lo) / (hi - lo)) * (H - 2 * P), V = (y) => lo + ((H - P - y) / (H - 2 * P)) * (hi - lo);
       const pth = hist.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join(' ') + ` L${X(nowT).toFixed(1)} ${Y(now).toFixed(1)}`;
       const svg = svgNS(`<svg viewBox="0 0 ${W} ${H}" class="w-full h-40 touch-none select-none cursor-ns-resize rounded-2xl bg-black/30">
@@ -364,19 +365,19 @@ function numberPanel(m, msg) {
         <rect x="${X(nowT)}" y="0" width="${W - X(nowT)}" height="${H}" fill="url(#fz${m.id})"/>
         <line x1="${X(nowT)}" x2="${X(nowT)}" y1="0" y2="${H}" stroke="#3f3f46" stroke-dasharray="2 3"/>
         <text x="${X(nowT) + 4}" y="12" font-size="9" fill="#71717a">now</text><text x="${W - 4}" y="12" font-size="9" fill="#a1a1aa" text-anchor="end">settles</text>
-        <path d="${pth}" fill="none" stroke="#a1a1aa" stroke-width="2" vector-effect="non-scaling-stroke"/>
+        <clipPath id="cp${m.id}"><rect x="0" y="0" width="${W}" height="${H}"/></clipPath><path clip-path="url(#cp${m.id})" d="${pth}" fill="none" stroke="#a1a1aa" stroke-width="2" vector-effect="non-scaling-stroke"/>
         <circle cx="${X(nowT)}" cy="${Y(now)}" r="3.5" fill="#a1a1aa"/>
         ${m.bot && !m.bot.hidden ? `<line x1="${X(nowT)}" x2="${W - PR}" y1="${Y(m.bot.value)}" y2="${Y(m.bot.value)}" stroke="#a78bfa" stroke-dasharray="4 3"/>` : ''}
         ${m.crowd?.median != null ? `<line x1="${X(nowT)}" x2="${W - PR}" y1="${Y(m.crowd.median)}" y2="${Y(m.crowd.median)}" stroke="#facc15" stroke-opacity=".6" stroke-dasharray="1 3"/>` : ''}
         <line class="gl" x1="${X(nowT)}" y1="${Y(now)}" x2="${W - PR}" y2="${Y(now)}" stroke="#facc15" stroke-width="2" stroke-dasharray="5 4" opacity="0"/>
         <g class="hd" opacity="0"><circle cx="${W - PR}" cy="${Y(now)}" r="16" fill="#facc15" fill-opacity=".18"/><circle class="dot" cx="${W - PR}" cy="${Y(now)}" r="8" fill="#facc15" stroke="#07070a" stroke-width="2"/></g>
         <text class="lbl" x="${W - PR - 14}" y="${Y(now) - 12}" font-size="12" font-weight="800" fill="#facc15" text-anchor="end" font-family="Unbounded"></text>
-        <text class="hint" x="${(X(nowT) + W) / 2}" y="${H - 10}" font-size="10" fill="#facc15" text-anchor="middle">drag up or down to set your number ↕</text></svg>`);
+        <text class="hint" x="${Math.min(W - 40, Math.max(60, X(nowT)))}" y="${H - 10}" font-size="10" font-weight="700" fill="#facc15" text-anchor="middle">↕ drag to call</text></svg>`);
       const gl = svg.querySelector('.gl'), hd = svg.querySelector('.hd'), lbl = svg.querySelector('.lbl'), hint = svg.querySelector('.hint');
       setFromChart = (v) => { if (v == null || !Number.isFinite(v)) return; const y = Math.max(P, Math.min(H - P, Y(v))); gl.setAttribute('y2', y); gl.setAttribute('opacity', 1); hd.setAttribute('opacity', 1); hd.querySelectorAll('circle').forEach((c) => c.setAttribute('cy', y)); lbl.setAttribute('y', y - 12); lbl.textContent = fmtShort(m, v); hint.setAttribute('opacity', 0); };
       let drag = false;
       const at = (e) => { const r = svg.getBoundingClientRect(); const y = ((e.clientY - r.top) / r.height) * H; const v = Math.max(lo, V(y)); const d = dec(v); const nv = +v.toFixed(d); if (nv !== val) sfx.tick(); show(nv, true); setFromChart(nv); };
-      svg.addEventListener('pointerdown', (e) => { if (!token) return startLogin(); drag = true; svg.setPointerCapture(e.pointerId); at(e); });
+      svg.addEventListener('pointerdown', (e) => { if (!token) return startLogin(); drag = true; try { svg.setPointerCapture(e.pointerId); } catch {} at(e); });
       svg.addEventListener('pointermove', (e) => { if (drag) at(e); });
       svg.addEventListener('pointerup', () => { drag = false; });
       chartBox.append(svg, el('div', 'flex gap-3 text-[10px] text-zinc-500 mt-1', ''));
@@ -390,7 +391,7 @@ function numberPanel(m, msg) {
 }
 
 // ---------- missions, badges, "since your last visit" ----------
-const ALL_BADGES = [['first', '🎙️ First Call', 'Make a first call'], ['regular', '📣 Regular', 'Make 10 calls'], ['hot', '🔥 Hot Hand', '3 right calls in a row'], ['unstoppable', '☄️ Unstoppable', '7 right calls in a row'], ['bold', '🎯 Bold & Right', 'Call 90 %+ (or 10 %-) and be right'], ['contrarian', '🦅 Contrarian', 'Be right against a clear crowd'], ['early', '🌅 Early Bird', 'First caller on a question and right'], ['updater', '🔁 Updater', 'Update calls 5 times'], ['daily', '📅 Daily Caller', 'Call 7 days in a row'], ['botbeater', '🤖 Beat the Bot', 'Score more than the dOckie Bot on 5 questions'], ['crowdbeater', '🏆 Beats the Crowd', 'Better than the crowd over 5+ settled calls'], ['sharp', '🧠 Sharp Mind', '70 %+ right over 10+ settled calls'], ['host', '🎤 Crowd Puller', 'Ask a question with 10+ callers']];
+const ALL_BADGES = [['first', '🎙️ First Call', 'Make a first call'], ['regular', '📣 Regular', 'Make 10 calls'], ['hot', '🔥 Hot Hand', '3 right calls in a row'], ['unstoppable', '☄️ Unstoppable', '7 right calls in a row'], ['bold', '🎯 Bold & Right', 'Call 90 %+ (or 10 %-) and be right'], ['contrarian', '🦅 Contrarian', 'Be right against a clear crowd'], ['early', '🌅 Early Bird', 'First caller on a question and right'], ['updater', '🔁 Updater', 'Update calls 5 times'], ['daily3', '✨ 3-Day Streak', 'Call 3 days in a row'], ['daily', '📅 Daily Caller', 'Call 7 days in a row'], ['daily14', '🌙 Two Weeks Strong', 'Call 14 days in a row'], ['daily30', '📆 Month of Calls', 'Call 30 days in a row'], ['botbeater', '🤖 Beat the Bot', 'Score more than the dOckie Bot on 5 questions'], ['crowdbeater', '🏆 Beats the Crowd', 'Better than the crowd over 5+ settled calls'], ['sharp', '🧠 Sharp Mind', '70 %+ right over 10+ settled calls'], ['host', '🎤 Crowd Puller', 'Ask a question with 10+ callers']];
 function renderMissions() {
   const box = $('missions'); box.textContent = ''; if (!me || !me.today) return;
   const T = me.today; const ms = [['🎯', 'Make 3 calls today', Math.min(3, T.calls), 3], ['🔁', 'Update one of your calls', Math.min(1, T.updates), 1], ['🧭', 'Call in 2 different categories', Math.min(2, T.categories), 2]];
@@ -498,7 +499,7 @@ function quickPlay() {
       }
       setTimeout(() => { i++; show(); }, 260);
     };
-    c.addEventListener('pointerdown', (e) => { drag = true; sx = e.clientX; sy = e.clientY; c.setPointerCapture(e.pointerId); c.style.transition = 'none'; });
+    c.addEventListener('pointerdown', (e) => { drag = true; sx = e.clientX; sy = e.clientY; try { c.setPointerCapture(e.pointerId); } catch {} c.style.transition = 'none'; });
     c.addEventListener('pointermove', (e) => { if (!drag) return; const ndx = e.clientX - sx; if (Math.abs(ndx) > 60 && Math.floor(confOf(ndx) / 5) !== Math.floor(confOf(dx) / 5)) sfx.tick(); dx = ndx; dy = e.clientY - sy; paint(); });
     c.addEventListener('pointerup', () => { drag = false; if (Math.abs(dx) > 60) fly(dx > 0 ? 'yes' : 'no', confOf(dx)); else if (dy < -90) fly('skip'); else { c.style.transition = 'transform .25s ease'; dx = 0; dy = 0; paint(); stamp.style.opacity = 0; } });
     bYes.onclick = () => fly('yes', 70); bNo.onclick = () => fly('no', 70); bSkip.onclick = () => fly('skip');
@@ -563,7 +564,7 @@ function renderMe() {
   $('meCard').classList.toggle('hidden', !logged); $('loginTop').classList.toggle('hidden', logged);
   $('meChip').classList.toggle('hidden', !logged); $('meChip').classList.toggle('flex', logged);
   if (!logged) return;
-  $('meChip').textContent = ''; $('meChip').append(avatar(me, 'w-7 h-7 text-base rounded-full'), el('span', 'tabular-nums text-volt', me.points + ' pts'));
+  $('meChip').textContent = ''; $('meChip').append(avatar(me, 'w-7 h-7 text-base rounded-full'), el('span', 'tabular-nums text-volt', me.points + ' pts')); if (me.dayStreak >= 2) $('meChip').append(el('span', 'tabular-nums text-orange-300 text-xs', '🔥' + me.dayStreak));
   const av = $('meAvatar'); av.textContent = me.avatar; av.style.background = me.color + '26'; av.style.boxShadow = 'inset 0 0 0 2px ' + me.color;
   $('meName').textContent = me.name; $('meVer').textContent = me.certified ? '✔ verified' : '';
   $('meRank').textContent = me.rank; $('mePts').textContent = me.points;
@@ -573,7 +574,7 @@ function renderMe() {
   $('meMonth').textContent = pts(me.monthPoints); $('meAcc').textContent = me.accuracy == null ? '–' : me.accuracy + '%'; $('meVs').textContent = pts(me.vsCrowd);
   $('meStreak').textContent = (me.streak >= 3 ? '🔥' : '') + me.streak; $('meDays').textContent = (me.dayStreak >= 3 ? '📅' : '') + me.dayStreak; $('meCalls').textContent = me.calls;
   $('meElig').className = 'text-xs mt-3 ' + (me.eligible ? 'text-yes' : 'text-zinc-400');
-  $('meElig').textContent = me.eligible ? '🎁 You qualify for this month\'s $DOCKIE prize.' : `🎁 Monthly prize: ${Math.max(0, 3 - me.monthSettled)} more settled call${3 - me.monthSettled === 1 ? '' : 's'} this month to qualify` + (cfg.kyc === 'required' && !me.certified ? ', plus a verified CorePass account.' : '.');
+  $('meElig').textContent = me.eligible ? `🎁 You qualify for this month's $DOCKIE prize · your share of the pot right now: ${me.share || 0} %` : `🎁 Monthly prize: ${Math.max(0, 3 - me.monthSettled)} more settled call${3 - me.monthSettled === 1 ? '' : 's'} this month to qualify` + (cfg.kyc === 'required' && !me.certified ? ', plus a verified CorePass account.' : '.');
   $('meSeason').onclick = () => seasonCard(myKey(), me.name);
   $('meShare').href = xIntent(`${me.name} on CalloutCore: ${me.points} points · ${me.rank} 🎯 Can you beat me? #dOckie`, `${SHARE}/u/${encodeURIComponent(myKey())}`);
   $('meProfile').href = '#u/' + encodeURIComponent(myKey());
@@ -650,15 +651,17 @@ function card(m, i) {
   const pill = el('span', 'rounded-full px-2.5 py-1 truncate', (m.no ? '#' + m.no + ' · ' : '') + cicon + ' ' + m.category + (m.community ? ' · by ' + m.by : '')); pill.style.background = ccol + '1f'; pill.style.color = ccol;
   const right = el('span', 'flex items-center gap-1.5 text-zinc-400 tabular-nums whitespace-nowrap');
   if (m.status === 'open') { right.append(el('span', '', '⏳')); const cd = el('span', '', countdown(m.closesAt)); cd.dataset.cd = m.closesAt; right.append(cd); }
-  else right.append(el('span', '', m.status === 'resolved' ? 'settled ' + ago(m.resolvesAt) : 'settles in ' + countdown(m.resolvesAt)));
+  else right.append(el('span', '', m.status === 'void' ? 'cancelled' : m.status === 'resolved' ? 'settled ' + ago(m.resolvesAt) : Date.parse(m.resolvesAt) > Date.now() ? 'settles in ' + countdown(m.resolvesAt) : 'settling …'));
   top.append(pill, right);
   c.append(top, el('h3', 'font-display font-extrabold text-[17px] leading-snug mt-3', m.question), el('p', 'text-xs text-zinc-500 mt-1.5', m.detail));
+  if (m.now && m.status === 'open') { const lv = el('div', 'mt-2 flex items-center gap-2 text-[11px]'); lv.append(el('span', 'inline-flex items-center gap-1.5 rounded-full bg-white/5 border border-line px-2.5 py-1 text-zinc-200', '')); lv.firstChild.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-yes pulse-dot"></span> now <b class="tabular-nums">${esc(fmtShort(m, m.now.value))}</b>`; if (typeof m.now.gapAbs === 'number') lv.append(el('span', 'rounded-full px-2.5 py-1 ' + (m.now.gapAbs > 0 ? 'bg-amber-400/10 text-amber-300' : 'bg-yes/10 text-yes'), m.now.gapAbs > 0 ? `${m.now.gapAbs.toLocaleString('en')} more needed` : 'target reached')); if (typeof m.now.gapPct === 'number') lv.append(el('span', 'rounded-full px-2.5 py-1 ' + (m.now.gapPct > 0 ? 'bg-amber-400/10 text-amber-300' : 'bg-yes/10 text-yes'), m.now.gapPct > 0 ? `needs +${m.now.gapPct} %` : m.now.gapPct < 0 ? `already ${Math.abs(m.now.gapPct)} % above` : 'right at the target')); c.append(lv); }
   const body = el('div', 'mt-auto pt-4');
   const msg = el('p', 'text-xs mt-2');
   const crowdLine = el('div', 'text-xs text-zinc-400 flex items-center justify-between gap-2');
   if (m.crowd.hidden) crowdLine.append(el('span', '', `👥 ${m.crowd.tips} caller${m.crowd.tips === 1 ? '' : 's'}`), el('span', 'text-zinc-500', 'crowd revealed after your call'));
   else if (m.crowd.tips) crowdLine.append(el('span', '', `👥 ${m.crowd.tips} caller${m.crowd.tips === 1 ? '' : 's'}`), el('span', 'text-zinc-300', m.type === 'yesno' ? `crowd ${m.crowd.yes}% yes` : 'crowd median ' + fmtVal(m, m.crowd.median)));
 
+  if (m.status === 'void') { body.append(el('div', 'rounded-2xl p-3 text-center text-sm bg-zinc-800/60 text-zinc-300', '🚫 Cancelled: ' + (m.voidReason || 'no valid result') + ' No points for anyone.')); c.append(body); return c; }
   if (m.status === 'resolved') {
     body.append(el('div', 'rounded-2xl p-3 text-center font-display font-extrabold text-lg ' + (m.type === 'yesno' ? (m.outcome ? 'bg-yes/15 text-yes' : 'bg-no/15 text-no') : 'bg-volt/10 text-volt'), m.type === 'yesno' ? (m.outcome ? 'YES' : 'NO') : fmtVal(m, m.outcome)));
     if (m.mine) body.append(el('p', 'text-xs text-zinc-300 mt-2 text-center', 'Your call ' + (m.type === 'yesno' ? m.mine.value + '% yes' : fmtVal(m, m.mine.value)) + ' → ' + pts(m.mine.points) + ' points'));
@@ -710,7 +713,7 @@ async function renderBoard(list) {
     list.append(lg);
     if (r.leagues?.active) list.append(el('p', 'text-[11px] text-zinc-500 mb-3', 'Your league comes from last month\'s finish: top 20 % play Gold, next 30 % Silver, the rest Bronze.'));
   }
-  if (sub === 'month') list.append(el('p', 'text-xs text-zinc-400 mb-4', 'Top callers of ' + new Date(r.month + '-01').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) + ' share the monthly $DOCKIE prize · 🎁 = qualified (3+ settled calls).'));
+  if (sub === 'month') list.append(el('p', 'text-xs text-zinc-400 mb-4', 'Top callers of ' + new Date(r.month + '-01').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) + ' share the monthly $DOCKIE prize · 🎁 = qualified (3+ settled calls). Your share grows with your points squared, so the top earns most but everyone positive gets some.'));
   if (!rows.length) { list.append(el('div', 'rounded-3xl border border-line bg-card p-8 text-center text-zinc-500', 'No settled calls yet. The board fills up as questions settle.')); return; }
   const pod = el('div', 'grid grid-cols-3 gap-2 items-end mb-4');
   [rows[1], rows[0], rows[2]].forEach((x, k) => {
@@ -727,7 +730,7 @@ async function renderBoard(list) {
     if (!botDone && r.bot.points > x.points) botRow();
     const row = el('div', 'flex items-center gap-3 px-3 py-2.5' + (me && x.id === me.id ? ' bg-volt/10' : ''));
     const mid = el('div', 'min-w-0 flex-1 flex flex-col'); mid.append(nameLink(x), el('span', 'text-[11px] text-zinc-500', x.rank + (x.accuracy != null ? ' · ' + x.accuracy + '% right' : '') + (x.streak >= 3 ? ' · 🔥' + x.streak : '') + (x.dayStreak >= 3 ? ' · 📅' + x.dayStreak : '') + (x.verified ? ' · ✔' : '') + (sub === 'month' && x.eligible ? ' · 🎁' : '') + (x.league && x.league !== 'Open' ? ' · ' + ({ Gold: '🥇', Silver: '🥈', Bronze: '🥉' }[x.league] || '') : '')));
-    row.append(el('span', 'w-6 text-center text-zinc-500 tabular-nums text-xs', String(x.place)), avatar(x), mid, el('span', 'font-display font-extrabold text-volt tabular-nums', pts(x.points)));
+    const right = el('div', 'text-right'); right.append(el('span', 'block font-display font-extrabold text-volt tabular-nums', pts(x.points))); if (sub === 'month' && x.share) right.append(el('span', 'block text-[10px] text-zinc-500', x.share + ' % of pot')); row.append(el('span', 'w-6 text-center text-zinc-500 tabular-nums text-xs', String(x.place)), avatar(x), mid, right);
     box.append(row);
   }
   if (!botDone) botRow();
@@ -833,7 +836,7 @@ function render() {
   if (tab === 'board') return renderBoard(list);
   if (tab === 'how') return;
   if (tab === 'new') { if (!token) { list.className = 'block'; const b = el('button', 'rounded-xl bg-volt text-ink font-bold px-5 py-3 mb-4', 'Log in to ask a question'); b.onclick = startLogin; list.append(b); } return; }
-  let ms = data.markets.filter((m) => tab === 'open' ? m.status !== 'resolved' : m.status === 'resolved');
+  let ms = data.markets.filter((m) => tab === 'open' ? m.status === 'open' || m.status === 'closed' : m.status === 'resolved');
   if (cat === '⏳ Closing soon') ms = ms.filter((m) => m.status === 'open').sort((a, b) => Date.parse(a.closesAt) - Date.parse(b.closesAt)).slice(0, 6);
   else if (cat === '🔥 Popular') ms = ms.slice().sort((a, b) => (b.crowd?.tips || 0) - (a.crowd?.tips || 0)).slice(0, 8);
   else if (cat === 'Community') ms = ms.filter((m) => m.community);
