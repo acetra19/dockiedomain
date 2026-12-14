@@ -106,6 +106,11 @@
         <div class="rounded-xl bg-black/40 p-2"><p class="font-bold tabular-nums" id="meCalls">0</p><p class="text-[10px] text-zinc-500">calls</p></div>
       </div>
       <p id="meElig" class="text-xs mt-3"></p>
+      <div class="flex flex-wrap gap-2 mt-3">
+        <button id="meSeason" class="rounded-xl border border-line px-3 py-1.5 text-xs font-semibold hover:border-volt/60">🃏 My season card</button>
+        <a id="meShare" target="_blank" rel="noopener" class="rounded-xl border border-line px-3 py-1.5 text-xs font-semibold hover:border-volt/60">↗ Share my profile</a>
+        <a id="meProfile" class="rounded-xl border border-line px-3 py-1.5 text-xs font-semibold hover:border-volt/60">My calls</a>
+      </div>
       <div id="meBadges" class="flex flex-wrap gap-1.5 mt-3"></div>
     </section>
 
@@ -154,6 +159,9 @@
       <p><b class="text-zinc-100">Independent:</b> the crowd is revealed only after your own call, so nobody just follows the herd.</p>
       <p><b class="text-zinc-100">Always fresh:</b> daily, weekly and monthly questions open by themselves, and the community can add more from templates.</p>
       <p><b class="text-zinc-100">Ranks:</b> Rookie → Caller (100) → Sharp (300) → Prophet (700) → Oracle (1,500), plus badges for streaks, bold calls and beating the crowd.</p>
+      <p><b class="text-zinc-100">Duels:</b> tap ⚔️ Challenge on any of your calls and send the link. Your friend sees the question, makes their call, then both calls are revealed and the chain decides who was right.</p>
+      <p><b class="text-zinc-100">Leagues:</b> once 30 callers finish a month, everyone plays in a league based on last month: top 20 % Gold, next 30 % Silver, the rest Bronze.</p>
+      <p><b class="text-zinc-100">Season card:</b> your month in one picture (place, points, accuracy) to share on X.</p>
       <p><b class="text-zinc-100">Monthly prize:</b> the top callers with at least 3 settled calls in the month share a fixed $DOCKIE budget.</p>
       <p><b class="text-zinc-100">Tamper-evident:</b> every call gets a receipt in a public hash chain (<a class="underline text-volt" href="https://mcp.coredrop.fun/callout/api/log" target="_blank" rel="noopener">log</a>), so anyone can check that no call was changed afterwards. Anchoring it on Core is coming next.</p>
       <p><b class="text-zinc-100">Ask your AI:</b> connect <span class="font-mono text-volt">mcp.coredrop.fun/mcp</span> to Claude or ChatGPT and ask about the open CalloutCore questions: it gets the live facts, you make the call.</p>
@@ -183,7 +191,7 @@ async function finishAppLink() {
 }
 
 let token = localStorage.getItem('coreLicenseToken');
-let tab = 'open', sub = 'month', cat = 'All', data = { markets: [] }, templates = [], cfg = { avatars: [], colors: [] }, me = null, pulse = null;
+let tab = 'open', sub = 'month', league = '', cat = 'All', data = { markets: [] }, templates = [], cfg = { avatars: [], colors: [] }, me = null, pulse = null;
 const api = async (path, opt = {}) => {
   const r = await fetch(BASE + path, { ...opt, headers: { 'content-type': 'application/json', ...(token ? { authorization: 'Bearer ' + token } : {}) } });
   const j = await r.json().catch(() => ({}));
@@ -234,7 +242,20 @@ function openProfile() {
   drawAv(); drawCol();
   $('profileBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
-$('editProfile').onclick = openProfile; $('meAvatar').onclick = openProfile;
+$('editProfile').onclick = openProfile;
+function seasonCard(key, name) {
+  const mo = new Date().toISOString().slice(0, 7);
+  const img = `${BASE}/callout/img/season/${encodeURIComponent(key)}/${mo}.png?t=${Date.now() >> 16}`;
+  const ov = el('div', 'fixed inset-0 z-50 bg-black/80 backdrop-blur grid place-items-center p-4');
+  const box = el('div', 'w-full max-w-2xl rise');
+  const im = el('img', 'w-full rounded-2xl border border-line shadow-2xl'); im.src = img; im.alt = 'Season card';
+  const row = el('div', 'flex flex-wrap gap-2 mt-3 justify-center');
+  const x1 = el('a', 'rounded-xl bg-volt text-ink font-bold px-4 py-2 text-sm', '↗ Share on X'); x1.href = xIntent(`My CalloutCore season so far 🃏 #dOckie`, `${SHARE}/season/${encodeURIComponent(key)}/${mo}`); x1.target = '_blank'; x1.rel = 'noopener';
+  const dl = el('a', 'rounded-xl border border-line px-4 py-2 text-sm', '⬇ Download'); dl.href = img; dl.download = 'calloutcore-season.png'; dl.target = '_blank';
+  const cl = el('button', 'rounded-xl border border-line px-4 py-2 text-sm', 'Close'); cl.onclick = () => ov.remove();
+  row.append(x1, dl, cl); box.append(im, row); ov.append(box); ov.onclick = (e) => { if (e.target === ov) ov.remove(); };
+  document.body.append(ov);
+} $('meAvatar').onclick = openProfile;
 $('pCancel').onclick = () => $('profileBox').classList.add('hidden');
 $('pSave').onclick = async () => {
   const body = { avatar: pSel.avatar, color: pSel.color };
@@ -260,6 +281,10 @@ function renderMe() {
   $('meStreak').textContent = (me.streak >= 3 ? '🔥' : '') + me.streak; $('meDays').textContent = (me.dayStreak >= 3 ? '📅' : '') + me.dayStreak; $('meCalls').textContent = me.calls;
   $('meElig').className = 'text-xs mt-3 ' + (me.eligible ? 'text-yes' : 'text-zinc-400');
   $('meElig').textContent = me.eligible ? '🎁 You qualify for this month\'s $DOCKIE prize.' : `🎁 Monthly prize: ${Math.max(0, 3 - me.monthSettled)} more settled call${3 - me.monthSettled === 1 ? '' : 's'} this month to qualify` + (cfg.kyc === 'required' && !me.certified ? ', plus a verified CorePass account.' : '.');
+  $('meSeason').onclick = () => seasonCard(myKey(), me.name);
+  $('meShare').href = xIntent(`${me.name} on CalloutCore: ${me.points} points · ${me.rank} 🎯 Can you beat me? #dOckie`, `${SHARE}/u/${encodeURIComponent(myKey())}`);
+  $('meProfile').href = '#u/' + encodeURIComponent(myKey());
+  $('meRank').textContent = me.rank + (me.league && me.league.active ? ' · ' + ({ Gold: '🥇', Silver: '🥈', Bronze: '🥉' }[me.league.name] || '') + ' ' + me.league.name + ' league' : '');
   const b = $('meBadges'); b.textContent = '';
   if (!me.badges.length) b.append(el('span', 'text-xs text-zinc-500', 'No badges yet. Make your first call.'));
   me.badges.forEach((x) => { const s = el('span', 'text-[11px] rounded-full border border-volt/30 bg-volt/10 px-2.5 py-1', x.name); s.title = x.desc; b.append(s); });
@@ -304,11 +329,21 @@ function spark(m) {
   const w = el('div', 'mt-3'); w.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-8" preserveAspectRatio="none">${m.type === 'yesno' ? `<line x1="0" x2="${W}" y1="${Y(50)}" y2="${Y(50)}" stroke="#2a2a35" stroke-dasharray="3 3"/>` : ''}<path d="${d}" fill="none" stroke="#facc15" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
   return w;
 }
+const SHARE = BASE + '/callout/s';
+const myKey = () => me ? (me.named ? me.name : me.id) : '';
+function xIntent(text, url) { return 'https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url); }
+async function shareOrCopy(url, text) {
+  if (navigator.share && isPhone) { try { await navigator.share({ title: 'CalloutCore', text, url }); return; } catch { /* cancelled */ } }
+  try { await navigator.clipboard.writeText(url); toast('🔗 Link copied. Send it to a friend!'); } catch { prompt('Copy this link:', url); }
+}
 function shareLink(m, value) {
   const call = m.type === 'yesno' ? value + ' % YES' : fmtVal(m, value);
-  const a = el('a', 'text-[11px] font-semibold text-volt hover:underline', '↗ Share on X');
-  a.href = 'https://x.com/intent/post?text=' + encodeURIComponent(`My call: ${call} on "${m.question}" 🎯 Make yours on CalloutCore #dOckie`) + '&url=' + encodeURIComponent('https://dockie.coredrop.fun/callout/'); a.target = '_blank'; a.rel = 'noopener';
-  return a;
+  const wrap = el('span', 'flex items-center gap-3');
+  const a = el('a', 'text-[11px] font-semibold text-volt hover:underline', '↗ X'); a.title = 'Share on X';
+  a.href = xIntent(`My call: ${call} 🎯 What's yours? #dOckie`, `${SHARE}/q/${encodeURIComponent(m.id)}?by=${encodeURIComponent(myKey())}`); a.target = '_blank'; a.rel = 'noopener';
+  const d = el('button', 'text-[11px] font-semibold text-volt hover:underline', '⚔️ Challenge');
+  d.onclick = () => shareOrCopy(`${SHARE}/q/${encodeURIComponent(m.id)}?by=${encodeURIComponent(myKey())}`, `${me.name} challenges you on CalloutCore: ${m.question}`);
+  wrap.append(d, a); return wrap;
 }
 async function sendCall(m, value, msgEl) {
   const r = await api('/callout/api/tip', { method: 'POST', body: JSON.stringify({ market: m.id, value }) });
@@ -385,8 +420,15 @@ async function renderBoard(list) {
   const t2 = el('div', 'flex gap-1.5 mb-4 text-xs');
   for (const [k, l] of [['month', 'This month'], ['all', 'All time']]) { const b = el('button', 'rounded-full px-3 py-1 border ' + (sub === k ? 'border-volt text-volt bg-volt/10' : 'border-line text-zinc-400'), l); b.onclick = () => { sub = k; render(); }; t2.append(b); }
   list.append(t2);
-  const r = await api('/callout/api/leaderboard?period=' + sub);
+  const r = await api('/callout/api/leaderboard?period=' + sub + (sub === 'month' && league ? '&league=' + league : ''));
   const rows = r.leaderboard || [];
+  if (sub === 'month') {
+    const lg = el('div', 'flex flex-wrap gap-1.5 mb-3 text-xs');
+    if (r.leagues?.active) for (const [k, l] of [['', 'All leagues'], ['Gold', '🥇 Gold'], ['Silver', '🥈 Silver'], ['Bronze', '🥉 Bronze']]) { const b = el('button', 'rounded-full px-3 py-1 border ' + (league === k ? 'border-volt text-volt bg-volt/10' : 'border-line text-zinc-400'), l); b.onclick = () => { league = k; render(); }; lg.append(b); }
+    else lg.append(el('span', 'rounded-full px-3 py-1 border border-line text-zinc-400', `🥇🥈🥉 Leagues start once 30 callers finish a month · ${r.leagues?.needed ?? 30} to go`));
+    list.append(lg);
+    if (r.leagues?.active) list.append(el('p', 'text-[11px] text-zinc-500 mb-3', 'Your league comes from last month\'s finish: top 20 % play Gold, next 30 % Silver, the rest Bronze.'));
+  }
   if (sub === 'month') list.append(el('p', 'text-xs text-zinc-400 mb-4', 'Top callers of ' + new Date(r.month + '-01').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) + ' share the monthly $DOCKIE prize · 🎁 = qualified (3+ settled calls).'));
   if (!rows.length) { list.append(el('div', 'rounded-3xl border border-line bg-card p-8 text-center text-zinc-500', 'No settled calls yet. The board fills up as questions settle.')); return; }
   const pod = el('div', 'grid grid-cols-3 gap-2 items-end mb-4');
@@ -400,7 +442,7 @@ async function renderBoard(list) {
   const box = el('div', 'rounded-3xl border border-line bg-card divide-y divide-line text-sm overflow-hidden');
   for (const x of rows) {
     const row = el('div', 'flex items-center gap-3 px-3 py-2.5' + (me && x.id === me.id ? ' bg-volt/10' : ''));
-    const mid = el('div', 'min-w-0 flex-1 flex flex-col'); mid.append(nameLink(x), el('span', 'text-[11px] text-zinc-500', x.rank + (x.accuracy != null ? ' · ' + x.accuracy + '% right' : '') + (x.streak >= 3 ? ' · 🔥' + x.streak : '') + (x.dayStreak >= 3 ? ' · 📅' + x.dayStreak : '') + (x.verified ? ' · ✔' : '') + (sub === 'month' && x.eligible ? ' · 🎁' : '')));
+    const mid = el('div', 'min-w-0 flex-1 flex flex-col'); mid.append(nameLink(x), el('span', 'text-[11px] text-zinc-500', x.rank + (x.accuracy != null ? ' · ' + x.accuracy + '% right' : '') + (x.streak >= 3 ? ' · 🔥' + x.streak : '') + (x.dayStreak >= 3 ? ' · 📅' + x.dayStreak : '') + (x.verified ? ' · ✔' : '') + (sub === 'month' && x.eligible ? ' · 🎁' : '') + (x.league && x.league !== 'Open' ? ' · ' + ({ Gold: '🥇', Silver: '🥈', Bronze: '🥉' }[x.league] || '') : '')));
     row.append(el('span', 'w-6 text-center text-zinc-500 tabular-nums text-xs', String(x.place)), avatar(x), mid, el('span', 'font-display font-extrabold text-volt tabular-nums', pts(x.points)));
     box.append(row);
   }
@@ -417,10 +459,35 @@ async function renderUser(key) {
   row.append(avatar(u, 'w-16 h-16 text-4xl rounded-2xl'), nm, el('span', 'font-display font-black text-3xl text-volt', String(u.points)));
   head.append(row, el('p', 'text-xs text-zinc-400 mt-4', `${u.calls} calls · ${u.settled} settled · ${u.accuracy == null ? '–' : u.accuracy + '% right'} · ${pts(u.vsCrowd)} vs. crowd · best streak ${u.bestStreak}`));
   const bd = el('div', 'flex flex-wrap gap-1.5 mt-3'); u.badges.forEach((x) => { const s = el('span', 'text-[11px] rounded-full border border-volt/30 bg-volt/10 px-2.5 py-1', x.name); s.title = x.desc; bd.append(s); }); head.append(bd);
-  if (me && me.id !== u.id) { const c = el('a', 'inline-block mt-4 rounded-xl bg-volt text-ink font-bold px-4 py-2 text-sm', '⚔️ Compare with me'); c.href = '#vs/' + encodeURIComponent(me.id) + '/' + encodeURIComponent(u.id); head.append(c); }
+  const acts = el('div', 'flex flex-wrap gap-2 mt-4');
+  if (me && me.id !== u.id) { const c = el('a', 'rounded-xl bg-volt text-ink font-bold px-4 py-2 text-sm', '⚔️ Compare with me'); c.href = '#vs/' + encodeURIComponent(me.id) + '/' + encodeURIComponent(u.id); acts.append(c); }
+  const key = u.named ? u.name : u.id;
+  const sh = el('a', 'rounded-xl border border-line px-4 py-2 text-sm hover:border-volt/60', '↗ Share profile'); sh.href = xIntent(`${u.name} on CalloutCore: ${u.points} points · ${u.rank} 🎯 #dOckie`, `${SHARE}/u/${encodeURIComponent(key)}`); sh.target = '_blank'; sh.rel = 'noopener';
+  const sc = el('button', 'rounded-xl border border-line px-4 py-2 text-sm hover:border-volt/60', '🃏 Season card'); sc.onclick = () => seasonCard(key, u.name);
+  acts.append(sh, sc); head.append(acts);
   list.append(head, el('h3', 'text-[11px] uppercase tracking-[0.25em] text-zinc-500 mt-6 mb-2', 'Settled calls'));
   if (!u.history.length) list.append(el('p', 'text-sm text-zinc-500', 'Nothing settled yet.'));
   for (const h of u.history) { const r = el('div', 'rounded-2xl border border-line bg-card p-3 mb-2 text-sm'); r.append(el('p', '', (h.right ? '✅ ' : '❌ ') + h.question), el('p', 'text-xs text-zinc-400 mt-1', 'Call ' + (h.type === 'yesno' ? h.call + '% yes' : fmtVal(h, h.call)) + ' · result ' + (h.type === 'yesno' ? (h.outcome ? 'YES' : 'NO') : fmtVal(h, h.outcome)) + ' · ' + pts(h.points) + ' pts')); list.append(r); }
+}
+
+async function renderDuel(id, by) {
+  const list = $('list'); list.className = 'block'; list.textContent = '';
+  const r = await api('/callout/api/duel?market=' + encodeURIComponent(id) + '&vs=' + encodeURIComponent(by));
+  if (r.error) { list.append(el('p', 'text-zinc-400', r.error)); return; }
+  const ban = el('div', 'rounded-3xl border border-volt/50 bg-volt/[.07] p-4 mb-3 flex items-center gap-3 rise');
+  const t = el('div', 'min-w-0 flex-1');
+  t.append(el('p', 'font-display font-extrabold', '⚔️ ' + r.challenger.name + ' challenges you'));
+  if (!r.challengerCalled) t.append(el('p', 'text-xs text-zinc-400', r.challenger.name + ' has not called this one yet.'));
+  else if (!r.reveal) t.append(el('p', 'text-xs text-zinc-400', 'Make your call. Then you see theirs, and the chain decides who was right.'));
+  else {
+    const v = r.market.type === 'yesno' ? r.challengerCall + '% yes' : fmtVal(r.market, r.challengerCall);
+    t.append(el('p', 'text-sm text-zinc-200', `${r.challenger.name} called ${v}` + (r.market.mine ? ' · you called ' + (r.market.type === 'yesno' ? r.market.mine.value + '% yes' : fmtVal(r.market, r.market.mine.value)) : '')));
+    if (r.challengerPoints != null && r.myPoints != null) t.append(el('p', 'text-sm font-bold ' + (r.myPoints >= r.challengerPoints ? 'text-yes' : 'text-no'), r.myPoints > r.challengerPoints ? `🏆 You won the duel: ${pts(r.myPoints)} vs ${pts(r.challengerPoints)}` : r.myPoints < r.challengerPoints ? `${r.challenger.name} won: ${pts(r.challengerPoints)} vs ${pts(r.myPoints)}` : 'Draw!'));
+  }
+  ban.append(avatar(r.challenger, 'w-12 h-12 text-2xl rounded-2xl'), t);
+  const back = el('a', 'inline-block text-xs text-zinc-400 underline mt-3', '← all questions'); back.href = '#';
+  const grid = el('div', 'grid sm:grid-cols-2 gap-3'); grid.append(card(r.market, 0));
+  list.append(ban, grid, back);
 }
 
 async function renderVs(a, b) {
@@ -447,6 +514,7 @@ function render() {
   renderCats();
   if (h[0] === 'u' && h[1]) return renderUser(h[1]);
   if (h[0] === 'vs' && h[1] && h[2]) return renderVs(h[1], h[2]);
+  if (h[0] === 'q' && h[1]) return h[2] ? renderDuel(h[1], h[2]) : renderDuel(h[1], h[1] && myKey() ? myKey() : h[1]);
   if (tab === 'board') return renderBoard(list);
   if (tab === 'how') return;
   if (tab === 'new') { if (!token) { list.className = 'block'; const b = el('button', 'rounded-xl bg-volt text-ink font-bold px-5 py-3 mb-4', 'Log in to ask a question'); b.onclick = startLogin; list.append(b); } return; }
