@@ -654,9 +654,13 @@ function numberPanel(m, msg) {
       setFromChart = (v) => { if (v == null || !Number.isFinite(v)) return; const y = Math.max(P, Math.min(H - P, Y(v))); gl.setAttribute('y2', y); gl.setAttribute('opacity', 1); hd.setAttribute('opacity', 1); hd.querySelectorAll('circle').forEach((c) => c.setAttribute('cy', y)); lbl.setAttribute('y', y - 12); lbl.textContent = fmtShort(m, v); hint.setAttribute('opacity', 0); };
       let drag = false;
       const at = (e) => { const r = svg.getBoundingClientRect(); const y = ((e.clientY - r.top) / r.height) * H; const v = Math.max(lo, V(y)); const d = dec(v); const nv = +v.toFixed(d); if (nv !== val) sfx.tick(); show(nv, true); setFromChart(nv); };
-      svg.addEventListener('pointerdown', (e) => { if (!token) return startLogin(); drag = true; try { svg.setPointerCapture(e.pointerId); } catch {} at(e); });
-      svg.addEventListener('pointermove', (e) => { if (drag) at(e); });
-      svg.addEventListener('pointerup', () => { drag = false; });
+      // Drag only moves the chart value (no page scroll, no text selection, no login jump); the login comes on "Call it".
+      svg.style.touchAction = 'none'; svg.style.userSelect = 'none';
+      svg.addEventListener('dragstart', (e) => e.preventDefault());
+      svg.addEventListener('pointerdown', (e) => { e.preventDefault(); drag = true; try { svg.setPointerCapture(e.pointerId); } catch {} at(e); });
+      svg.addEventListener('pointermove', (e) => { if (drag) { e.preventDefault(); at(e); } });
+      const stop = () => { drag = false; };
+      svg.addEventListener('pointerup', stop); svg.addEventListener('pointercancel', stop); svg.addEventListener('lostpointercapture', stop);
       chartBox.append(svg, el('div', 'flex gap-3 text-[10px] text-zinc-500 mt-1', ''));
       chartBox.lastChild.innerHTML = `<span>${esc(tr('30 days · now {v}', { v: fmtShort(m, now) }))}</span>${m.bot && !m.bot.hidden ? '<span><b style="color:#a78bfa">┅</b> ' + tr('bot') + '</span>' : ''}${m.crowd?.median != null ? '<span><b class="text-volt">┈</b> ' + tr('crowd') + '</span>' : ''}`;
       if (val != null) setFromChart(val);
