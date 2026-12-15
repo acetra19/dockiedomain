@@ -61,6 +61,7 @@
       <a href="https://dockie.coredrop.fun/license/" class="hidden sm:inline text-zinc-400 hover:text-volt">Core License</a>
       <a href="https://dockie.coredrop.fun/wall/" class="hidden sm:inline text-zinc-400 hover:text-volt">Wall</a>
       <button id="meChip" class="hidden items-center gap-2 rounded-full border border-line bg-card/80 pl-1 pr-3 py-1 hover:border-volt/50"></button>
+      <div class="relative"><button id="langBtn" class="h-9 px-2.5 whitespace-nowrap rounded-full border border-line bg-card/80 text-[11px] font-bold hover:border-volt/50" aria-label="Language">🌐 EN</button><div id="langMenu" class="hidden absolute right-0 mt-1 rounded-xl border border-line bg-card shadow-2xl overflow-hidden z-50"></div></div>
       <button id="sndBtn" class="w-9 h-9 rounded-full border border-line bg-card/80 grid place-items-center text-sm hover:border-volt/50" aria-label="Toggle sound">🔊</button>
       <button id="loginTop" class="rounded-full bg-volt text-ink px-4 py-1.5 font-bold hover:brightness-110">Log in</button>
     </div>
@@ -69,8 +70,8 @@
   <main class="relative z-10 max-w-5xl mx-auto px-4 pb-28">
     <header class="pt-8 sm:pt-12 pb-6">
       <div class="inline-flex items-center gap-2 rounded-full border border-yes/30 bg-yes/10 px-3 py-1 text-[11px] font-semibold text-yes"><span class="w-1.5 h-1.5 rounded-full bg-yes pulse-dot"></span>LIVE · FREE · SETTLED BY THE CHAIN</div>
-      <h1 class="font-display font-black text-[2.6rem] leading-[1.02] sm:text-6xl tracking-tight mt-4">Call it before it <span class="text-transparent bg-clip-text bg-gradient-to-r from-volt via-amber-300 to-orange-400">happens.</span></h1>
-      <p class="text-zinc-400 mt-4 max-w-xl text-[15px]">Predict what happens next on Core. No stake, nothing to lose: the chain settles every question, the sharpest callers top the board and win <b class="text-volt">$DOCKIE</b> every month.</p>
+      <h1 data-i18n="h1" class="font-display font-black text-[2.6rem] leading-[1.02] sm:text-6xl tracking-tight mt-4">Call it before it <span class="text-transparent bg-clip-text bg-gradient-to-r from-volt via-amber-300 to-orange-400">happens.</span></h1>
+      <p data-i18n="lead" class="text-zinc-400 mt-4 max-w-xl text-[15px]">Predict what happens next on Core. No stake, nothing to lose: the chain settles every question, the sharpest callers top the board and win <b class="text-volt">$DOCKIE</b> every month.</p>
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-7">
         <div class="rounded-2xl border border-line bg-card/70 p-3"><p class="font-display font-extrabold text-2xl tabular-nums" id="stOpen">–</p><p class="text-[11px] text-zinc-500 uppercase tracking-wider">open calls</p></div>
         <div class="rounded-2xl border border-line bg-card/70 p-3"><p class="font-display font-extrabold text-2xl tabular-nums" id="stCallers">–</p><p class="text-[11px] text-zinc-500 uppercase tracking-wider">callers</p></div>
@@ -164,31 +165,304 @@
 
     <section id="howBox" class="hidden rounded-3xl border border-line bg-card p-5 text-sm text-zinc-300 leading-relaxed space-y-3">
       <p class="font-display font-extrabold text-lg text-zinc-100">How it works</p>
-      <p><b class="text-zinc-100">Yes / no:</b> pick YES or NO and how sure you are. Right and sure: up to <b class="text-yes">+100</b>. 50 % is always 0. Sure and wrong: down to <b class="text-no">−300</b>. Only go big when you really know.</p>
-      <p><b class="text-zinc-100">Early counts:</b> points are averaged over the whole time a question is open; before your first call you sit at 50 %. Calling early and updating when you learn something beats copying the crowd at the last minute.</p>
-      <p><b class="text-zinc-100">Numbers:</b> the closest call gets 100, the rest of the top half fewer, the others 0. Early calls count up to double.</p>
-      <p><b class="text-zinc-100">Independent:</b> the crowd is revealed only after your own call, so nobody just follows the herd.</p>
-      <p><b class="text-zinc-100">Always fresh:</b> daily, weekly and monthly questions open by themselves, and the community can add more from templates.</p>
-      <p><b class="text-zinc-100">Ranks:</b> Rookie → Caller (100) → Sharp (300) → Prophet (700) → Oracle (1,500), plus badges for streaks, bold calls and beating the crowd.</p>
-      <p><b class="text-zinc-100">Reasons:</b> after your call you can add one line (140 chars) on why. You see the others' reasons once you have called, so nobody can just copy. Links, addresses and spam are blocked; an AI check keeps it friendly; 3 reports hide a reason.</p>
-      <p><b class="text-zinc-100">dOckie Bot:</b> a transparent model calls every question too (price volatility, trends, time left). You see its call and its reason after you call. Beat it on 5 questions for the 🤖 badge.</p>
-      <p><b class="text-zinc-100">Data:</b> XCB and CTN prices come live from Ping, the exchange where they trade; dOckie numbers straight from the chain. Prices settle on the median of the last hour, so one trade cannot decide a question.</p>
-      <p><b class="text-zinc-100">Duels:</b> tap ⚔️ Challenge on any of your calls and send the link. Your friend sees the question, makes their call, then both calls are revealed and the chain decides who was right.</p>
-      <p><b class="text-zinc-100">Leagues:</b> once 30 callers finish a month, everyone plays in a league based on last month: top 20 % Gold, next 30 % Silver, the rest Bronze.</p>
-      <p><b class="text-zinc-100">Season card:</b> your month in one picture (place, points, accuracy) to share on X.</p>
-      <p><b class="text-zinc-100">Prize split:</b> qualified callers with positive points share the pot in proportion to their points squared (the Metaculus way): the best earn the most, one lucky streak cannot take everything. One person, one account: duplicates are excluded from prizes.</p>
-      <p><b class="text-zinc-100">Monthly prize:</b> the pot is 250k $DOCKIE plus 25k for every qualified caller (3+ settled calls in the month), up to 2M. It pays out automatically once at least 5 callers qualify (in the first days of the next month, straight to your Core wallet); otherwise it rolls over to the next month.</p>
-      <p><b class="text-zinc-100">Tamper-evident:</b> every call gets a receipt in a public hash chain (<a class="underline text-volt" href="https://mcp.coredrop.fun/callout/api/log" target="_blank" rel="noopener">log</a>), so anyone can check that no call was changed afterwards. Anchoring it on Core is coming next.</p>
-      <p><b class="text-zinc-100">Ask your AI:</b> connect <span class="font-mono text-volt">mcp.coredrop.fun/mcp</span> to Claude or ChatGPT and ask about the open CalloutCore questions: it gets the live facts, you make the call.</p>
+      <p data-i18n="how1"><b class="text-zinc-100">Yes / no:</b> pick YES or NO and how sure you are. Right and sure: up to <b class="text-yes">+100</b>. 50 % is always 0. Sure and wrong: down to <b class="text-no">−300</b>. Only go big when you really know.</p>
+      <p data-i18n="how2"><b class="text-zinc-100">Early counts:</b> points are averaged over the whole time a question is open; before your first call you sit at 50 %. Calling early and updating when you learn something beats copying the crowd at the last minute.</p>
+      <p data-i18n="how3"><b class="text-zinc-100">Numbers:</b> the closest call gets 100, the rest of the top half fewer, the others 0. Early calls count up to double.</p>
+      <p data-i18n="how4"><b class="text-zinc-100">Independent:</b> the crowd is revealed only after your own call, so nobody just follows the herd.</p>
+      <p data-i18n="how5"><b class="text-zinc-100">Always fresh:</b> daily, weekly and monthly questions open by themselves, and the community can add more from templates.</p>
+      <p data-i18n="how6"><b class="text-zinc-100">Ranks:</b> Rookie → Caller (100) → Sharp (300) → Prophet (700) → Oracle (1,500), plus badges for streaks, bold calls and beating the crowd.</p>
+      <p data-i18n="how7"><b class="text-zinc-100">Reasons:</b> after your call you can add one line (140 chars) on why. You see the others' reasons once you have called, so nobody can just copy. Links, addresses and spam are blocked; an AI check keeps it friendly; 3 reports hide a reason.</p>
+      <p data-i18n="how8"><b class="text-zinc-100">dOckie Bot:</b> a transparent model calls every question too (price volatility, trends, time left). You see its call and its reason after you call. Beat it on 5 questions for the 🤖 badge.</p>
+      <p data-i18n="how9"><b class="text-zinc-100">Data:</b> XCB and CTN prices come live from Ping, the exchange where they trade; dOckie numbers straight from the chain. Prices settle on the median of the last hour, so one trade cannot decide a question.</p>
+      <p data-i18n="how10"><b class="text-zinc-100">Duels:</b> tap ⚔️ Challenge on any of your calls and send the link. Your friend sees the question, makes their call, then both calls are revealed and the chain decides who was right.</p>
+      <p data-i18n="how11"><b class="text-zinc-100">Leagues:</b> once 30 callers finish a month, everyone plays in a league based on last month: top 20 % Gold, next 30 % Silver, the rest Bronze.</p>
+      <p data-i18n="how12"><b class="text-zinc-100">Season card:</b> your month in one picture (place, points, accuracy) to share on X.</p>
+      <p data-i18n="how13"><b class="text-zinc-100">Prize split:</b> qualified callers with positive points share the pot in proportion to their points squared (the Metaculus way): the best earn the most, one lucky streak cannot take everything. One person, one account: duplicates are excluded from prizes.</p>
+      <p data-i18n="how14"><b class="text-zinc-100">Monthly prize:</b> the pot is 250k $DOCKIE plus 25k for every qualified caller (3+ settled calls in the month), up to 2M. It pays out automatically once at least 5 callers qualify (in the first days of the next month, straight to your Core wallet); otherwise it rolls over to the next month.</p>
+      <p data-i18n="how15"><b class="text-zinc-100">Tamper-evident:</b> every call gets a receipt in a public hash chain (<a class="underline text-volt" href="https://mcp.coredrop.fun/callout/api/log" target="_blank" rel="noopener">log</a>), so anyone can check that no call was changed afterwards. Anchoring it on Core is coming next.</p>
+      <p data-i18n="how16"><b class="text-zinc-100">Ask your AI:</b> connect <span class="font-mono text-volt">mcp.coredrop.fun/mcp</span> to Claude or ChatGPT and ask about the open CalloutCore questions: it gets the live facts, you make the call.</p>
     </section>
   </main>
 
   <div id="toast" class="hidden"></div>
 
 <script>
+// ---------- languages: EN / DE / JA (button in the header; first visit follows the browser) ----------
+const LANGS = { en: 'EN', de: 'DE', ja: '日本語' };
+const LANG = (() => { const s = localStorage.getItem('ccLang'); if (LANGS[s]) return s; const n = (navigator.language || 'en').slice(0, 2).toLowerCase(); return LANGS[n] ? n : 'en'; })();
+const LOC = { en: 'en-GB', de: 'de-DE', ja: 'ja-JP' }[LANG];
+document.documentElement.lang = LANG;
+const I18N = {
+  de: {
+    // header, stats, quick play
+    'Core License': 'Core-Lizenz', 'Wall': 'Wand', 'Log in': 'Anmelden', 'Toggle sound': 'Ton an/aus', 'Sound on': 'Ton an', 'Sound off': 'Ton aus',
+    'LIVE · FREE · SETTLED BY THE CHAIN': 'LIVE · KOSTENLOS · DIE CHAIN ENTSCHEIDET',
+    'open calls': 'offene Fragen', 'callers': 'Spieler', 'calls made': 'Tipps abgegeben', 'next settle': 'nächste Auflösung',
+    'Quick play': 'Schnell spielen', '⚡ Quick play': '⚡ Schnell spielen',
+    'Swipe right for YES, left for NO. The further you swipe, the surer you are.': 'Nach rechts wischen für JA, nach links für NEIN. Je weiter, desto sicherer.',
+    'You are in an in-app browser. For the CorePass login, open this page in Safari or Chrome (⋯ → Open in browser).': 'Du bist in einem In-App-Browser. Für den CorePass-Login öffne die Seite in Safari oder Chrome (⋯ → Im Browser öffnen).',
+    'Copy link': 'Link kopieren',
+    'Open beta · soon only verified CorePass accounts can call. Your calls and points carry over.': 'Offene Beta · bald können nur verifizierte CorePass-Konten tippen. Deine Tipps und Punkte bleiben erhalten.',
+    'Log in with CorePass': 'Mit CorePass anmelden', 'Your Core ID is your caller ID. No sign-up, no email, no password.': 'Deine Core ID ist deine Spieler-ID. Keine Registrierung, keine E-Mail, kein Passwort.',
+    'Open CorePass on this phone': 'CorePass auf diesem Handy öffnen', 'Waiting for CorePass …': 'Warte auf CorePass …',
+    'Edit profile': 'Profil bearbeiten', 'edit profile': 'Profil bearbeiten', 'points': 'Punkte', 'this month': 'diesen Monat', 'right': 'richtig', 'vs. crowd': 'vs. Crowd',
+    'win streak': 'Siegesserie', 'days in a row': 'Tage in Folge', 'calls': 'Tipps', '🃏 My season card': '🃏 Meine Saisonkarte', '↗ Share my profile': '↗ Profil teilen', 'My calls': 'Meine Tipps',
+    'Your caller profile': 'Dein Spielerprofil', 'This is how others see you on the board.': 'So sehen dich die anderen in der Rangliste.',
+    'Caller name (3–20: letters, numbers, _ . -)': 'Spielername (3–20: Buchstaben, Zahlen, _ . -)', 'Avatar': 'Avatar', 'Color': 'Farbe', 'Save': 'Speichern', 'Cancel': 'Abbrechen',
+    'Open': 'Offen', 'Settled': 'Aufgelöst', '🏆 Ranking': '🏆 Rangliste', '＋ Ask': '＋ Fragen', 'How it works': 'So funktioniert’s',
+    'Ask the community': 'Frag die Community',
+    'Pick a template. Every question settles itself from chain or market data, nobody decides by hand. Up to 2 new questions per day.': 'Wähle eine Vorlage. Jede Frage löst sich selbst über Chain- oder Marktdaten auf, niemand entscheidet von Hand. Bis zu 2 neue Fragen pro Tag.',
+    'Token address cb…': 'Token-Adresse cb…', 'Token name (optional)': 'Token-Name (optional)', 'Settles on': 'Auflösung am', 'Publish question': 'Frage veröffentlichen',
+    // cards
+    'YES': 'JA', 'NO': 'NEIN', 'YES ✓': 'JA ✓', '✕ NO': '✕ NEIN', 'skip ↑': 'weiter ↑', 'crowd': 'Crowd', 'dOckie Bot': 'dOckie Bot', 'bot': 'Bot', 'you': 'du', 'now': 'jetzt', 'settles': 'Auflösung',
+    '↕ drag to call': '↕ ziehen zum Tippen', 'Call it': 'Tippen', 'Update call': 'Tipp ändern', 'number': 'Zahl', 'Drag the dot or type a number.': 'Zieh den Punkt oder gib eine Zahl ein.',
+    'The dOckie Bot has made its call. Make yours to see it, then try to beat it.': 'Der dOckie Bot hat getippt. Gib deinen Tipp ab, dann siehst du seinen und kannst ihn schlagen.',
+    'Points shown are the maximum (calling right at the start). They count for the time your call stood, so call early and update when you learn something.': 'Angezeigt ist das Maximum (Tipp gleich am Anfang). Gezählt wird, wie lange dein Tipp stand: früh tippen und anpassen, wenn du etwas Neues weißt.',
+    'crowd revealed after your call': 'Crowd erst nach deinem Tipp sichtbar', 'target reached': 'Ziel erreicht', 'right at the target': 'genau am Ziel', 'cancelled': 'abgesagt', 'settling …': 'wird aufgelöst …',
+    '⚔️ Challenge': '⚔️ Herausfordern', 'Share on X': 'Auf X teilen', '+ add yours ▾': '+ deine dazu ▾', 'Why? One line for the others (optional, 140 chars)': 'Warum? Eine Zeile für die anderen (optional, 140 Zeichen)',
+    'Update': 'Ändern', 'Post': 'Posten', 'You': 'Du', 'Reported': 'Gemeldet', 'Report (3 reports hide it)': 'Melden (bei 3 Meldungen ausgeblendet)', 'No reasons from others yet.': 'Noch keine Begründungen von anderen.',
+    '🕐 Being checked, only you see it for now.': '🕐 Wird geprüft, vorerst siehst nur du sie.', '🚫 Not shown to others. Edit it to try again.': '🚫 Für andere nicht sichtbar. Bearbeite sie und versuch es nochmal.',
+    'Reason removed.': 'Begründung entfernt.', '💬 Posted. A quick check runs before others see it.': '💬 Gepostet. Eine kurze Prüfung läuft, bevor andere sie sehen.', '🚫 This reason can\'t be shown. Try other words.': '🚫 Diese Begründung kann nicht angezeigt werden. Versuch andere Worte.', '💬 Posted.': '💬 Gepostet.', 'Thanks, reported.': 'Danke, gemeldet.',
+    'All': 'Alle', '🔥 Popular': '🔥 Beliebt', '⏳ Closing soon': '⏳ Endet bald', 'Community': 'Community', 'Market': 'Markt', 'Video': 'Video', 'Listings': 'Listings', 'Other': 'Sonstiges',
+    'No open questions here.': 'Hier gibt es keine offenen Fragen.', 'Nothing settled yet.': 'Noch nichts aufgelöst.', 'Log in to ask a question': 'Anmelden, um eine Frage zu stellen',
+    // practice + quick play
+    '🧪 Practice · settles in seconds · does not count': '🧪 Übung · Auflösung in Sekunden · zählt nicht', 'Will the next Core block number be even?': 'Wird die nächste Core-Blocknummer gerade sein?',
+    'Try the slider and see how points work. It is a real coin flip, so 50 % is the smart call here, and confidence costs you when you are wrong.': 'Probier den Regler und sieh, wie Punkte funktionieren. Es ist ein echter Münzwurf: 50 % ist hier klug, und Selbstsicherheit kostet, wenn du falsch liegst.',
+    '⛓️ Waiting for the next block …': '⛓️ Warte auf den nächsten Block …', 'Try again': 'Nochmal',
+    'Short swipe = 55–65 % sure · long swipe = up to 95 %. Buttons call 70 %. You can fine-tune every call later on its card.': 'Kurz wischen = 55–65 % sicher · weit wischen = bis 95 %. Knöpfe tippen 70 %. Jeden Tipp kannst du später auf seiner Karte feinjustieren.',
+    'Nothing left to swipe': 'Nichts mehr zum Wischen', 'Points come when the chain settles.': 'Punkte gibt es, wenn die Chain auflöst.', 'Go to number questions': 'Zu den Zahlenfragen', 'Close': 'Schließen', 'Error': 'Fehler',
+    'You called everything. New questions open daily.': 'Du hast alles getippt. Neue Fragen kommen täglich.',
+    // login, profile, me
+    'Could not start the login.': 'Login konnte nicht gestartet werden.', 'Login expired. Tap "Log in" again.': 'Login abgelaufen. Tippe nochmal auf „Anmelden“.',
+    'CorePass login could not be confirmed. Please try again.': 'CorePass-Login konnte nicht bestätigt werden. Bitte nochmal versuchen.', 'Link copied. Open it in Safari or Chrome.': 'Link kopiert. Öffne ihn in Safari oder Chrome.',
+    'Profile saved.': 'Profil gespeichert.', 'Top rank reached': 'Höchster Rang erreicht', '✔ verified': '✔ verifiziert',
+    '🔔 Telegram linked: results, payouts, reminders': '🔔 Telegram verbunden: Ergebnisse, Auszahlungen, Erinnerungen', '🔔 Get your results and reminders on Telegram': '🔔 Ergebnisse und Erinnerungen per Telegram',
+    'Unlink': 'Trennen', 'Connect': 'Verbinden', 'Telegram unlinked.': 'Telegram getrennt.', 'Telegram is not available right now.': 'Telegram ist gerade nicht verfügbar.', 'In Telegram, tap START. Then come back here.': 'Tippe in Telegram auf START. Dann komm hierher zurück.',
+    'Daily missions': 'Tagesmissionen', '✓ Daily sweep!': '✓ Alle geschafft!', 'Make 3 calls today': 'Gib heute 3 Tipps ab', 'Update one of your calls': 'Ändere einen deiner Tipps', 'Call in 2 different categories': 'Tippe in 2 verschiedenen Kategorien',
+    '🏁 Daily sweep: all 3 missions done!': '🏁 Tagesziel: alle 3 Missionen geschafft!', 'Since your last visit': 'Seit deinem letzten Besuch', 'Nice': 'Super',
+    '🎯 Locked in.': '🎯 Gespeichert.', '🔗 Link copied. Send it to a friend!': '🔗 Link kopiert. Schick ihn einem Freund!', 'Copy this link:': 'Diesen Link kopieren:', 'Copy and open in your browser:': 'Kopieren und im Browser öffnen:',
+    'Season card': 'Saisonkarte', '↗ Share on X': '↗ Auf X teilen', '⬇ Download': '⬇ Herunterladen',
+    // badges
+    '🎙️ First Call': '🎙️ Erster Tipp', 'Make a first call': 'Gib deinen ersten Tipp ab', '📣 Regular': '📣 Stammgast', 'Make 10 calls': 'Gib 10 Tipps ab', '🔥 Hot Hand': '🔥 Heißes Händchen', '3 right calls in a row': '3 richtige Tipps in Folge',
+    '☄️ Unstoppable': '☄️ Unaufhaltsam', '7 right calls in a row': '7 richtige Tipps in Folge', '🎯 Bold & Right': '🎯 Mutig & richtig', 'Call 90 %+ (or 10 %-) and be right': 'Tippe 90 %+ (oder 10 %-) und liege richtig',
+    '🦅 Contrarian': '🦅 Gegen den Strom', 'Be right against a clear crowd': 'Liege richtig gegen eine klare Crowd', '🌅 Early Bird': '🌅 Frühaufsteher', 'First caller on a question and right': 'Als Erster getippt und richtig gelegen',
+    '🔁 Updater': '🔁 Nachjustierer', 'Update calls 5 times': 'Ändere 5-mal Tipps', '✨ 3-Day Streak': '✨ 3 Tage am Stück', 'Call 3 days in a row': 'Tippe 3 Tage in Folge', '📅 Daily Caller': '📅 Täglich dabei', 'Call 7 days in a row': 'Tippe 7 Tage in Folge',
+    '🌙 Two Weeks Strong': '🌙 Zwei Wochen stark', 'Call 14 days in a row': 'Tippe 14 Tage in Folge', '📆 Month of Calls': '📆 Ein Monat Tipps', 'Call 30 days in a row': 'Tippe 30 Tage in Folge',
+    '🤖 Beat the Bot': '🤖 Bot geschlagen', 'Score more than the dOckie Bot on 5 questions': 'Hol bei 5 Fragen mehr Punkte als der dOckie Bot', '🏆 Beats the Crowd': '🏆 Schlägt die Crowd', 'Better than the crowd over 5+ settled calls': 'Besser als die Crowd über 5+ aufgelöste Tipps',
+    '🧠 Sharp Mind': '🧠 Scharfer Verstand', '70 %+ right over 10+ settled calls': '70 %+ richtig über 10+ aufgelöste Tipps', '🎤 Crowd Puller': '🎤 Publikumsmagnet', 'Ask a question with 10+ callers': 'Stell eine Frage mit 10+ Spielern',
+    // ranks, leagues
+    'Rookie': 'Neuling', 'Caller': 'Tipper', 'Sharp': 'Profi', 'Prophet': 'Prophet', 'Oracle': 'Orakel', 'Gold': 'Gold', 'Silver': 'Silber', 'Bronze': 'Bronze',
+    // board
+    'This month': 'Dieser Monat', 'All time': 'Gesamt', 'All leagues': 'Alle Ligen', '🥇 Gold': '🥇 Gold', '🥈 Silver': '🥈 Silber', '🥉 Bronze': '🥉 Bronze',
+    'Your league comes from last month\'s finish: top 20 % play Gold, next 30 % Silver, the rest Bronze.': 'Deine Liga ergibt sich aus dem Vormonat: die besten 20 % spielen Gold, die nächsten 30 % Silber, der Rest Bronze.',
+    '🏆 Prize pot this month': '🏆 Preistopf diesen Monat', 'Paid automatically from the CalloutCore prize wallet, each transfer on chain.': 'Automatisch aus der CalloutCore-Prize-Wallet ausgezahlt, jede Überweisung auf der Chain.',
+    'No settled calls yet. The board fills up as questions settle.': 'Noch keine aufgelösten Tipps. Die Rangliste füllt sich, sobald Fragen aufgelöst werden.',
+    // user, stats, duel, vs
+    '⚔️ Compare with me': '⚔️ Mit mir vergleichen', '↗ Share profile': '↗ Profil teilen', '🃏 Season card': '🃏 Saisonkarte', 'Settled calls': 'Aufgelöste Tipps', 'Points over time': 'Punkte im Verlauf', 'By category': 'Nach Kategorie',
+    'Calibration': 'Kalibrierung', 'When you were this sure … you were right this often. Good callers match.': 'Wenn du so sicher warst … lagst du so oft richtig. Gute Tipper treffen das.', 'no bot duels yet': 'noch keine Duelle gegen den Bot',
+    '← all questions': '← alle Fragen', 'Make your call. Then you see theirs, and the chain decides who was right.': 'Gib deinen Tipp ab. Dann siehst du den anderen, und die Chain entscheidet, wer recht hatte.', 'Draw!': 'Unentschieden!',
+    'wins': 'Siege', 'VS': 'VS', 'Questions you both called': 'Fragen, die ihr beide getippt habt', 'No shared calls yet.': 'Noch keine gemeinsamen Tipps.',
+    // ask
+    'Price in USD, e.g. 0.08': 'Preis in USD, z. B. 0.08', 'dOckie amount, e.g. 50000': 'dOckie-Menge, z. B. 50000', 'Number, e.g. 500': 'Zahl, z. B. 500', 'CTN per 1,000 dOckie, e.g. 12': 'CTN pro 1.000 dOckie, z. B. 12',
+    // templates
+    'just now': 'gerade eben', '{n}m ago': 'vor {n} Min.', '{n}h ago': 'vor {n} Std.', '{n}d ago': 'vor {n} T.', '{v}% yes': '{v} % ja', '{n} pts': '{n} Pkt.',
+    '🤖 dOckie Bot: {v}': '🤖 dOckie Bot: {v}', ' → {p} pts': ' → {p} Pkt.', 'chance of <b>YES</b>': 'Chance auf <b>JA</b>', 'coin flip: 0 points either way': 'Münzwurf: 0 Punkte so oder so', 'you lean YES': 'du tendierst zu JA', 'you lean NO': 'du tendierst zu NEIN',
+    'if <b class="text-yes">YES</b>': 'bei <b class="text-yes">JA</b>', 'if <b class="text-no">NO</b>': 'bei <b class="text-no">NEIN</b>', 'Update to {v}%': 'Ändern auf {v} %', 'Lock in {v}%': '{v} % festlegen', 'now {v}': 'jetzt {v}', '30 days · now {v}': '30 Tage · jetzt {v}',
+    'Block {b} → EVEN (YES) · {p} points': 'Block {b} → GERADE (JA) · {p} Punkte', 'Block {b} → ODD (NO) · {p} points': 'Block {b} → UNGERADE (NEIN) · {p} Punkte',
+    '{n} call locked in!': '{n} Tipp gespeichert!', '{n} calls locked in!': '{n} Tipps gespeichert!', '{n} number question still waiting: drag your number on the chart. ': '{n} Zahlenfrage wartet noch: zieh deine Zahl im Chart. ', '{n} number questions still waiting: drag your number on the chart. ': '{n} Zahlenfragen warten noch: zieh deine Zahl im Chart. ',
+    '⏳ closes in {t} · 👥 {n} callers': '⏳ endet in {t} · 👥 {n} Spieler', 'YES {v}': 'JA {v}', 'NO {v}': 'NEIN {v}',
+    '{n} points to {r}': 'noch {n} Punkte bis {r}', '🎁 You qualify · your share right now: {s} %': '🎁 Du bist qualifiziert · dein Anteil gerade: {s} %', ' ≈ {a} $DOCKIE': ' ≈ {a} $DOCKIE', ' · pot pays out from {m} qualified callers ({q} so far)': ' · der Topf zahlt ab {m} qualifizierten Spielern aus (bisher {q})',
+    '🎁 Monthly prize: {n} more settled call this month to qualify': '🎁 Monatspreis: noch {n} aufgelöster Tipp diesen Monat zur Qualifikation', '🎁 Monthly prize: {n} more settled calls this month to qualify': '🎁 Monatspreis: noch {n} aufgelöste Tipps diesen Monat zur Qualifikation',
+    ', plus a verified CorePass account.': ', dazu ein verifiziertes CorePass-Konto.', '{l} league': 'Liga {l}',
+    '{who} updated a call on {q}': '{who} hat einen Tipp geändert: {q}', '{who} called {q}': '{who} hat getippt: {q}', '✅ Settled: {q} → {o}': '✅ Aufgelöst: {q} → {o}', ' · top call {n} {p}': ' · bester Tipp {n} {p}',
+    'settled {t}': 'aufgelöst {t}', 'settles in {t}': 'Auflösung in {t}', '{n} more needed': 'noch {n} nötig', 'needs +{n} %': 'braucht +{n} %', 'already {n} % above': 'schon {n} % drüber',
+    '👥 {n} caller': '👥 {n} Spieler', '👥 {n} callers': '👥 {n} Spieler', 'crowd {v}% yes': 'Crowd {v} % ja', 'crowd median {v}': 'Crowd-Median {v}', '🚫 Cancelled: {r} No points for anyone.': '🚫 Abgesagt: {r} Keine Punkte für niemanden.', 'no valid result': 'kein gültiges Ergebnis',
+    'Your call {c} → {p} points': 'Dein Tipp {c} → {p} Punkte', 'crowd chance · {n} caller': 'Crowd-Chance · {n} Spieler', 'crowd chance · {n} callers': 'Crowd-Chance · {n} Spieler', '{v}% YES': '{v} % JA',
+    '✓ Your call: {c}': '✓ Dein Tipp: {c}', ' · updated {n}×': ' · {n}× geändert', ' · by {n}': ' · von {n}',
+    '💬 {n} reason · visible after your call': '💬 {n} Begründung · sichtbar nach deinem Tipp', '💬 {n} reasons · visible after your call': '💬 {n} Begründungen · sichtbar nach deinem Tipp', '💬 Reasons': '💬 Begründungen',
+    '🥇🥈🥉 Leagues start once 30 callers finish a month · {n} to go': '🥇🥈🥉 Ligen starten, sobald 30 Spieler einen Monat abschließen · noch {n}',
+    '{b} + {p} per qualified caller, up to {m}': '{b} + {p} pro qualifiziertem Spieler, bis {m}', ' · incl. {c} rolled over': ' · inkl. {c} aus dem Vormonat', '✓ {n} qualified callers, the pot pays out': '✓ {n} qualifizierte Spieler, der Topf wird ausgezahlt',
+    '{q}/{m} qualified callers needed, otherwise it rolls over to next month': '{q}/{m} qualifizierte Spieler nötig, sonst wandert er in den nächsten Monat',
+    '↪ {m}: fewer than 5 qualified, the pot rolled over': '↪ {m}: weniger als 5 qualifiziert, der Topf wanderte weiter', '✓ {m}: {a} $DOCKIE paid to {n} callers': '✓ {m}: {a} $DOCKIE an {n} Spieler ausgezahlt', '⏳ {m}: paying out {a} $DOCKIE …': '⏳ {m}: zahle {a} $DOCKIE aus …',
+    'Top callers of {m} share the monthly $DOCKIE prize · 🎁 = qualified (3+ settled calls). Your share grows with your points squared, so the top earns most but everyone positive gets some.': 'Die besten Spieler im {m} teilen sich den monatlichen $DOCKIE-Preis · 🎁 = qualifiziert (3+ aufgelöste Tipps). Dein Anteil wächst mit deinen Punkten zum Quadrat: die Spitze bekommt am meisten, aber jeder im Plus bekommt etwas.',
+    'the model to beat · not ranked': 'das Modell zum Schlagen · nicht gewertet', ' · {n}% right': ' · {n} % richtig', '{n} % of pot': '{n} % vom Topf',
+    '{c} calls · {s} settled · {a} · {v} vs. crowd · best streak {b}': '{c} Tipps · {s} aufgelöst · {a} · {v} vs. Crowd · beste Serie {b}', '{n}% right': '{n} % richtig',
+    'Call {c} · result {o} · {p} pts': 'Tipp {c} · Ergebnis {o} · {p} Pkt.', '{r} of {n} right': '{r} von {n} richtig', '🤖 beat the bot on {b} of {n}': '🤖 Bot bei {b} von {n} geschlagen', '{v} vs. the crowd': '{v} vs. Crowd',
+    '⚔️ {n} challenges you': '⚔️ {n} fordert dich heraus', '{n} has not called this one yet.': '{n} hat hier noch nicht getippt.', '{n} called {v}': '{n} hat {v} getippt', ' · you called {v}': ' · du hast {v} getippt',
+    '🏆 You won the duel: {a} vs {b}': '🏆 Du hast das Duell gewonnen: {a} zu {b}', '{n} won: {a} vs {b}': '{n} hat gewonnen: {a} zu {b}', '{p} pts · {r}': '{p} Pkt. · {r}', '{v} right': '{v} richtig', '{n} badges': '{n} Abzeichen', ' · result {o}': ' · Ergebnis {o}',
+    '{n} open call to swipe · right = YES, left = NO, further = surer': '{n} offene Frage zum Wischen · rechts = JA, links = NEIN, weiter = sicherer', '{n} open calls to swipe · right = YES, left = NO, further = surer': '{n} offene Fragen zum Wischen · rechts = JA, links = NEIN, weiter = sicherer',
+    'Published: {q}': 'Veröffentlicht: {q}', '🎯 Locked in. Receipt {r}… You can change it until it closes.': '🎯 Gespeichert. Beleg {r}… Du kannst ihn ändern, bis die Frage schließt.',
+    '{n} calls settled · {r} right': '{n} Tipps aufgelöst · {r} richtig', '{n} call settled · {r} right': '{n} Tipp aufgelöst · {r} richtig',
+    'My call: {c} 🎯 What\'s yours? #dOckie': 'Mein Tipp: {c} 🎯 Und deiner? #dOckie', '{n} challenges you on CalloutCore: {q}': '{n} fordert dich bei CalloutCore heraus: {q}', 'My CalloutCore season so far 🃏 #dOckie': 'Meine CalloutCore-Saison bisher 🃏 #dOckie',
+    '{n} on CalloutCore: {p} points · {r} 🎯 Can you beat me? #dOckie': '{n} bei CalloutCore: {p} Punkte · {r} 🎯 Schaffst du mehr? #dOckie', '{n} on CalloutCore: {p} points · {r} 🎯 #dOckie': '{n} bei CalloutCore: {p} Punkte · {r} 🎯 #dOckie',
+    '{v} % YES': '{v} % JA',
+  },
+  ja: {
+    'Core License': 'Coreライセンス', 'Wall': 'ウォール', 'Log in': 'ログイン', 'Toggle sound': 'サウンド切替', 'Sound on': 'サウンドオン', 'Sound off': 'サウンドオフ',
+    'LIVE · FREE · SETTLED BY THE CHAIN': 'ライブ · 無料 · チェーンが判定',
+    'open calls': '受付中の質問', 'callers': 'プレイヤー', 'calls made': '予想数', 'next settle': '次の確定',
+    'Quick play': 'クイックプレイ', '⚡ Quick play': '⚡ クイックプレイ',
+    'Swipe right for YES, left for NO. The further you swipe, the surer you are.': '右にスワイプでYES、左でNO。遠くまでスワイプするほど自信あり。',
+    'You are in an in-app browser. For the CorePass login, open this page in Safari or Chrome (⋯ → Open in browser).': 'アプリ内ブラウザで開いています。CorePassでログインするには、このページをSafariかChromeで開いてください(⋯ → ブラウザで開く)。',
+    'Copy link': 'リンクをコピー',
+    'Open beta · soon only verified CorePass accounts can call. Your calls and points carry over.': 'オープンベータ · まもなく認証済みCorePassアカウントのみ予想可能になります。予想とポイントは引き継がれます。',
+    'Log in with CorePass': 'CorePassでログイン', 'Your Core ID is your caller ID. No sign-up, no email, no password.': 'Core IDがそのままプレイヤーIDです。登録・メール・パスワード不要。',
+    'Open CorePass on this phone': 'このスマホでCorePassを開く', 'Waiting for CorePass …': 'CorePassを待っています …',
+    'Edit profile': 'プロフィール編集', 'edit profile': 'プロフィール編集', 'points': 'ポイント', 'this month': '今月', 'right': '的中', 'vs. crowd': '対クラウド',
+    'win streak': '連続的中', 'days in a row': '連続日数', 'calls': '予想', '🃏 My season card': '🃏 シーズンカード', '↗ Share my profile': '↗ プロフィールを共有', 'My calls': '自分の予想',
+    'Your caller profile': 'プレイヤープロフィール', 'This is how others see you on the board.': 'ランキングで他の人に表示される内容です。',
+    'Caller name (3–20: letters, numbers, _ . -)': 'プレイヤー名(3〜20文字:英数字と _ . -)', 'Avatar': 'アバター', 'Color': 'カラー', 'Save': '保存', 'Cancel': 'キャンセル',
+    'Open': '受付中', 'Settled': '確定済み', '🏆 Ranking': '🏆 ランキング', '＋ Ask': '＋ 質問', 'How it works': '遊び方',
+    'Ask the community': 'コミュニティに質問',
+    'Pick a template. Every question settles itself from chain or market data, nobody decides by hand. Up to 2 new questions per day.': 'テンプレートを選んでください。すべての質問はチェーンや市場データで自動的に確定し、人の手では決めません。1日に新しい質問は2つまで。',
+    'Token address cb…': 'トークンアドレス cb…', 'Token name (optional)': 'トークン名(任意)', 'Settles on': '確定日', 'Publish question': '質問を公開',
+    'YES': 'YES', 'NO': 'NO', 'YES ✓': 'YES ✓', '✕ NO': '✕ NO', 'skip ↑': 'スキップ ↑', 'crowd': 'クラウド', 'dOckie Bot': 'dOckie Bot', 'bot': 'Bot', 'you': 'あなた', 'now': '現在', 'settles': '確定',
+    '↕ drag to call': '↕ ドラッグして予想', 'Call it': '予想する', 'Update call': '予想を更新', 'number': '数値', 'Drag the dot or type a number.': '点をドラッグするか数値を入力してください。',
+    'The dOckie Bot has made its call. Make yours to see it, then try to beat it.': 'dOckie Botは予想済みです。あなたも予想すると表示されます。Botに勝てるかな?',
+    'Points shown are the maximum (calling right at the start). They count for the time your call stood, so call early and update when you learn something.': '表示されるポイントは最大値(開始直後に予想した場合)です。予想していた時間に応じて加算されるので、早めに予想し、新しい情報があれば更新しましょう。',
+    'crowd revealed after your call': 'クラウドは予想後に表示', 'target reached': '目標達成', 'right at the target': 'ちょうど目標', 'cancelled': '中止', 'settling …': '確定中 …',
+    '⚔️ Challenge': '⚔️ 挑戦状', 'Share on X': 'Xで共有', '+ add yours ▾': '+ 理由を書く ▾', 'Why? One line for the others (optional, 140 chars)': 'なぜ?他の人へ一言(任意、140文字)',
+    'Update': '更新', 'Post': '投稿', 'You': 'あなた', 'Reported': '報告済み', 'Report (3 reports hide it)': '報告する(3件で非表示)', 'No reasons from others yet.': '他の人の理由はまだありません。',
+    '🕐 Being checked, only you see it for now.': '🕐 確認中です。今はあなたにだけ表示されています。', '🚫 Not shown to others. Edit it to try again.': '🚫 他の人には表示されません。編集してもう一度お試しください。',
+    'Reason removed.': '理由を削除しました。', '💬 Posted. A quick check runs before others see it.': '💬 投稿しました。他の人に表示される前に簡単なチェックが行われます。', '🚫 This reason can\'t be shown. Try other words.': '🚫 この理由は表示できません。別の言葉でお試しください。', '💬 Posted.': '💬 投稿しました。', 'Thanks, reported.': '報告ありがとうございます。',
+    'All': 'すべて', '🔥 Popular': '🔥 人気', '⏳ Closing soon': '⏳ まもなく締切', 'Community': 'コミュニティ', 'Market': 'マーケット', 'Video': '動画', 'Listings': '上場', 'Other': 'その他',
+    'No open questions here.': '受付中の質問はありません。', 'Nothing settled yet.': 'まだ確定したものはありません。', 'Log in to ask a question': 'ログインして質問する',
+    '🧪 Practice · settles in seconds · does not count': '🧪 練習 · 数秒で確定 · カウントされません', 'Will the next Core block number be even?': '次のCoreブロック番号は偶数?',
+    'Try the slider and see how points work. It is a real coin flip, so 50 % is the smart call here, and confidence costs you when you are wrong.': 'スライダーを動かしてポイントの仕組みを試してみましょう。本物のコイントスなので50%が賢い選択。外れたときは自信の分だけ損をします。',
+    '⛓️ Waiting for the next block …': '⛓️ 次のブロックを待っています …', 'Try again': 'もう一度',
+    'Short swipe = 55–65 % sure · long swipe = up to 95 %. Buttons call 70 %. You can fine-tune every call later on its card.': '短いスワイプ = 55〜65% · 長いスワイプ = 最大95%。ボタンは70%で予想。あとでカードから細かく調整できます。',
+    'Nothing left to swipe': 'スワイプできる質問はもうありません', 'Points come when the chain settles.': 'チェーンで確定するとポイントが入ります。', 'Go to number questions': '数値の質問へ', 'Close': '閉じる', 'Error': 'エラー',
+    'You called everything. New questions open daily.': 'すべて予想済みです。新しい質問は毎日追加されます。',
+    'Could not start the login.': 'ログインを開始できませんでした。', 'Login expired. Tap "Log in" again.': 'ログインの有効期限が切れました。もう一度「ログイン」をタップしてください。',
+    'CorePass login could not be confirmed. Please try again.': 'CorePassログインを確認できませんでした。もう一度お試しください。', 'Link copied. Open it in Safari or Chrome.': 'リンクをコピーしました。SafariかChromeで開いてください。',
+    'Profile saved.': 'プロフィールを保存しました。', 'Top rank reached': '最高ランク到達', '✔ verified': '✔ 認証済み',
+    '🔔 Telegram linked: results, payouts, reminders': '🔔 Telegram連携中:結果・支払い・リマインダー', '🔔 Get your results and reminders on Telegram': '🔔 結果とリマインダーをTelegramで受け取る',
+    'Unlink': '解除', 'Connect': '連携', 'Telegram unlinked.': 'Telegram連携を解除しました。', 'Telegram is not available right now.': '現在Telegramは利用できません。', 'In Telegram, tap START. Then come back here.': 'TelegramでSTARTをタップし、ここに戻ってきてください。',
+    'Daily missions': 'デイリーミッション', '✓ Daily sweep!': '✓ コンプリート!', 'Make 3 calls today': '今日3回予想する', 'Update one of your calls': '予想を1つ更新する', 'Call in 2 different categories': '2つのカテゴリで予想する',
+    '🏁 Daily sweep: all 3 missions done!': '🏁 デイリーコンプリート:3つのミッションすべて達成!', 'Since your last visit': '前回の訪問から', 'Nice': 'やった',
+    '🔗 Link copied. Send it to a friend!': '🔗 リンクをコピーしました。友だちに送ろう!', 'Copy this link:': 'このリンクをコピー:', 'Copy and open in your browser:': 'コピーしてブラウザで開いてください:',
+    'Season card': 'シーズンカード', '↗ Share on X': '↗ Xで共有', '⬇ Download': '⬇ ダウンロード',
+    '🎙️ First Call': '🎙️ 初予想', 'Make a first call': '初めて予想する', '📣 Regular': '📣 常連', 'Make 10 calls': '10回予想する', '🔥 Hot Hand': '🔥 絶好調', '3 right calls in a row': '3回連続で的中',
+    '☄️ Unstoppable': '☄️ 止まらない', '7 right calls in a row': '7回連続で的中', '🎯 Bold & Right': '🎯 大胆に的中', 'Call 90 %+ (or 10 %-) and be right': '90%以上(または10%以下)で予想して的中',
+    '🦅 Contrarian': '🦅 逆張り', 'Be right against a clear crowd': 'クラウドの多数派に逆らって的中', '🌅 Early Bird': '🌅 早起き', 'First caller on a question and right': '最初に予想して的中',
+    '🔁 Updater': '🔁 アップデーター', 'Update calls 5 times': '予想を5回更新する', '✨ 3-Day Streak': '✨ 3日連続', 'Call 3 days in a row': '3日連続で予想', '📅 Daily Caller': '📅 毎日予想', 'Call 7 days in a row': '7日連続で予想',
+    '🌙 Two Weeks Strong': '🌙 2週間継続', 'Call 14 days in a row': '14日連続で予想', '📆 Month of Calls': '📆 1か月継続', 'Call 30 days in a row': '30日連続で予想',
+    '🤖 Beat the Bot': '🤖 Botに勝利', 'Score more than the dOckie Bot on 5 questions': '5つの質問でdOckie Botより多く得点する', '🏆 Beats the Crowd': '🏆 クラウド超え', 'Better than the crowd over 5+ settled calls': '確定した5回以上の予想でクラウドを上回る',
+    '🧠 Sharp Mind': '🧠 冴えた頭脳', '70 %+ right over 10+ settled calls': '確定した10回以上の予想で的中率70%以上', '🎤 Crowd Puller': '🎤 人気者', 'Ask a question with 10+ callers': '10人以上が参加する質問を出す',
+    'Rookie': 'ルーキー', 'Caller': 'コーラー', 'Sharp': 'シャープ', 'Prophet': '預言者', 'Oracle': 'オラクル', 'Gold': 'ゴールド', 'Silver': 'シルバー', 'Bronze': 'ブロンズ',
+    'This month': '今月', 'All time': '通算', 'All leagues': '全リーグ', '🥇 Gold': '🥇 ゴールド', '🥈 Silver': '🥈 シルバー', '🥉 Bronze': '🥉 ブロンズ',
+    'Your league comes from last month\'s finish: top 20 % play Gold, next 30 % Silver, the rest Bronze.': 'リーグは先月の順位で決まります:上位20%がゴールド、次の30%がシルバー、残りがブロンズ。',
+    '🏆 Prize pot this month': '🏆 今月の賞金プール', 'Paid automatically from the CalloutCore prize wallet, each transfer on chain.': 'CalloutCoreの賞金ウォレットから自動で支払われ、すべての送金はオンチェーンです。',
+    'No settled calls yet. The board fills up as questions settle.': 'まだ確定した予想はありません。質問が確定するとランキングが埋まっていきます。',
+    '⚔️ Compare with me': '⚔️ 自分と比較', '↗ Share profile': '↗ プロフィールを共有', '🃏 Season card': '🃏 シーズンカード', 'Settled calls': '確定した予想', 'Points over time': 'ポイント推移', 'By category': 'カテゴリ別',
+    'Calibration': 'キャリブレーション', 'When you were this sure … you were right this often. Good callers match.': 'この自信度のとき … これだけ的中しました。上手な人ほど一致します。', 'no bot duels yet': 'Botとの対戦はまだありません',
+    '← all questions': '← すべての質問', 'Make your call. Then you see theirs, and the chain decides who was right.': 'あなたの予想をどうぞ。その後に相手の予想が表示され、チェーンが勝者を決めます。', 'Draw!': '引き分け!',
+    'wins': '勝利', 'VS': 'VS', 'Questions you both called': '2人とも予想した質問', 'No shared calls yet.': '共通の予想はまだありません。',
+    'Price in USD, e.g. 0.08': 'USD価格(例:0.08)', 'dOckie amount, e.g. 50000': 'dOckieの量(例:50000)', 'Number, e.g. 500': '数値(例:500)', 'CTN per 1,000 dOckie, e.g. 12': '1,000 dOckieあたりのCTN(例:12)',
+    'just now': 'たった今', '{n}m ago': '{n}分前', '{n}h ago': '{n}時間前', '{n}d ago': '{n}日前', '{v}% yes': 'YES {v}%', '{n} pts': '{n} pt',
+    '🤖 dOckie Bot: {v}': '🤖 dOckie Bot:{v}', ' → {p} pts': ' → {p} pt', 'chance of <b>YES</b>': '<b>YES</b>の確率', 'coin flip: 0 points either way': 'コイントス:どちらでも0ポイント', 'you lean YES': 'YES寄り', 'you lean NO': 'NO寄り',
+    'if <b class="text-yes">YES</b>': '<b class="text-yes">YES</b>なら', 'if <b class="text-no">NO</b>': '<b class="text-no">NO</b>なら', 'Update to {v}%': '{v}%に更新', 'Lock in {v}%': '{v}%で確定', 'now {v}': '現在 {v}', '30 days · now {v}': '30日間 · 現在 {v}',
+    'Block {b} → EVEN (YES) · {p} points': 'ブロック {b} → 偶数(YES) · {p} ポイント', 'Block {b} → ODD (NO) · {p} points': 'ブロック {b} → 奇数(NO) · {p} ポイント',
+    '{n} call locked in!': '{n}件の予想を確定!', '{n} calls locked in!': '{n}件の予想を確定!', '{n} number question still waiting: drag your number on the chart. ': '数値の質問があと{n}件:チャートで数値をドラッグしてください。', '{n} number questions still waiting: drag your number on the chart. ': '数値の質問があと{n}件:チャートで数値をドラッグしてください。',
+    '⏳ closes in {t} · 👥 {n} callers': '⏳ 締切まで {t} · 👥 {n}人', 'YES {v}': 'YES {v}', 'NO {v}': 'NO {v}',
+    '{n} points to {r}': '{r}まであと{n}ポイント', '🎁 You qualify · your share right now: {s} %': '🎁 賞金対象です · 現在のシェア:{s}%', ' ≈ {a} $DOCKIE': ' ≈ {a} $DOCKIE', ' · pot pays out from {m} qualified callers ({q} so far)': ' · 対象者{m}人以上で支払い(現在{q}人)',
+    '🎁 Monthly prize: {n} more settled call this month to qualify': '🎁 月間賞金:今月あと{n}件の確定予想で対象', '🎁 Monthly prize: {n} more settled calls this month to qualify': '🎁 月間賞金:今月あと{n}件の確定予想で対象',
+    ', plus a verified CorePass account.': '。さらに認証済みCorePassアカウントが必要です。', '{l} league': '{l}リーグ',
+    '{who} updated a call on {q}': '{who}が予想を更新:{q}', '{who} called {q}': '{who}が予想:{q}', '✅ Settled: {q} → {o}': '✅ 確定:{q} → {o}', ' · top call {n} {p}': ' · ベスト予想 {n} {p}',
+    'settled {t}': '確定 {t}', 'settles in {t}': '確定まで {t}', '{n} more needed': 'あと{n}必要', 'needs +{n} %': '+{n}%必要', 'already {n} % above': 'すでに{n}%上',
+    '👥 {n} caller': '👥 {n}人', '👥 {n} callers': '👥 {n}人', 'crowd {v}% yes': 'クラウド YES {v}%', 'crowd median {v}': 'クラウド中央値 {v}', '🚫 Cancelled: {r} No points for anyone.': '🚫 中止:{r} 全員ポイントなし。', 'no valid result': '有効な結果なし',
+    'Your call {c} → {p} points': 'あなたの予想 {c} → {p} ポイント', 'crowd chance · {n} caller': 'クラウドの確率 · {n}人', 'crowd chance · {n} callers': 'クラウドの確率 · {n}人', '{v}% YES': 'YES {v}%',
+    '✓ Your call: {c}': '✓ あなたの予想:{c}', ' · updated {n}×': ' · {n}回更新', ' · by {n}': ' · {n}',
+    '💬 {n} reason · visible after your call': '💬 理由{n}件 · 予想後に表示', '💬 {n} reasons · visible after your call': '💬 理由{n}件 · 予想後に表示', '💬 Reasons': '💬 理由',
+    '🥇🥈🥉 Leagues start once 30 callers finish a month · {n} to go': '🥇🥈🥉 30人が1か月を終えるとリーグ開始 · あと{n}人',
+    '{b} + {p} per qualified caller, up to {m}': '{b} + 対象者1人につき{p}、最大{m}', ' · incl. {c} rolled over': ' · 繰越{c}を含む', '✓ {n} qualified callers, the pot pays out': '✓ 対象者{n}人、賞金が支払われます',
+    '{q}/{m} qualified callers needed, otherwise it rolls over to next month': '対象者{q}/{m}人が必要。足りなければ翌月に繰り越し',
+    '↪ {m}: fewer than 5 qualified, the pot rolled over': '↪ {m}:対象者5人未満のため繰り越し', '✓ {m}: {a} $DOCKIE paid to {n} callers': '✓ {m}:{n}人に{a} $DOCKIEを支払い', '⏳ {m}: paying out {a} $DOCKIE …': '⏳ {m}:{a} $DOCKIEを支払い中 …',
+    'Top callers of {m} share the monthly $DOCKIE prize · 🎁 = qualified (3+ settled calls). Your share grows with your points squared, so the top earns most but everyone positive gets some.': '{m}の上位プレイヤーで月間$DOCKIE賞金を分け合います · 🎁 = 対象(確定予想3件以上)。シェアはポイントの2乗に比例:トップが最も多く、プラスの人は全員いくらか受け取れます。',
+    'the model to beat · not ranked': '倒すべきモデル · ランキング対象外', ' · {n}% right': ' · 的中率{n}%', '{n} % of pot': '賞金の{n}%',
+    '{c} calls · {s} settled · {a} · {v} vs. crowd · best streak {b}': '予想{c}件 · 確定{s}件 · {a} · 対クラウド {v} · 最高連続 {b}', '{n}% right': '的中率{n}%',
+    'Call {c} · result {o} · {p} pts': '予想 {c} · 結果 {o} · {p} pt', '{r} of {n} right': '{n}件中{r}件的中', '🤖 beat the bot on {b} of {n}': '🤖 {n}件中{b}件でBotに勝利', '{v} vs. the crowd': '対クラウド {v}',
+    '⚔️ {n} challenges you': '⚔️ {n}からの挑戦状', '{n} has not called this one yet.': '{n}はまだこの質問に予想していません。', '{n} called {v}': '{n}の予想:{v}', ' · you called {v}': ' · あなたの予想:{v}',
+    '🏆 You won the duel: {a} vs {b}': '🏆 対戦に勝利:{a} 対 {b}', '{n} won: {a} vs {b}': '{n}の勝利:{a} 対 {b}', '{p} pts · {r}': '{p} pt · {r}', '{v} right': '的中 {v}', '{n} badges': 'バッジ{n}個', ' · result {o}': ' · 結果 {o}',
+    '{n} open call to swipe · right = YES, left = NO, further = surer': 'スワイプできる質問{n}件 · 右 = YES、左 = NO、遠く = 自信あり', '{n} open calls to swipe · right = YES, left = NO, further = surer': 'スワイプできる質問{n}件 · 右 = YES、左 = NO、遠く = 自信あり',
+    'Published: {q}': '公開しました:{q}', '🎯 Locked in. Receipt {r}… You can change it until it closes.': '🎯 確定しました。レシート {r}… 締切まで変更できます。',
+    '{n} calls settled · {r} right': '{n}件確定 · {r}件的中', '{n} call settled · {r} right': '{n}件確定 · {r}件的中',
+    'My call: {c} 🎯 What\'s yours? #dOckie': '私の予想:{c} 🎯 あなたは? #dOckie', '{n} challenges you on CalloutCore: {q}': '{n}がCalloutCoreで挑戦状:{q}', 'My CalloutCore season so far 🃏 #dOckie': '私のCalloutCoreシーズン 🃏 #dOckie',
+    '{n} on CalloutCore: {p} points · {r} 🎯 Can you beat me? #dOckie': 'CalloutCoreの{n}:{p}ポイント · {r} 🎯 勝てるかな? #dOckie', '{n} on CalloutCore: {p} points · {r} 🎯 #dOckie': 'CalloutCoreの{n}:{p}ポイント · {r} 🎯 #dOckie',
+    '{v} % YES': 'YES {v}%',
+  },
+};
+// Longer static blocks with markup (how it works, hero): keyed by data-i18n
+const I18N_HTML = {
+  de: {
+    h1: 'Tipp es, bevor es <span class="text-transparent bg-clip-text bg-gradient-to-r from-volt via-amber-300 to-orange-400">passiert.</span>',
+    lead: 'Sag voraus, was als Nächstes auf Core passiert. Kein Einsatz, nichts zu verlieren: Die Chain löst jede Frage auf, die besten Tipper führen die Rangliste an und gewinnen jeden Monat <b class="text-volt">$DOCKIE</b>.',
+    how1: '<b class="text-zinc-100">Ja / Nein:</b> Wähle JA oder NEIN und wie sicher du bist. Richtig und sicher: bis zu <b class="text-yes">+100</b>. 50 % ist immer 0. Sicher und falsch: bis zu <b class="text-no">−300</b>. Geh nur hoch, wenn du es wirklich weißt.',
+    how2: '<b class="text-zinc-100">Früh zählt:</b> Punkte werden über die ganze Laufzeit einer Frage gemittelt; vor deinem ersten Tipp stehst du bei 50 %. Früh tippen und bei neuen Infos anpassen schlägt Abschreiben in letzter Minute.',
+    how3: '<b class="text-zinc-100">Zahlen:</b> Der genaueste Tipp bekommt 100, der Rest der oberen Hälfte weniger, die anderen 0. Frühe Tipps zählen bis zu doppelt.',
+    how4: '<b class="text-zinc-100">Unabhängig:</b> Die Crowd siehst du erst nach deinem eigenen Tipp, damit niemand einfach der Herde folgt.',
+    how5: '<b class="text-zinc-100">Immer frisch:</b> Tages-, Wochen- und Monatsfragen starten von selbst, und die Community kann über Vorlagen weitere hinzufügen.',
+    how6: '<b class="text-zinc-100">Ränge:</b> Neuling → Tipper (100) → Profi (300) → Prophet (700) → Orakel (1.500), dazu Abzeichen für Serien, mutige Tipps und Siege gegen die Crowd.',
+    how7: '<b class="text-zinc-100">Begründungen:</b> Nach deinem Tipp kannst du eine Zeile (140 Zeichen) dazu schreiben, warum. Die Begründungen der anderen siehst du erst nach deinem Tipp, so kann niemand abschreiben. Links, Adressen und Spam werden blockiert; eine KI-Prüfung hält den Ton freundlich; 3 Meldungen blenden eine Begründung aus.',
+    how8: '<b class="text-zinc-100">dOckie Bot:</b> Ein transparentes Modell tippt ebenfalls jede Frage (Kursschwankung, Trends, Restzeit). Seinen Tipp und seine Begründung siehst du nach deinem Tipp. Schlag ihn bei 5 Fragen für das 🤖-Abzeichen.',
+    how9: '<b class="text-zinc-100">Daten:</b> XCB- und CTN-Kurse kommen live von Ping, der Börse, an der sie gehandelt werden; dOckie-Zahlen direkt von der Chain. Kurse werden über den Median der letzten Stunde aufgelöst, damit kein einzelner Trade eine Frage entscheidet.',
+    how10: '<b class="text-zinc-100">Duelle:</b> Tippe bei einem deiner Tipps auf ⚔️ Herausfordern und schick den Link. Dein Freund sieht die Frage, gibt seinen Tipp ab, dann werden beide aufgedeckt und die Chain entscheidet, wer recht hatte.',
+    how11: '<b class="text-zinc-100">Ligen:</b> Sobald 30 Spieler einen Monat abschließen, spielt jeder in einer Liga nach dem Vormonat: die besten 20 % Gold, die nächsten 30 % Silber, der Rest Bronze.',
+    how12: '<b class="text-zinc-100">Saisonkarte:</b> Dein Monat in einem Bild (Platz, Punkte, Trefferquote) zum Teilen auf X.',
+    how13: '<b class="text-zinc-100">Preisverteilung:</b> Qualifizierte Spieler im Plus teilen den Topf im Verhältnis ihrer Punkte zum Quadrat (wie bei Metaculus): Die Besten bekommen am meisten, eine Glückssträhne kann nicht alles abräumen. Eine Person, ein Konto: Doppelkonten sind von Preisen ausgeschlossen.',
+    how14: '<b class="text-zinc-100">Monatspreis:</b> Der Topf beträgt 250k $DOCKIE plus 25k für jeden qualifizierten Spieler (3+ aufgelöste Tipps im Monat), bis zu 2 Mio. Er wird automatisch ausgezahlt, sobald mindestens 5 Spieler qualifiziert sind (in den ersten Tagen des Folgemonats, direkt in deine Core-Wallet); sonst wandert er in den nächsten Monat.',
+    how15: '<b class="text-zinc-100">Fälschungssicher:</b> Jeder Tipp bekommt einen Beleg in einer öffentlichen Hash-Kette (<a class="underline text-volt" href="https://mcp.coredrop.fun/callout/api/log" target="_blank" rel="noopener">Log</a>), so kann jeder prüfen, dass kein Tipp nachträglich geändert wurde. Die Verankerung auf Core kommt als Nächstes.',
+    how16: '<b class="text-zinc-100">Frag deine KI:</b> Verbinde <span class="font-mono text-volt">mcp.coredrop.fun/mcp</span> mit Claude oder ChatGPT und frag nach den offenen CalloutCore-Fragen: Sie bekommt die Live-Fakten, du triffst die Entscheidung.',
+  },
+  ja: {
+    h1: '起こる前に<span class="text-transparent bg-clip-text bg-gradient-to-r from-volt via-amber-300 to-orange-400">予想しよう。</span>',
+    lead: 'Coreで次に起こることを予想しよう。賭け金なし、失うものなし:すべての質問はチェーンが判定し、最も鋭いプレイヤーがランキング上位に立ち、毎月<b class="text-volt">$DOCKIE</b>を獲得します。',
+    how1: '<b class="text-zinc-100">YES / NO:</b>YESかNOと、その自信度を選びます。自信を持って的中すれば最大<b class="text-yes">+100</b>。50%は常に0。自信を持って外すと最大<b class="text-no">−300</b>。本当にわかっているときだけ大きく張りましょう。',
+    how2: '<b class="text-zinc-100">早いほど有利:</b>ポイントは質問の受付期間全体で平均されます。最初の予想までは50%扱い。早めに予想して新情報で更新するほうが、締切直前にクラウドを真似るより有利です。',
+    how3: '<b class="text-zinc-100">数値:</b>最も近い予想が100、上位半分の残りはそれより少なく、それ以外は0。早い予想は最大2倍になります。',
+    how4: '<b class="text-zinc-100">独立性:</b>クラウドは自分が予想した後にだけ表示されるので、誰も多数派に流されません。',
+    how5: '<b class="text-zinc-100">いつも新鮮:</b>毎日・毎週・毎月の質問が自動で始まり、コミュニティもテンプレートから追加できます。',
+    how6: '<b class="text-zinc-100">ランク:</b>ルーキー → コーラー(100) → シャープ(300) → 預言者(700) → オラクル(1,500)。連続的中、大胆な予想、クラウド超えにはバッジも。',
+    how7: '<b class="text-zinc-100">理由:</b>予想の後に「なぜ」を一言(140文字)書けます。他の人の理由は自分が予想した後に表示されるので、真似はできません。リンク・アドレス・スパムはブロックされ、AIチェックが雰囲気を保ち、3件の報告で非表示になります。',
+    how8: '<b class="text-zinc-100">dOckie Bot:</b>透明なモデルもすべての質問に予想します(価格変動、トレンド、残り時間)。あなたが予想した後にBotの予想と理由が表示されます。5つの質問でBotに勝つと🤖バッジ。',
+    how9: '<b class="text-zinc-100">データ:</b>XCBとCTNの価格は取引所Pingからリアルタイムで、dOckieの数値はチェーンから直接取得します。価格は直近1時間の中央値で確定するので、1回の取引で結果が決まることはありません。',
+    how10: '<b class="text-zinc-100">対戦:</b>自分の予想で⚔️ 挑戦状をタップしてリンクを送ろう。友だちが質問を見て予想すると、両方の予想が公開され、チェーンが勝者を決めます。',
+    how11: '<b class="text-zinc-100">リーグ:</b>30人が1か月を終えると、先月の順位でリーグ分け:上位20%がゴールド、次の30%がシルバー、残りがブロンズ。',
+    how12: '<b class="text-zinc-100">シーズンカード:</b>あなたの1か月を1枚の画像に(順位、ポイント、的中率)。Xで共有できます。',
+    how13: '<b class="text-zinc-100">賞金の分配:</b>ポイントがプラスの対象者が、ポイントの2乗に比例して賞金を分け合います(Metaculus方式):トップが最も多く得て、まぐれの連続ですべてを取ることはできません。1人1アカウント:重複アカウントは賞金対象外です。',
+    how14: '<b class="text-zinc-100">月間賞金:</b>賞金は250k $DOCKIEに、対象者(その月に確定予想3件以上)1人につき25kを加えた額、最大2M。対象者が5人以上になると自動で支払われます(翌月の初め、あなたのCoreウォレットへ直接)。足りなければ翌月に繰り越されます。',
+    how15: '<b class="text-zinc-100">改ざん検知:</b>すべての予想は公開ハッシュチェーン(<a class="underline text-volt" href="https://mcp.coredrop.fun/callout/api/log" target="_blank" rel="noopener">ログ</a>)にレシートが記録され、誰でも後から変更されていないか確認できます。Coreへのアンカリングは次の予定です。',
+    how16: '<b class="text-zinc-100">AIに聞く:</b><span class="font-mono text-volt">mcp.coredrop.fun/mcp</span>をClaudeやChatGPTに接続し、受付中のCalloutCoreの質問について聞いてみましょう:AIはライブの事実を取得し、決めるのはあなたです。',
+  },
+};
+/** Translate; {name} placeholders filled from v. Unknown strings stay English. */
+const tr = (s, v) => { let r = (I18N[LANG] && I18N[LANG][s]) || s; if (v) r = r.replace(/\{(\w+)\}/g, (_, k) => (v[k] ?? '')); return r; };
+const tn = (n, one, many, v = {}) => tr(n === 1 ? one : many, { n, ...v });
+// Text nodes and placeholder/title attributes that exactly match a key are swapped as they appear, so plain labels need no code change.
+if (LANG !== 'en') {
+  const D = I18N[LANG];
+  const fixText = (n) => { const raw = n.nodeValue, k = raw.trim(); if (k && D[k] && D[k] !== k) n.nodeValue = raw.replace(k, D[k]); };
+  const fixEl = (e) => { for (const a of ['placeholder', 'title', 'aria-label', 'alt']) { const v = e.getAttribute && e.getAttribute(a); if (v && D[v]) e.setAttribute(a, D[v]); } };
+  const walk = (root) => {
+    if (root.nodeType === 3) return fixText(root);
+    if (root.nodeType !== 1 || root.closest?.('[data-no-i18n]')) return;
+    fixEl(root);
+    const it = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+    for (let n = it.nextNode(); n; n = it.nextNode()) n.nodeType === 3 ? fixText(n) : fixEl(n);
+  };
+  const H = I18N_HTML[LANG] || {};
+  document.querySelectorAll('[data-i18n]').forEach((e) => { if (H[e.dataset.i18n]) e.innerHTML = H[e.dataset.i18n]; });
+  walk(document.body);
+  new MutationObserver((ms) => { for (const m of ms) { if (m.type === 'attributes') fixEl(m.target); else m.addedNodes.forEach(walk); } })
+    .observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['placeholder', 'title', 'aria-label', 'alt'] });
+}
+
 const BASE = 'https://mcp.coredrop.fun';
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+{ const b = $('langBtn'), mnu = $('langMenu'); b.textContent = '🌐 ' + LANGS[LANG];
+  for (const [k, l] of Object.entries(LANGS)) { const o = el('button', 'block w-full text-left px-4 py-2 text-xs whitespace-nowrap hover:bg-white/5 ' + (k === LANG ? 'text-volt font-bold' : 'text-zinc-300'), l); o.setAttribute('data-no-i18n', ''); o.onclick = () => { localStorage.setItem('ccLang', k); location.reload(); }; mnu.append(o); }
+  b.onclick = (e) => { e.stopPropagation(); mnu.classList.toggle('hidden'); }; document.addEventListener('click', () => mnu.classList.add('hidden')); }
 const isPhone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
 let toastT; function toast(msg, bad) { const t = $('toast'); t.textContent = msg; t.className = 'fixed bottom-5 left-1/2 -translate-x-1/2 z-50 rounded-2xl border bg-card/95 backdrop-blur px-4 py-3 text-sm shadow-2xl max-w-[92vw] pop ' + (bad ? 'border-no/50 text-no' : 'border-volt/40'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hidden'), 4200); }
 
@@ -208,7 +482,7 @@ async function finishAppLink() {
 let token = localStorage.getItem('coreLicenseToken');
 let tab = 'open', sub = 'month', league = '', cat = 'All', data = { markets: [] }, templates = [], cfg = { avatars: [], colors: [] }, me = null, pulse = null;
 const api = async (path, opt = {}) => {
-  const r = await fetch(BASE + path, { ...opt, headers: { 'content-type': 'application/json', ...(token ? { authorization: 'Bearer ' + token } : {}) } });
+  const r = await fetch(BASE + path + (LANG !== 'en' && path.startsWith('/callout/') ? (path.includes('?') ? '&' : '?') + 'lang=' + LANG : ''), { ...opt, headers: { 'content-type': 'application/json', ...(token ? { authorization: 'Bearer ' + token } : {}) } });
   const j = await r.json().catch(() => ({}));
   if (r.status === 401 && token && !path.includes('/tip')) { token = null; localStorage.removeItem('coreLicenseToken'); }
   return j;
@@ -216,7 +490,8 @@ const api = async (path, opt = {}) => {
 const fmtVal = (m, v) => m.unit === 'USD' ? '$' + Number(v).toLocaleString('en', { maximumFractionDigits: 4 }) : Number(v).toLocaleString('en', { maximumFractionDigits: 4 }) + (m.unit ? ' ' + m.unit : '');
 const pts = (n) => (n > 0 ? '+' : '') + n;
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const ago = (iso) => { const s = (Date.now() - Date.parse(iso)) / 1000; return s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + 'm ago' : s < 86400 ? Math.round(s / 3600) + 'h ago' : Math.round(s / 86400) + 'd ago'; };
+const ago = (iso) => { const s = (Date.now() - Date.parse(iso)) / 1000; return s < 60 ? tr('just now') : s < 3600 ? tr('{n}m ago', { n: Math.round(s / 60) }) : s < 86400 ? tr('{n}h ago', { n: Math.round(s / 3600) }) : tr('{n}d ago', { n: Math.round(s / 86400) }); };
+const yesTxt = (v) => tr('{v}% yes', { v });
 const countdown = (iso) => { let s = Math.max(0, Math.floor((Date.parse(iso) - Date.now()) / 1000)); const d = Math.floor(s / 86400); s -= d * 86400; const h = Math.floor(s / 3600); s -= h * 3600; const m = Math.floor(s / 60); s -= m * 60; return d ? `${d}d ${h}h` : h ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}m ${String(s).padStart(2, '0')}s`; };
 const CAT = { XCB: ['#38bdf8', '◆'], CTN: ['#60a5fa', '◇'], dOckie: ['#facc15', '🐕'], Market: ['#a78bfa', '⇄'], Video: ['#f472b6', '▶'], Listings: ['#34d399', '✔'] };
 const avatar = (p, size = 'w-9 h-9 text-xl rounded-xl') => { const a = el('span', size + ' grid place-items-center shrink-0', p.avatar); a.style.background = p.color + '26'; a.style.boxShadow = 'inset 0 0 0 2px ' + p.color; return a; };
@@ -281,7 +556,7 @@ function lines(m) {
   const path = (h) => { const pts = []; h.forEach((p, i) => { if (i) pts.push('L' + X(p[0]).toFixed(1) + ' ' + Y(h[i - 1][1]).toFixed(1)); pts.push((i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)); }); if (h.length) pts.push('L' + W + ' ' + Y(h[h.length - 1][1]).toFixed(1)); return pts.join(' '); };
   const w = el('div', 'mt-3');
   w.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-14" preserveAspectRatio="none">${m.type === 'yesno' ? `<line x1="0" x2="${W}" y1="${Y(50)}" y2="${Y(50)}" stroke="#2a2a35" stroke-dasharray="3 3"/>` : ''}${S.filter((s) => s[0].length).map((s) => `<path d="${path(s[0])}" fill="none" stroke="${s[1]}" stroke-width="2" ${s[3] ? `stroke-dasharray="${s[3]}"` : ''} vector-effect="non-scaling-stroke"/>`).join('')}</svg>
-    <div class="flex gap-3 text-[10px] text-zinc-500 mt-1"><span><b style="color:#facc15">━</b> crowd</span>${m.bot?.series ? '<span><b style="color:#a78bfa">┅</b> dOckie Bot</span>' : ''}</div>`;
+    <div class="flex gap-3 text-[10px] text-zinc-500 mt-1"><span><b style="color:#facc15">━</b> ${tr('crowd')}</span>${m.bot?.series ? '<span><b style="color:#a78bfa">┅</b> dOckie Bot</span>' : ''}</div>`;
   return w;
 }
 /** Histogram of number calls with your call, the crowd median and the bot marked. */
@@ -293,15 +568,15 @@ function histo(m) {
   const mark = (v, c) => v == null ? '' : `<line x1="${((v - lo) / Math.max(1e-12, hi - lo)) * W}" x2="${((v - lo) / Math.max(1e-12, hi - lo)) * W}" y1="0" y2="${H}" stroke="${c}" stroke-width="2"/>`;
   const w = el('div', 'mt-3');
   w.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-11" preserveAspectRatio="none">${bins.map((b, i) => `<rect x="${i * bw + 1}" y="${H - (b / mx) * (H - 4)}" width="${bw - 2}" height="${(b / mx) * (H - 4)}" rx="2" fill="#facc15" fill-opacity=".35"/>`).join('')}${mark(m.mine?.value, '#22e584')}${mark(m.bot?.value, '#a78bfa')}</svg>
-    <div class="flex justify-between text-[10px] text-zinc-500 mt-1"><span>${esc(fmtShort(m, lo))}</span><span><b class="text-yes">┃</b> you <b style="color:#a78bfa">┃</b> bot</span><span>${esc(fmtShort(m, hi))}</span></div>`;
+    <div class="flex justify-between text-[10px] text-zinc-500 mt-1"><span>${esc(fmtShort(m, lo))}</span><span><b class="text-yes">┃</b> ${tr('you')} <b style="color:#a78bfa">┃</b> ${tr('bot')}</span><span>${esc(fmtShort(m, hi))}</span></div>`;
   return w;
 }
 function botLine(m) {
   if (!m.bot) return null;
   const b = el('div', 'mt-3 rounded-2xl border border-violet-400/25 bg-violet-400/[.06] px-3 py-2 text-xs flex gap-2 items-start');
   if (m.bot.hidden) { b.append(el('span', '', '🤖'), el('span', 'text-zinc-400', 'The dOckie Bot has made its call. Make yours to see it, then try to beat it.')); return b; }
-  const v = m.type === 'yesno' ? m.bot.value + '% yes' : fmtShort(m, m.bot.value);
-  const t = el('div', 'min-w-0'); t.append(el('p', 'font-semibold text-violet-200', `🤖 dOckie Bot: ${v}` + (m.bot.points != null ? ` → ${pts(m.bot.points)} pts` : '')), el('p', 'text-zinc-400', m.bot.why || ''));
+  const v = m.type === 'yesno' ? yesTxt(m.bot.value) : fmtShort(m, m.bot.value);
+  const t = el('div', 'min-w-0'); t.append(el('p', 'font-semibold text-violet-200', tr('🤖 dOckie Bot: {v}', { v }) + (m.bot.points != null ? tr(' → {p} pts', { p: pts(m.bot.points) }) : '')), el('p', 'text-zinc-400', m.bot.why || ''));
   b.append(t); return b;
 }
 
@@ -319,11 +594,11 @@ function probPanel(m, start, msg) {
   const go = el('button', 'w-full mt-3 rounded-2xl bg-volt text-ink font-display font-extrabold py-3 active:scale-[.98] transition');
   const upd = () => {
     const v = +rng.value, pf = payoff(v), col = v >= 50 ? '#22e584' : '#ff4d6d';
-    num.textContent = v + '%'; num.style.color = col; lab.innerHTML = `chance of <b>YES</b><br>${v === 50 ? 'coin flip: 0 points either way' : v > 50 ? 'you lean YES' : 'you lean NO'}`;
+    num.textContent = v + '%'; num.style.color = col; lab.innerHTML = `${tr('chance of <b>YES</b>')}<br>${tr(v === 50 ? 'coin flip: 0 points either way' : v > 50 ? 'you lean YES' : 'you lean NO')}`;
     rng.style.setProperty('--p', v + '%'); rng.style.setProperty('--c', col);
-    py.innerHTML = `if <b class="text-yes">YES</b><br><b class="font-display text-base ${pf.yes >= 0 ? 'text-yes' : 'text-no'}">${pts(pf.yes)}</b>`;
-    pn.innerHTML = `if <b class="text-no">NO</b><br><b class="font-display text-base ${pf.no >= 0 ? 'text-yes' : 'text-no'}">${pts(pf.no)}</b>`;
-    go.textContent = (m.mine ? 'Update to ' : 'Lock in ') + v + '%';
+    py.innerHTML = `${tr('if <b class="text-yes">YES</b>')}<br><b class="font-display text-base ${pf.yes >= 0 ? 'text-yes' : 'text-no'}">${pts(pf.yes)}</b>`;
+    pn.innerHTML = `${tr('if <b class="text-no">NO</b>')}<br><b class="font-display text-base ${pf.no >= 0 ? 'text-yes' : 'text-no'}">${pts(pf.no)}</b>`;
+    go.textContent = tr(m.mine ? 'Update to {v}%' : 'Lock in {v}%', { v });
   };
   rng.oninput = () => { upd(); sfx.tick(); };
   go.onclick = () => sendCall(m, +rng.value, msg);
@@ -357,7 +632,7 @@ function numberPanel(m, msg) {
     seriesOf(m.feed).then((s) => {
       chartBox.textContent = '';
       const hist = (s.points || []).filter((p) => p[1] != null); const now = s.now ?? hist[hist.length - 1]?.[1]; if (!hist.length || now == null) return;
-      input.dataset.now = now; if (val == null) input.placeholder = 'now ' + fmtShort(m, now);
+      input.dataset.now = now; if (val == null) input.placeholder = tr('now {v}', { v: fmtShort(m, now) });
       const W = 320, H = 150, P = 6, PR = 22, settleT = Date.parse(m.resolvesAt), t0 = hist[0][0], t1 = settleT, nowT = Date.now();
       const hv = hist.map((p) => p[1]).sort((a, b) => a - b); const pct = (q) => hv[Math.min(hv.length - 1, Math.floor(q * hv.length))]; let lo = Math.min(pct(0.05), now) * 0.75, hi = Math.max(pct(0.95), now) * 1.35; if (m.mine) { lo = Math.min(lo, m.mine.value * 0.9); hi = Math.max(hi, m.mine.value * 1.1); }
       const X = (t) => P + ((t - t0) / (t1 - t0)) * (W - P - PR), Y = (v) => H - P - ((v - lo) / (hi - lo)) * (H - 2 * P), V = (y) => lo + ((H - P - y) / (H - 2 * P)) * (hi - lo);
@@ -366,7 +641,7 @@ function numberPanel(m, msg) {
         <defs><linearGradient id="fz${m.id}" x1="0" x2="1"><stop offset="0" stop-color="#facc15" stop-opacity="0"/><stop offset="1" stop-color="#facc15" stop-opacity=".09"/></linearGradient></defs>
         <rect x="${X(nowT)}" y="0" width="${W - X(nowT)}" height="${H}" fill="url(#fz${m.id})"/>
         <line x1="${X(nowT)}" x2="${X(nowT)}" y1="0" y2="${H}" stroke="#3f3f46" stroke-dasharray="2 3"/>
-        <text x="${X(nowT) + 4}" y="12" font-size="9" fill="#71717a">now</text><text x="${W - 4}" y="12" font-size="9" fill="#a1a1aa" text-anchor="end">settles</text>
+        <text x="${X(nowT) + 4}" y="12" font-size="9" fill="#71717a">${tr('now')}</text><text x="${W - 4}" y="12" font-size="9" fill="#a1a1aa" text-anchor="end">${tr('settles')}</text>
         <clipPath id="cp${m.id}"><rect x="0" y="0" width="${W}" height="${H}"/></clipPath><path clip-path="url(#cp${m.id})" d="${pth}" fill="none" stroke="#a1a1aa" stroke-width="2" vector-effect="non-scaling-stroke"/>
         <circle cx="${X(nowT)}" cy="${Y(now)}" r="3.5" fill="#a1a1aa"/>
         ${m.bot && !m.bot.hidden ? `<line x1="${X(nowT)}" x2="${W - PR}" y1="${Y(m.bot.value)}" y2="${Y(m.bot.value)}" stroke="#a78bfa" stroke-dasharray="4 3"/>` : ''}
@@ -374,7 +649,7 @@ function numberPanel(m, msg) {
         <line class="gl" x1="${X(nowT)}" y1="${Y(now)}" x2="${W - PR}" y2="${Y(now)}" stroke="#facc15" stroke-width="2" stroke-dasharray="5 4" opacity="0"/>
         <g class="hd" opacity="0"><circle cx="${W - PR}" cy="${Y(now)}" r="16" fill="#facc15" fill-opacity=".18"/><circle class="dot" cx="${W - PR}" cy="${Y(now)}" r="8" fill="#facc15" stroke="#07070a" stroke-width="2"/></g>
         <text class="lbl" x="${W - PR - 14}" y="${Y(now) - 12}" font-size="12" font-weight="800" fill="#facc15" text-anchor="end" font-family="Unbounded"></text>
-        <text class="hint" x="${Math.min(W - 40, Math.max(60, X(nowT)))}" y="${H - 10}" font-size="10" font-weight="700" fill="#facc15" text-anchor="middle">↕ drag to call</text></svg>`);
+        <text class="hint" x="${Math.min(W - 40, Math.max(60, X(nowT)))}" y="${H - 10}" font-size="10" font-weight="700" fill="#facc15" text-anchor="middle">${tr('↕ drag to call')}</text></svg>`);
       const gl = svg.querySelector('.gl'), hd = svg.querySelector('.hd'), lbl = svg.querySelector('.lbl'), hint = svg.querySelector('.hint');
       setFromChart = (v) => { if (v == null || !Number.isFinite(v)) return; const y = Math.max(P, Math.min(H - P, Y(v))); gl.setAttribute('y2', y); gl.setAttribute('opacity', 1); hd.setAttribute('opacity', 1); hd.querySelectorAll('circle').forEach((c) => c.setAttribute('cy', y)); lbl.setAttribute('y', y - 12); lbl.textContent = fmtShort(m, v); hint.setAttribute('opacity', 0); };
       let drag = false;
@@ -383,7 +658,7 @@ function numberPanel(m, msg) {
       svg.addEventListener('pointermove', (e) => { if (drag) at(e); });
       svg.addEventListener('pointerup', () => { drag = false; });
       chartBox.append(svg, el('div', 'flex gap-3 text-[10px] text-zinc-500 mt-1', ''));
-      chartBox.lastChild.innerHTML = `<span>30 days · now ${esc(fmtShort(m, now))}</span>${m.bot && !m.bot.hidden ? '<span><b style="color:#a78bfa">┅</b> bot</span>' : ''}${m.crowd?.median != null ? '<span><b class="text-volt">┈</b> crowd</span>' : ''}`;
+      chartBox.lastChild.innerHTML = `<span>${esc(tr('30 days · now {v}', { v: fmtShort(m, now) }))}</span>${m.bot && !m.bot.hidden ? '<span><b style="color:#a78bfa">┅</b> ' + tr('bot') + '</span>' : ''}${m.crowd?.median != null ? '<span><b class="text-volt">┈</b> ' + tr('crowd') + '</span>' : ''}`;
       if (val != null) setFromChart(val);
     });
   }
@@ -396,21 +671,21 @@ function numberPanel(m, msg) {
 const ALL_BADGES = [['first', '🎙️ First Call', 'Make a first call'], ['regular', '📣 Regular', 'Make 10 calls'], ['hot', '🔥 Hot Hand', '3 right calls in a row'], ['unstoppable', '☄️ Unstoppable', '7 right calls in a row'], ['bold', '🎯 Bold & Right', 'Call 90 %+ (or 10 %-) and be right'], ['contrarian', '🦅 Contrarian', 'Be right against a clear crowd'], ['early', '🌅 Early Bird', 'First caller on a question and right'], ['updater', '🔁 Updater', 'Update calls 5 times'], ['daily3', '✨ 3-Day Streak', 'Call 3 days in a row'], ['daily', '📅 Daily Caller', 'Call 7 days in a row'], ['daily14', '🌙 Two Weeks Strong', 'Call 14 days in a row'], ['daily30', '📆 Month of Calls', 'Call 30 days in a row'], ['botbeater', '🤖 Beat the Bot', 'Score more than the dOckie Bot on 5 questions'], ['crowdbeater', '🏆 Beats the Crowd', 'Better than the crowd over 5+ settled calls'], ['sharp', '🧠 Sharp Mind', '70 %+ right over 10+ settled calls'], ['host', '🎤 Crowd Puller', 'Ask a question with 10+ callers']];
 function renderMissions() {
   const box = $('missions'); box.textContent = ''; if (!me || !me.today) return;
-  const T = me.today; const ms = [['🎯', 'Make 3 calls today', Math.min(3, T.calls), 3], ['🔁', 'Update one of your calls', Math.min(1, T.updates), 1], ['🧭', 'Call in 2 different categories', Math.min(2, T.categories), 2]];
+  const TD = me.today; const ms = [['🎯', 'Make 3 calls today', Math.min(3, TD.calls), 3], ['🔁', 'Update one of your calls', Math.min(1, TD.updates), 1], ['🧭', 'Call in 2 different categories', Math.min(2, TD.categories), 2]];
   const done = ms.filter((x) => x[2] >= x[3]).length;
   const head = el('div', 'flex items-center justify-between mb-2'); head.append(el('p', 'text-[11px] uppercase tracking-[0.2em] text-zinc-500', 'Daily missions'), el('span', 'text-[11px] font-bold ' + (done === 3 ? 'text-yes' : 'text-zinc-400'), done === 3 ? '✓ Daily sweep!' : `${done}/3`));
   box.append(head);
-  for (const [ic, t, v, n] of ms) {
+  for (const [ic, tx, v, n] of ms) {
     const r = el('div', 'flex items-center gap-2 text-xs py-1');
     const bar = el('div', 'h-1.5 w-16 rounded-full bg-zinc-800 overflow-hidden shrink-0'); const f = el('div', 'h-full ' + (v >= n ? 'bg-yes' : 'bg-volt')); f.style.width = (100 * v) / n + '%'; bar.append(f);
-    r.append(el('span', '', v >= n ? '✅' : ic), el('span', 'flex-1 ' + (v >= n ? 'text-zinc-500 line-through' : 'text-zinc-200'), t), bar); box.append(r);
+    r.append(el('span', '', v >= n ? '✅' : ic), el('span', 'flex-1 ' + (v >= n ? 'text-zinc-500 line-through' : 'text-zinc-200'), tx), bar); box.append(r);
   }
   const k = 'ccSweep' + new Date().toISOString().slice(0, 10);
   if (done === 3 && !localStorage.getItem(k)) { localStorage.setItem(k, 1); setTimeout(() => { confetti('#22e584'); sfx.win(); toast('🏁 Daily sweep: all 3 missions done!'); }, 600); }
 }
 function renderBadgeGallery(target, earned) {
   target.textContent = ''; const have = new Set(earned.map((b) => b.id));
-  for (const [id, name, desc] of ALL_BADGES) { const s = el('span', 'text-[11px] rounded-full border px-2.5 py-1 ' + (have.has(id) ? 'border-volt/40 bg-volt/10' : 'border-line text-zinc-600'), have.has(id) ? name : '🔒 ' + name.replace(/^\S+\s/, '')); s.title = desc; target.append(s); }
+  for (const [id, name, desc] of ALL_BADGES) { const s = el('span', 'text-[11px] rounded-full border px-2.5 py-1 ' + (have.has(id) ? 'border-volt/40 bg-volt/10' : 'border-line text-zinc-600'), have.has(id) ? tr(name) : '🔒 ' + tr(name).replace(/^\S+\s/, '')); s.title = tr(desc); target.append(s); }
 }
 function sinceLastVisit() {
   if (!me || !me.history) return;
@@ -422,7 +697,7 @@ function sinceLastVisit() {
   const ov = el('div', 'fixed inset-0 z-50 bg-black/80 backdrop-blur grid place-items-center p-4');
   const box = el('div', 'w-full max-w-md rounded-3xl border border-volt/40 bg-card p-6 text-center rise');
   const big = el('p', 'font-display font-black text-6xl tabular-nums mt-2 ' + (total >= 0 ? 'text-yes' : 'text-no'), '0');
-  box.append(el('p', 'text-[11px] uppercase tracking-[0.25em] text-zinc-500', 'Since your last visit'), big, el('p', 'text-sm text-zinc-300 mt-1', `${fresh.length} call${fresh.length === 1 ? '' : 's'} settled · ${right} right`));
+  box.append(el('p', 'text-[11px] uppercase tracking-[0.25em] text-zinc-500', 'Since your last visit'), big, el('p', 'text-sm text-zinc-300 mt-1', tn(fresh.length, '{n} call settled · {r} right', '{n} calls settled · {r} right', { r: right })));
   const lst = el('div', 'mt-4 space-y-1.5 text-left max-h-56 overflow-auto');
   fresh.forEach((h, i) => { const r = el('div', 'flex items-center gap-2 text-xs rounded-xl bg-black/40 px-3 py-2 opacity-0'); r.style.animation = `rise .4s ease ${0.25 + i * 0.18}s both`; r.append(el('span', '', h.right ? '✅' : '❌'), el('span', 'flex-1 truncate', h.question), el('b', h.points >= 0 ? 'text-yes' : 'text-no', pts(h.points))); lst.append(r); setTimeout(() => sfx.coin(0), 250 + i * 180); });
   const cl = el('button', 'mt-5 rounded-2xl bg-volt text-ink font-bold px-6 py-2.5', 'Nice'); cl.onclick = () => ov.remove();
@@ -445,7 +720,7 @@ function practiceCard() {
     const start = (await api('/callout/api/block')).block; let b = start;
     for (let i = 0; i < 40 && b <= start; i++) { await new Promise((r) => setTimeout(r, 1500)); b = (await api('/callout/api/block')).block || b; }
     const yes = b % 2 === 0, pf = payoff(v), got = yes ? pf.yes : pf.no;
-    go.textContent = `Block ${b.toLocaleString('en')} → ${yes ? 'EVEN (YES)' : 'ODD (NO)'} · ${pts(got)} points`; go.className = 'w-full mt-3 rounded-2xl font-display font-extrabold py-3 ' + (got >= 0 ? 'bg-yes/20 text-yes' : 'bg-no/20 text-no');
+    go.textContent = tr(yes ? 'Block {b} → EVEN (YES) · {p} points' : 'Block {b} → ODD (NO) · {p} points', { b: b.toLocaleString('en'), p: pts(got) }); go.className = 'w-full mt-3 rounded-2xl font-display font-extrabold py-3 ' + (got >= 0 ? 'bg-yes/20 text-yes' : 'bg-no/20 text-no');
     got > 0 ? (sfx.win(), confetti('#22e584')) : got < 0 ? sfx.lose() : sfx.tap();
     setTimeout(() => { go.disabled = false; go.className = 'w-full mt-3 rounded-2xl bg-volt text-ink font-display font-extrabold py-3'; go.textContent = 'Try again'; }, 4000);
   };
@@ -471,7 +746,7 @@ function quickPlay() {
     stage.textContent = ''; cnt.textContent = deck.length ? `${Math.min(i + 1, deck.length)} / ${deck.length}` : '';
     if (i >= deck.length) {
       const end = el('div', 'absolute inset-0 rounded-3xl border border-line bg-card grid place-items-center text-center p-6 rise');
-      const inner = el('div'); inner.append(el('p', 'text-5xl', done ? '🏁' : '👀'), el('p', 'font-display font-extrabold text-xl mt-3', done ? `${done} call${done === 1 ? '' : 's'} locked in!` : 'Nothing left to swipe'), el('p', 'text-sm text-zinc-400 mt-2', (nums ? `${nums} number question${nums === 1 ? '' : 's'} still waiting: drag your number on the chart. ` : '') + 'Points come when the chain settles.'));
+      const inner = el('div'); inner.append(el('p', 'text-5xl', done ? '🏁' : '👀'), el('p', 'font-display font-extrabold text-xl mt-3', done ? tn(done, '{n} call locked in!', '{n} calls locked in!') : 'Nothing left to swipe'), el('p', 'text-sm text-zinc-400 mt-2', (nums ? tn(nums, '{n} number question still waiting: drag your number on the chart. ', '{n} number questions still waiting: drag your number on the chart. ') : '') + tr('Points come when the chain settles.')));
       const b = el('button', 'mt-5 rounded-2xl bg-volt text-ink font-bold px-6 py-3', nums ? 'Go to number questions' : 'Close'); b.onclick = () => { close(); if (nums) { cat = 'All'; setTab('open'); } }; inner.append(b); end.append(inner); stage.append(end);
       if (done) { confetti(); sfx.win(); } btns.classList.add('invisible'); return;
     }
@@ -480,9 +755,9 @@ function quickPlay() {
     if (deck[i + 1]) { const nx = el('div', 'absolute inset-0 rounded-3xl border border-line bg-card scale-[.95] translate-y-3 opacity-60'); stage.append(nx); }
     const m = deck[i]; const [ccol, cicon] = CAT[m.category] || ['#a1a1aa', '•'];
     const c = el('div', 'absolute inset-0 rounded-3xl border border-line bg-card p-6 flex flex-col shadow-2xl touch-none cursor-grab');
-    const pill = el('span', 'self-start rounded-full px-2.5 py-1 text-[11px] font-semibold', `#${m.no} · ${cicon} ${m.category}`); pill.style.background = ccol + '1f'; pill.style.color = ccol;
+    const pill = el('span', 'self-start rounded-full px-2.5 py-1 text-[11px] font-semibold', `#${m.no} · ${cicon} ${tr(m.category)}`); pill.style.background = ccol + '1f'; pill.style.color = ccol;
     const stamp = el('div', 'absolute top-8 right-6 rounded-xl border-4 px-3 py-1 font-display font-black text-2xl rotate-12 opacity-0');
-    c.append(pill, el('h3', 'font-display font-extrabold text-2xl leading-tight mt-5', m.question), el('p', 'text-sm text-zinc-400 mt-3', m.detail), el('div', 'flex-1'), el('p', 'text-xs text-zinc-500', `⏳ closes in ${countdown(m.closesAt)} · 👥 ${m.crowd.tips} callers`), stamp);
+    c.append(pill, el('h3', 'font-display font-extrabold text-2xl leading-tight mt-5', m.question), el('p', 'text-sm text-zinc-400 mt-3', m.detail), el('div', 'flex-1'), el('p', 'text-xs text-zinc-500', tr('⏳ closes in {t} · 👥 {n} callers', { t: countdown(m.closesAt), n: m.crowd.tips })), stamp);
     stage.append(c);
     let sx = 0, sy = 0, dx = 0, dy = 0, drag = false;
     const confOf = (d) => Math.round(Math.min(95, 55 + (Math.min(Math.abs(d), 260) - 60) / 200 * 40));
@@ -490,7 +765,7 @@ function quickPlay() {
       c.style.transform = `translate(${dx}px, ${Math.min(0, dy)}px) rotate(${dx / 18}deg)`;
       const side = dx > 0 ? 'yes' : 'no', far = Math.abs(dx) > 60;
       stamp.style.opacity = far ? 1 : Math.abs(dx) / 80; stamp.className = 'absolute top-[45%] rounded-xl border-4 px-3 py-1 font-display font-black text-2xl ' + (side === 'yes' ? 'left-6 -rotate-12 border-yes text-yes' : 'right-6 rotate-12 border-no text-no');
-      stamp.textContent = (side === 'yes' ? 'YES ' : 'NO ') + (far ? confOf(dx) + '%' : '');
+      stamp.textContent = tr(side === 'yes' ? 'YES {v}' : 'NO {v}', { v: far ? confOf(dx) + '%' : '' });
     };
     const fly = async (side, conf) => {
       c.style.transition = 'transform .35s ease, opacity .35s'; c.style.transform = side === 'skip' ? 'translateY(-120%)' : `translate(${side === 'yes' ? 140 : -140}%, -10%) rotate(${side === 'yes' ? 25 : -25}deg)`; c.style.opacity = 0;
@@ -546,7 +821,7 @@ function seasonCard(key, name) {
   const box = el('div', 'w-full max-w-2xl rise');
   const im = el('img', 'w-full rounded-2xl border border-line shadow-2xl'); im.src = img; im.alt = 'Season card';
   const row = el('div', 'flex flex-wrap gap-2 mt-3 justify-center');
-  const x1 = el('a', 'rounded-xl bg-volt text-ink font-bold px-4 py-2 text-sm', '↗ Share on X'); x1.href = xIntent(`My CalloutCore season so far 🃏 #dOckie`, `${SHARE}/season/${encodeURIComponent(key)}/${mo}`); x1.target = '_blank'; x1.rel = 'noopener';
+  const x1 = el('a', 'rounded-xl bg-volt text-ink font-bold px-4 py-2 text-sm', '↗ Share on X'); x1.href = xIntent(tr('My CalloutCore season so far 🃏 #dOckie'), `${SHARE}/season/${encodeURIComponent(key)}/${mo}`); x1.target = '_blank'; x1.rel = 'noopener';
   const dl = el('a', 'rounded-xl border border-line px-4 py-2 text-sm', '⬇ Download'); dl.href = img; dl.download = 'calloutcore-season.png'; dl.target = '_blank';
   const cl = el('button', 'rounded-xl border border-line px-4 py-2 text-sm', 'Close'); cl.onclick = () => ov.remove();
   row.append(x1, dl, cl); box.append(im, row); ov.append(box); ov.onclick = (e) => { if (e.target === ov) ov.remove(); };
@@ -566,17 +841,17 @@ function renderMe() {
   $('meCard').classList.toggle('hidden', !logged); $('loginTop').classList.toggle('hidden', logged);
   $('meChip').classList.toggle('hidden', !logged); $('meChip').classList.toggle('flex', logged);
   if (!logged) return;
-  $('meChip').textContent = ''; $('meChip').append(avatar(me, 'w-7 h-7 text-base rounded-full'), el('span', 'tabular-nums text-volt', me.points + ' pts')); if (me.dayStreak >= 2) $('meChip').append(el('span', 'tabular-nums text-orange-300 text-xs', '🔥' + me.dayStreak));
+  $('meChip').textContent = ''; $('meChip').append(avatar(me, 'w-7 h-7 text-base rounded-full'), el('span', 'tabular-nums text-volt', tr('{n} pts', { n: me.points }))); if (me.dayStreak >= 2) $('meChip').append(el('span', 'tabular-nums text-orange-300 text-xs', '🔥' + me.dayStreak));
   const av = $('meAvatar'); av.textContent = me.avatar; av.style.background = me.color + '26'; av.style.boxShadow = 'inset 0 0 0 2px ' + me.color;
   $('meName').textContent = me.name; $('meVer').textContent = me.certified ? '✔ verified' : '';
-  $('meRank').textContent = me.rank; $('mePts').textContent = me.points;
+  $('meRank').textContent = tr(me.rank); $('mePts').textContent = me.points;
   const ranks = cfg.ranks || [[0, 'Rookie']]; const i = Math.max(0, ranks.findIndex((r) => r[1] === me.rank)); const nx = ranks[i + 1];
   $('meRankBar').style.width = nx ? Math.max(3, Math.min(100, (100 * (me.points - ranks[i][0])) / (nx[0] - ranks[i][0]))) + '%' : '100%';
-  $('meRankNext').textContent = nx ? `${Math.max(0, nx[0] - me.points)} points to ${nx[1]}` : 'Top rank reached';
+  $('meRankNext').textContent = nx ? tr('{n} points to {r}', { n: Math.max(0, nx[0] - me.points), r: tr(nx[1]) }) : tr('Top rank reached');
   $('meMonth').textContent = pts(me.monthPoints); $('meAcc').textContent = me.accuracy == null ? '–' : me.accuracy + '%'; $('meVs').textContent = pts(me.vsCrowd);
   $('meStreak').textContent = (me.streak >= 3 ? '🔥' : '') + me.streak; $('meDays').textContent = (me.dayStreak >= 3 ? '📅' : '') + me.dayStreak; $('meCalls').textContent = me.calls;
   $('meElig').className = 'text-xs mt-3 ' + (me.eligible ? 'text-yes' : 'text-zinc-400');
-  $('meElig').textContent = me.eligible ? `🎁 You qualify · your share right now: ${me.share || 0} %` + (me.pot ? (me.pot.paid ? ` ≈ ${Math.floor(me.pot.amount * (me.share || 0) / 100).toLocaleString('en')} $DOCKIE` : ` · pot pays out from ${me.pot.minPlayers} qualified callers (${me.pot.qualified} so far)`) : '') : `🎁 Monthly prize: ${Math.max(0, 3 - me.monthSettled)} more settled call${3 - me.monthSettled === 1 ? '' : 's'} this month to qualify` + (cfg.kyc === 'required' && !me.certified ? ', plus a verified CorePass account.' : '.');
+  $('meElig').textContent = me.eligible ? tr('🎁 You qualify · your share right now: {s} %', { s: me.share || 0 }) + (me.pot ? (me.pot.paid ? tr(' ≈ {a} $DOCKIE', { a: Math.floor(me.pot.amount * (me.share || 0) / 100).toLocaleString('en') }) : tr(' · pot pays out from {m} qualified callers ({q} so far)', { m: me.pot.minPlayers, q: me.pot.qualified })) : '') : tn(Math.max(0, 3 - me.monthSettled), '🎁 Monthly prize: {n} more settled call this month to qualify', '🎁 Monthly prize: {n} more settled calls this month to qualify') + (cfg.kyc === 'required' && !me.certified ? tr(', plus a verified CorePass account.') : (LANG === 'ja' ? '。' : '.'));
   { const tb = $('tgBox'); tb.textContent = ''; tb.classList.toggle('hidden', !me.telegram?.enabled);
     if (me.telegram?.enabled) {
       const row = el('div', 'flex items-center justify-between gap-2 rounded-2xl border border-line bg-white/[.03] px-3 py-2 text-xs');
@@ -593,9 +868,9 @@ function renderMe() {
       row.append(b); tb.append(row);
     } }
   $('meSeason').onclick = () => seasonCard(myKey(), me.name);
-  $('meShare').href = xIntent(`${me.name} on CalloutCore: ${me.points} points · ${me.rank} 🎯 Can you beat me? #dOckie`, `${SHARE}/u/${encodeURIComponent(myKey())}`);
+  $('meShare').href = xIntent(tr('{n} on CalloutCore: {p} points · {r} 🎯 Can you beat me? #dOckie', { n: me.name, p: me.points, r: tr(me.rank) }), `${SHARE}/u/${encodeURIComponent(myKey())}`);
   $('meProfile').href = '#u/' + encodeURIComponent(myKey());
-  $('meRank').textContent = me.rank + (me.league && me.league.active ? ' · ' + ({ Gold: '🥇', Silver: '🥈', Bronze: '🥉' }[me.league.name] || '') + ' ' + me.league.name + ' league' : '');
+  $('meRank').textContent = tr(me.rank) + (me.league && me.league.active ? ' · ' + ({ Gold: '🥇', Silver: '🥈', Bronze: '🥉' }[me.league.name] || '') + ' ' + tr('{l} league', { l: tr(me.league.name) }) : '');
   renderBadgeGallery($('meBadges'), me.badges);
   renderMissions();
   if (!me.named && !sessionStorage.getItem('askedProfile')) { sessionStorage.setItem('askedProfile', 1); openProfile(); }
@@ -606,8 +881,8 @@ function renderPulse() {
   if (!pulse || pulse.error) return;
   $('stOpen').textContent = pulse.open; $('stCallers').textContent = pulse.callers; $('stCalls').textContent = pulse.calls;
   const items = [];
-  for (const a of pulse.activity || []) items.push(`<span class="whitespace-nowrap text-zinc-400"><b class="text-zinc-100">${esc(a.who.avatar + ' ' + a.who.name)}</b> ${a.update ? 'updated a call on' : 'called'} <span class="text-zinc-200">${esc(a.question)}</span> · ${ago(a.at)}</span>`);
-  for (const s of pulse.settled || []) items.push(`<span class="whitespace-nowrap text-zinc-400">✅ Settled: <span class="text-zinc-200">${esc(s.question)}</span> → <b class="text-volt">${s.type === 'yesno' ? (s.outcome ? 'YES' : 'NO') : esc(fmtVal(s, s.outcome))}</b>${s.top ? ` · top call ${esc(s.top.name)} ${pts(s.top.points)}` : ''}</span>`);
+  for (const a of pulse.activity || []) items.push(`<span class="whitespace-nowrap text-zinc-400">${tr(a.update ? '{who} updated a call on {q}' : '{who} called {q}', { who: '<b class="text-zinc-100">' + esc(a.who.avatar + ' ' + a.who.name) + '</b>', q: '<span class="text-zinc-200">' + esc(a.question) + '</span>' })} · ${ago(a.at)}</span>`);
+  for (const s of pulse.settled || []) items.push(`<span class="whitespace-nowrap text-zinc-400">${tr('✅ Settled: {q} → {o}', { q: '<span class="text-zinc-200">' + esc(s.question) + '</span>', o: '<b class="text-volt">' + (s.type === 'yesno' ? tr(s.outcome ? 'YES' : 'NO') : esc(fmtVal(s, s.outcome))) + '</b>' })}${s.top ? tr(' · top call {n} {p}', { n: esc(s.top.name), p: pts(s.top.points) }) : ''}</span>`);
   $('tickerWrap').classList.toggle('hidden', !items.length);
   if (items.length) { const html = items.join('<span class="text-zinc-700">•</span>'); $('ticker').innerHTML = html + '<span class="text-zinc-700">•</span>' + html; }
 }
@@ -627,7 +902,7 @@ function renderCats() {
   const box = $('cats'); box.textContent = '';
   const show = (tab === 'open' || tab === 'done') && !location.hash;
   box.classList.toggle('hidden', !show); if (!show) return;
-  for (const c of ['All', '🔥 Popular', '⏳ Closing soon', ...Object.keys(CAT), 'Community']) { const b = el('button', 'rounded-full px-3 py-1 border whitespace-nowrap ' + (cat === c ? 'border-volt text-volt bg-volt/10' : 'border-line text-zinc-400'), CAT[c] ? CAT[c][1] + ' ' + c : c); b.onclick = () => { cat = c; sfx.tap(); render(); }; box.append(b); }
+  for (const c of ['All', '🔥 Popular', '⏳ Closing soon', ...Object.keys(CAT), 'Community']) { const b = el('button', 'rounded-full px-3 py-1 border whitespace-nowrap ' + (cat === c ? 'border-volt text-volt bg-volt/10' : 'border-line text-zinc-400'), CAT[c] ? CAT[c][1] + ' ' + tr(c) : tr(c)); b.onclick = () => { cat = c; sfx.tap(); render(); }; box.append(b); }
 }
 
 // ---------- question card ----------
@@ -647,29 +922,29 @@ async function shareOrCopy(url, text) {
   try { await navigator.clipboard.writeText(url); toast('🔗 Link copied. Send it to a friend!'); } catch { prompt('Copy this link:', url); }
 }
 function shareLink(m, value) {
-  const call = m.type === 'yesno' ? value + ' % YES' : fmtVal(m, value);
+  const call = m.type === 'yesno' ? tr('{v} % YES', { v: value }) : fmtVal(m, value);
   const wrap = el('span', 'flex items-center gap-3');
   const a = el('a', 'text-[11px] font-semibold text-volt hover:underline', '↗ X'); a.title = 'Share on X';
-  a.href = xIntent(`My call: ${call} 🎯 What's yours? #dOckie`, `${SHARE}/q/${encodeURIComponent(m.id)}?by=${encodeURIComponent(myKey())}`); a.target = '_blank'; a.rel = 'noopener';
+  a.href = xIntent(tr('My call: {c} 🎯 What\'s yours? #dOckie', { c: call }), `${SHARE}/q/${encodeURIComponent(m.id)}?by=${encodeURIComponent(myKey())}`); a.target = '_blank'; a.rel = 'noopener';
   const d = el('button', 'text-[11px] font-semibold text-volt hover:underline', '⚔️ Challenge');
-  d.onclick = () => shareOrCopy(`${SHARE}/q/${encodeURIComponent(m.id)}?by=${encodeURIComponent(myKey())}`, `${me.name} challenges you on CalloutCore: ${m.question}`);
+  d.onclick = () => shareOrCopy(`${SHARE}/q/${encodeURIComponent(m.id)}?by=${encodeURIComponent(myKey())}`, tr('{n} challenges you on CalloutCore: {q}', { n: me.name, q: m.question }));
   wrap.append(d, a); return wrap;
 }
 async function sendCall(m, value, msgEl) {
   const r = await api('/callout/api/tip', { method: 'POST', body: JSON.stringify({ market: m.id, value }) });
-  if (r.ok) { sfx.lock(); confetti(m.type === 'yesno' ? (value >= 50 ? '#22e584' : '#ff4d6d') : '#facc15'); toast('🎯 Locked in. Receipt ' + r.receipt.slice(0, 12) + '… You can change it until it closes.'); setTimeout(load, 700); }
+  if (r.ok) { sfx.lock(); confetti(m.type === 'yesno' ? (value >= 50 ? '#22e584' : '#ff4d6d') : '#facc15'); toast(tr('🎯 Locked in. Receipt {r}… You can change it until it closes.', { r: r.receipt.slice(0, 12) })); setTimeout(load, 700); }
   else { msgEl.className = 'text-xs text-no mt-2'; msgEl.textContent = r.error || 'Error'; }
 }
 
 // ---------- reasons ("why I think so", 140 chars, AI-checked) ----------
 const openReasons = new Set();
 function reasonsBlock(m) {
-  if (!m.reasons) return m.reasonCount ? el('p', 'text-[11px] text-zinc-500 mt-2', `💬 ${m.reasonCount} reason${m.reasonCount === 1 ? '' : 's'} · visible after your call`) : null;
+  if (!m.reasons) return m.reasonCount ? el('p', 'text-[11px] text-zinc-500 mt-2', tn(m.reasonCount, '💬 {n} reason · visible after your call', '💬 {n} reasons · visible after your call')) : null;
   const wrap = el('div', 'mt-3');
   const others = m.reasons.filter((r) => !r.mine), mineR = m.reasons.find((r) => r.mine);
   const head = el('button', 'w-full flex items-center justify-between text-[11px] font-semibold text-zinc-300 hover:text-white', '');
   const isOpenR = openReasons.has(m.id);
-  head.append(el('span', '', `💬 Reasons${others.length ? ' (' + others.length + ')' : ''}`), el('span', 'text-zinc-500', isOpenR ? '▴' : (m.status === 'open' && m.mine && !mineR ? '+ add yours ▾' : '▾')));
+  head.append(el('span', '', tr('💬 Reasons') + (others.length ? ' (' + others.length + ')' : '')), el('span', 'text-zinc-500', isOpenR ? '▴' : (m.status === 'open' && m.mine && !mineR ? '+ add yours ▾' : '▾')));
   head.onclick = () => { isOpenR ? openReasons.delete(m.id) : openReasons.add(m.id); sfx.tap(); render(); };
   wrap.append(head);
   if (!isOpenR) { if (others[0]) wrap.append(reasonRow(m, others[0], true)); return wrap; }
@@ -695,7 +970,7 @@ function reasonRow(m, r, compact) {
   const av = el('span', 'shrink-0 w-6 h-6 rounded-full grid place-items-center text-sm', r.avatar); av.style.background = (r.color || '#64748b') + '33';
   const mid = el('div', 'min-w-0 flex-1');
   const top = el('div', 'flex items-center gap-1.5 text-[10px] text-zinc-500');
-  top.append(el('span', 'font-semibold text-zinc-300 truncate', r.mine ? 'You' : r.name), el('span', 'rounded-full px-1.5 ' + (m.type === 'yesno' ? (r.value >= 50 ? 'bg-yes/10 text-yes' : 'bg-no/10 text-no') : 'bg-volt/10 text-volt'), m.type === 'yesno' ? r.value + '% yes' : fmtShort(m, r.value)), el('span', '', ago(r.at)));
+  top.append(el('span', 'font-semibold text-zinc-300 truncate', r.mine ? 'You' : r.name), el('span', 'rounded-full px-1.5 ' + (m.type === 'yesno' ? (r.value >= 50 ? 'bg-yes/10 text-yes' : 'bg-no/10 text-no') : 'bg-volt/10 text-volt'), m.type === 'yesno' ? yesTxt(r.value) : fmtShort(m, r.value)), el('span', '', ago(r.at)));
   const tx = el('p', 'text-xs text-zinc-200 break-words' + (compact ? ' line-clamp-1' : ''), r.text);
   mid.append(top, tx); row.append(av, mid);
   if (!r.mine && token && m.mine && !compact) {
@@ -710,29 +985,29 @@ function card(m, i) {
   const [ccol, cicon] = CAT[m.category] || ['#a1a1aa', '•'];
   const c = el('article', 'qcard rounded-3xl border border-line p-4 sm:p-5 flex flex-col transition rise'); c.style.animationDelay = Math.min(i, 8) * 40 + 'ms';
   const top = el('div', 'flex items-center justify-between gap-2 text-[11px] font-semibold');
-  const pill = el('span', 'rounded-full px-2.5 py-1 truncate', (m.no ? '#' + m.no + ' · ' : '') + cicon + ' ' + m.category + (m.community ? ' · by ' + m.by : '')); pill.style.background = ccol + '1f'; pill.style.color = ccol;
+  const pill = el('span', 'rounded-full px-2.5 py-1 truncate', (m.no ? '#' + m.no + ' · ' : '') + cicon + ' ' + tr(m.category) + (m.community ? tr(' · by {n}', { n: m.by }) : '')); pill.style.background = ccol + '1f'; pill.style.color = ccol;
   const right = el('span', 'flex items-center gap-1.5 text-zinc-400 tabular-nums whitespace-nowrap');
   if (m.status === 'open') { right.append(el('span', '', '⏳')); const cd = el('span', '', countdown(m.closesAt)); cd.dataset.cd = m.closesAt; right.append(cd); }
-  else right.append(el('span', '', m.status === 'void' ? 'cancelled' : m.status === 'resolved' ? 'settled ' + ago(m.resolvesAt) : Date.parse(m.resolvesAt) > Date.now() ? 'settles in ' + countdown(m.resolvesAt) : 'settling …'));
+  else right.append(el('span', '', m.status === 'void' ? tr('cancelled') : m.status === 'resolved' ? tr('settled {t}', { t: ago(m.resolvesAt) }) : Date.parse(m.resolvesAt) > Date.now() ? tr('settles in {t}', { t: countdown(m.resolvesAt) }) : tr('settling …')));
   top.append(pill, right);
   c.append(top, el('h3', 'font-display font-extrabold text-[17px] leading-snug mt-3', m.question), el('p', 'text-xs text-zinc-500 mt-1.5', m.detail));
-  if (m.now && m.status === 'open') { const lv = el('div', 'mt-2 flex items-center gap-2 text-[11px]'); lv.append(el('span', 'inline-flex items-center gap-1.5 rounded-full bg-white/5 border border-line px-2.5 py-1 text-zinc-200', '')); lv.firstChild.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-yes pulse-dot"></span> now <b class="tabular-nums">${esc(fmtShort({ unit: m.now.unit || m.unit }, m.now.value))}</b>`; if (typeof m.now.gapAbs === 'number') lv.append(el('span', 'rounded-full px-2.5 py-1 ' + (m.now.gapAbs > 0 ? 'bg-amber-400/10 text-amber-300' : 'bg-yes/10 text-yes'), m.now.gapAbs > 0 ? `${m.now.gapAbs.toLocaleString('en')} more needed` : 'target reached')); if (typeof m.now.gapPct === 'number') lv.append(el('span', 'rounded-full px-2.5 py-1 ' + (m.now.gapPct > 0 ? 'bg-amber-400/10 text-amber-300' : 'bg-yes/10 text-yes'), m.now.gapPct > 0 ? `needs +${m.now.gapPct} %` : m.now.gapPct < 0 ? `already ${Math.abs(m.now.gapPct)} % above` : 'right at the target')); c.append(lv); }
+  if (m.now && m.status === 'open') { const lv = el('div', 'mt-2 flex items-center gap-2 text-[11px]'); lv.append(el('span', 'inline-flex items-center gap-1.5 rounded-full bg-white/5 border border-line px-2.5 py-1 text-zinc-200', '')); lv.firstChild.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-yes pulse-dot"></span> ${tr('now')} <b class="tabular-nums">${esc(fmtShort({ unit: m.now.unit || m.unit }, m.now.value))}</b>`; if (typeof m.now.gapAbs === 'number') lv.append(el('span', 'rounded-full px-2.5 py-1 ' + (m.now.gapAbs > 0 ? 'bg-amber-400/10 text-amber-300' : 'bg-yes/10 text-yes'), m.now.gapAbs > 0 ? tr('{n} more needed', { n: m.now.gapAbs.toLocaleString('en') }) : 'target reached')); if (typeof m.now.gapPct === 'number') lv.append(el('span', 'rounded-full px-2.5 py-1 ' + (m.now.gapPct > 0 ? 'bg-amber-400/10 text-amber-300' : 'bg-yes/10 text-yes'), m.now.gapPct > 0 ? tr('needs +{n} %', { n: m.now.gapPct }) : m.now.gapPct < 0 ? tr('already {n} % above', { n: Math.abs(m.now.gapPct) }) : 'right at the target')); c.append(lv); }
   const body = el('div', 'mt-auto pt-4');
   const msg = el('p', 'text-xs mt-2');
   const crowdLine = el('div', 'text-xs text-zinc-400 flex items-center justify-between gap-2');
-  if (m.crowd.hidden) crowdLine.append(el('span', '', `👥 ${m.crowd.tips} caller${m.crowd.tips === 1 ? '' : 's'}`), el('span', 'text-zinc-500', 'crowd revealed after your call'));
-  else if (m.crowd.tips) crowdLine.append(el('span', '', `👥 ${m.crowd.tips} caller${m.crowd.tips === 1 ? '' : 's'}`), el('span', 'text-zinc-300', m.type === 'yesno' ? `crowd ${m.crowd.yes}% yes` : 'crowd median ' + fmtVal(m, m.crowd.median)));
+  if (m.crowd.hidden) crowdLine.append(el('span', '', tn(m.crowd.tips, '👥 {n} caller', '👥 {n} callers')), el('span', 'text-zinc-500', 'crowd revealed after your call'));
+  else if (m.crowd.tips) crowdLine.append(el('span', '', tn(m.crowd.tips, '👥 {n} caller', '👥 {n} callers')), el('span', 'text-zinc-300', m.type === 'yesno' ? tr('crowd {v}% yes', { v: m.crowd.yes }) : tr('crowd median {v}', { v: fmtVal(m, m.crowd.median) })));
 
-  if (m.status === 'void') { body.append(el('div', 'rounded-2xl p-3 text-center text-sm bg-zinc-800/60 text-zinc-300', '🚫 Cancelled: ' + (m.voidReason || 'no valid result') + ' No points for anyone.')); c.append(body); return c; }
+  if (m.status === 'void') { body.append(el('div', 'rounded-2xl p-3 text-center text-sm bg-zinc-800/60 text-zinc-300', tr('🚫 Cancelled: {r} No points for anyone.', { r: m.voidReason || tr('no valid result') }))); c.append(body); return c; }
   if (m.status === 'resolved') {
-    body.append(el('div', 'rounded-2xl p-3 text-center font-display font-extrabold text-lg ' + (m.type === 'yesno' ? (m.outcome ? 'bg-yes/15 text-yes' : 'bg-no/15 text-no') : 'bg-volt/10 text-volt'), m.type === 'yesno' ? (m.outcome ? 'YES' : 'NO') : fmtVal(m, m.outcome)));
-    if (m.mine) body.append(el('p', 'text-xs text-zinc-300 mt-2 text-center', 'Your call ' + (m.type === 'yesno' ? m.mine.value + '% yes' : fmtVal(m, m.mine.value)) + ' → ' + pts(m.mine.points) + ' points'));
+    body.append(el('div', 'rounded-2xl p-3 text-center font-display font-extrabold text-lg ' + (m.type === 'yesno' ? (m.outcome ? 'bg-yes/15 text-yes' : 'bg-no/15 text-no') : 'bg-volt/10 text-volt'), m.type === 'yesno' ? tr(m.outcome ? 'YES' : 'NO') : fmtVal(m, m.outcome)));
+    if (m.mine) body.append(el('p', 'text-xs text-zinc-300 mt-2 text-center', tr('Your call {c} → {p} points', { c: m.type === 'yesno' ? yesTxt(m.mine.value) : fmtVal(m, m.mine.value), p: pts(m.mine.points) })));
     const cl = el('div', 'mt-3'); cl.append(crowdLine); body.append(cl); const bl2 = botLine(m); if (bl2) body.append(bl2); const rs2 = reasonsBlock(m); if (rs2) body.append(rs2); c.append(body); return c;
   }
 
   if (m.type === 'yesno') {
     const yes = m.crowd.hidden ? null : (m.crowd.tips ? m.crowd.yes : null);
-    if (yes !== null) { const pr = el('div', 'flex items-center gap-3 mb-3'); const t = el('div', 'min-w-0'); t.append(el('p', 'font-display font-black text-2xl tabular-nums ' + (yes >= 50 ? 'text-yes' : 'text-no'), yes + '% YES'), el('p', 'text-[11px] text-zinc-500', 'crowd chance · ' + m.crowd.tips + ' caller' + (m.crowd.tips === 1 ? '' : 's'))); pr.append(donut(yes, '#22e584', 52), t); body.append(pr); }
+    if (yes !== null) { const pr = el('div', 'flex items-center gap-3 mb-3'); const t = el('div', 'min-w-0'); t.append(el('p', 'font-display font-black text-2xl tabular-nums ' + (yes >= 50 ? 'text-yes' : 'text-no'), tr('{v}% YES', { v: yes })), el('p', 'text-[11px] text-zinc-500', tn(m.crowd.tips, 'crowd chance · {n} caller', 'crowd chance · {n} callers'))); pr.append(donut(yes, '#22e584', 52), t); body.append(pr); }
     const row = el('div', 'grid grid-cols-2 gap-2');
     const conf = el('div');
     let open = false;
@@ -751,7 +1026,7 @@ function card(m, i) {
   } else {
     body.append(numberPanel(m, msg));
   }
-  if (m.mine) { const l = el('div', 'flex items-center justify-between gap-2 mt-3 text-[11px]'); l.append(el('span', 'text-volt font-semibold', '✓ Your call: ' + (m.type === 'yesno' ? m.mine.value + '% yes' : fmtVal(m, m.mine.value)) + (m.mine.updates ? ' · updated ' + m.mine.updates + '×' : '')), shareLink(m, m.mine.value)); body.append(l); }
+  if (m.mine) { const l = el('div', 'flex items-center justify-between gap-2 mt-3 text-[11px]'); l.append(el('span', 'text-volt font-semibold', tr('✓ Your call: {c}', { c: m.type === 'yesno' ? yesTxt(m.mine.value) : fmtVal(m, m.mine.value) }) + (m.mine.updates ? tr(' · updated {n}×', { n: m.mine.updates }) : '')), shareLink(m, m.mine.value)); body.append(l); }
   const cl = el('div', 'mt-3'); cl.append(crowdLine); body.append(cl);
   const bl = botLine(m); if (bl) body.append(bl);
   if (m.type === 'number' && !m.crowd.hidden) { const hg = histo(m); if (hg) body.append(hg); }
@@ -772,7 +1047,7 @@ async function renderBoard(list) {
   if (sub === 'month') {
     const lg = el('div', 'flex flex-wrap gap-1.5 mb-3 text-xs');
     if (r.leagues?.active) for (const [k, l] of [['', 'All leagues'], ['Gold', '🥇 Gold'], ['Silver', '🥈 Silver'], ['Bronze', '🥉 Bronze']]) { const b = el('button', 'rounded-full px-3 py-1 border ' + (league === k ? 'border-volt text-volt bg-volt/10' : 'border-line text-zinc-400'), l); b.onclick = () => { league = k; render(); }; lg.append(b); }
-    else lg.append(el('span', 'rounded-full px-3 py-1 border border-line text-zinc-400', `🥇🥈🥉 Leagues start once 30 callers finish a month · ${r.leagues?.needed ?? 30} to go`));
+    else lg.append(el('span', 'rounded-full px-3 py-1 border border-line text-zinc-400', tr('🥇🥈🥉 Leagues start once 30 callers finish a month · {n} to go', { n: r.leagues?.needed ?? 30 })));
     list.append(lg);
     if (r.leagues?.active) list.append(el('p', 'text-[11px] text-zinc-500 mb-3', 'Your league comes from last month\'s finish: top 20 % play Gold, next 30 % Silver, the rest Bronze.'));
   }
@@ -782,24 +1057,24 @@ async function renderBoard(list) {
     const bar = el('div', 'h-1.5 rounded-full bg-white/10 overflow-hidden mt-2'); const fill = el('div', 'h-full bg-volt rounded-full'); fill.style.width = Math.min(100, (P.own / P.max) * 100) + '%'; bar.append(fill);
     const t = el('div', 'min-w-0 flex-1');
     t.append(el('p', 'text-[11px] text-zinc-400', '🏆 Prize pot this month'), el('p', 'font-display font-black text-2xl text-volt tabular-nums', f(P.amount) + ' $DOCKIE'),
-      el('p', 'text-[11px] text-zinc-400', `${f(P.base)} + ${f(P.perPlayer)} per qualified caller, up to ${f(P.max)}` + (P.carry ? ` · incl. ${f(P.carry)} rolled over` : '')), bar,
-      el('p', 'text-[11px] mt-1.5 ' + (P.paid ? 'text-yes' : 'text-amber-300'), P.paid ? `✓ ${P.qualified} qualified callers, the pot pays out` : `${P.qualified}/${P.minPlayers} qualified callers needed, otherwise it rolls over to next month`));
+      el('p', 'text-[11px] text-zinc-400', tr('{b} + {p} per qualified caller, up to {m}', { b: f(P.base), p: f(P.perPlayer), m: f(P.max) }) + (P.carry ? tr(' · incl. {c} rolled over', { c: f(P.carry) }) : '')), bar,
+      el('p', 'text-[11px] mt-1.5 ' + (P.paid ? 'text-yes' : 'text-amber-300'), P.paid ? tr('✓ {n} qualified callers, the pot pays out', { n: P.qualified }) : tr('{q}/{m} qualified callers needed, otherwise it rolls over to next month', { q: P.qualified, m: P.minPlayers })));
     box.append(el('span', 'text-4xl', '💰'), t); list.append(box);
   }
   if (sub === 'month') {
     const pr = await api('/callout/api/payouts');
     const last = (pr.payouts || []).find((x) => x.status !== 'rolled') || (pr.payouts || [])[0];
     if (last) {
-      const mn = new Date(last.month + '-01').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+      const mn = new Date(last.month + '-01').toLocaleDateString(LOC, { month: 'long', year: 'numeric' });
       const pb = el('details', 'rounded-3xl border border-line bg-card p-4 mb-4 text-xs');
-      const sm = el('summary', 'cursor-pointer font-semibold text-zinc-200', last.status === 'rolled' ? `↪ ${mn}: fewer than 5 qualified, the pot rolled over` : last.status === 'done' ? `✓ ${mn}: ${last.pot.toLocaleString('en')} $DOCKIE paid to ${last.winners.length} callers` : `⏳ ${mn}: paying out ${last.pot.toLocaleString('en')} $DOCKIE …`);
+      const sm = el('summary', 'cursor-pointer font-semibold text-zinc-200', last.status === 'rolled' ? tr('↪ {m}: fewer than 5 qualified, the pot rolled over', { m: mn }) : last.status === 'done' ? tr('✓ {m}: {a} $DOCKIE paid to {n} callers', { m: mn, a: last.pot.toLocaleString('en'), n: last.winners.length }) : tr('⏳ {m}: paying out {a} $DOCKIE …', { m: mn, a: last.pot.toLocaleString('en') }));
       pb.append(sm);
       for (const w of last.winners) { const row = el('div', 'flex items-center justify-between gap-2 mt-2'); row.append(el('span', 'truncate', `#${w.place} ${w.name}`)); const amt = el(w.tx ? 'a' : 'span', 'tabular-nums ' + (w.paid ? 'text-yes' : 'text-zinc-400'), w.amount.toLocaleString('en') + ' $DOCKIE' + (w.paid ? ' ↗' : '')); if (w.tx) { amt.href = 'https://blockindex.net/tx/' + w.tx; amt.target = '_blank'; amt.rel = 'noopener'; } row.append(amt); pb.append(row); }
       pb.append(el('p', 'text-[10px] text-zinc-500 mt-2', 'Paid automatically from the CalloutCore prize wallet, each transfer on chain.'));
       list.append(pb);
     }
   }
-  if (sub === 'month') list.append(el('p', 'text-xs text-zinc-400 mb-4', 'Top callers of ' + new Date(r.month + '-01').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) + ' share the monthly $DOCKIE prize · 🎁 = qualified (3+ settled calls). Your share grows with your points squared, so the top earns most but everyone positive gets some.'));
+  if (sub === 'month') list.append(el('p', 'text-xs text-zinc-400 mb-4', tr('Top callers of {m} share the monthly $DOCKIE prize · 🎁 = qualified (3+ settled calls). Your share grows with your points squared, so the top earns most but everyone positive gets some.', { m: new Date(r.month + '-01').toLocaleDateString(LOC, { month: 'long', year: 'numeric' }) })));
   if (!rows.length) { list.append(el('div', 'rounded-3xl border border-line bg-card p-8 text-center text-zinc-500', 'No settled calls yet. The board fills up as questions settle.')); return; }
   const pod = el('div', 'grid grid-cols-3 gap-2 items-end mb-4');
   [rows[1], rows[0], rows[2]].forEach((x, k) => {
@@ -811,12 +1086,12 @@ async function renderBoard(list) {
   list.append(pod);
   const box = el('div', 'rounded-3xl border border-line bg-card divide-y divide-line text-sm overflow-hidden');
   let botDone = !r.bot || !r.bot.settled;
-  const botRow = () => { const row = el('div', 'flex items-center gap-3 px-3 py-2.5 bg-violet-400/[.06]'); const mid = el('div', 'min-w-0 flex-1 flex flex-col'); mid.append(el('span', 'font-semibold text-violet-200', 'dOckie Bot'), el('span', 'text-[11px] text-zinc-500', 'the model to beat · not ranked' + (r.bot.accuracy != null ? ' · ' + r.bot.accuracy + '% right' : ''))); const a = el('span', 'w-9 h-9 text-xl rounded-xl grid place-items-center shrink-0 bg-violet-400/15', '🤖'); row.append(el('span', 'w-6 text-center text-zinc-600 text-xs', '–'), a, mid, el('span', 'font-display font-extrabold text-violet-300 tabular-nums', pts(r.bot.points))); box.append(row); botDone = true; };
+  const botRow = () => { const row = el('div', 'flex items-center gap-3 px-3 py-2.5 bg-violet-400/[.06]'); const mid = el('div', 'min-w-0 flex-1 flex flex-col'); mid.append(el('span', 'font-semibold text-violet-200', 'dOckie Bot'), el('span', 'text-[11px] text-zinc-500', tr('the model to beat · not ranked') + (r.bot.accuracy != null ? tr(' · {n}% right', { n: r.bot.accuracy }) : ''))); const a = el('span', 'w-9 h-9 text-xl rounded-xl grid place-items-center shrink-0 bg-violet-400/15', '🤖'); row.append(el('span', 'w-6 text-center text-zinc-600 text-xs', '–'), a, mid, el('span', 'font-display font-extrabold text-violet-300 tabular-nums', pts(r.bot.points))); box.append(row); botDone = true; };
   for (const x of rows) {
     if (!botDone && r.bot.points > x.points) botRow();
     const row = el('div', 'flex items-center gap-3 px-3 py-2.5' + (me && x.id === me.id ? ' bg-volt/10' : ''));
-    const mid = el('div', 'min-w-0 flex-1 flex flex-col'); mid.append(nameLink(x), el('span', 'text-[11px] text-zinc-500', x.rank + (x.accuracy != null ? ' · ' + x.accuracy + '% right' : '') + (x.streak >= 3 ? ' · 🔥' + x.streak : '') + (x.dayStreak >= 3 ? ' · 📅' + x.dayStreak : '') + (x.verified ? ' · ✔' : '') + (sub === 'month' && x.eligible ? ' · 🎁' : '') + (x.league && x.league !== 'Open' ? ' · ' + ({ Gold: '🥇', Silver: '🥈', Bronze: '🥉' }[x.league] || '') : '')));
-    const right = el('div', 'text-right'); right.append(el('span', 'block font-display font-extrabold text-volt tabular-nums', pts(x.points))); if (sub === 'month' && x.share) right.append(el('span', 'block text-[10px] text-zinc-500', (x.prize ? '≈ ' + x.prize.toLocaleString('en') + ' $DOCKIE' : x.share + ' % of pot'))); row.append(el('span', 'w-6 text-center text-zinc-500 tabular-nums text-xs', String(x.place)), avatar(x), mid, right);
+    const mid = el('div', 'min-w-0 flex-1 flex flex-col'); mid.append(nameLink(x), el('span', 'text-[11px] text-zinc-500', tr(x.rank) + (x.accuracy != null ? tr(' · {n}% right', { n: x.accuracy }) : '') + (x.streak >= 3 ? ' · 🔥' + x.streak : '') + (x.dayStreak >= 3 ? ' · 📅' + x.dayStreak : '') + (x.verified ? ' · ✔' : '') + (sub === 'month' && x.eligible ? ' · 🎁' : '') + (x.league && x.league !== 'Open' ? ' · ' + ({ Gold: '🥇', Silver: '🥈', Bronze: '🥉' }[x.league] || '') : '')));
+    const right = el('div', 'text-right'); right.append(el('span', 'block font-display font-extrabold text-volt tabular-nums', pts(x.points))); if (sub === 'month' && x.share) right.append(el('span', 'block text-[10px] text-zinc-500', (x.prize ? '≈ ' + x.prize.toLocaleString('en') + ' $DOCKIE' : tr('{n} % of pot', { n: x.share })))); row.append(el('span', 'w-6 text-center text-zinc-500 tabular-nums text-xs', String(x.place)), avatar(x), mid, right);
     box.append(row);
   }
   if (!botDone) botRow();
@@ -829,21 +1104,21 @@ async function renderUser(key) {
   if (u.error) { list.append(el('p', 'text-zinc-400', u.error)); return; }
   const head = el('div', 'rounded-3xl border border-line bg-card p-5 rise');
   const row = el('div', 'flex items-center gap-3'); const nm = el('div', 'min-w-0 flex-1');
-  nm.append(el('p', 'font-display font-extrabold text-xl truncate', u.name + (u.verified ? ' ✔' : '')), el('p', 'text-xs text-zinc-400 font-mono', u.id.slice(0, 6) + '…' + u.id.slice(-4) + ' · ' + u.rank));
+  nm.append(el('p', 'font-display font-extrabold text-xl truncate', u.name + (u.verified ? ' ✔' : '')), el('p', 'text-xs text-zinc-400 font-mono', u.id.slice(0, 6) + '…' + u.id.slice(-4) + ' · ' + tr(u.rank)));
   row.append(avatar(u, 'w-16 h-16 text-4xl rounded-2xl'), nm, el('span', 'font-display font-black text-3xl text-volt', String(u.points)));
-  head.append(row, el('p', 'text-xs text-zinc-400 mt-4', `${u.calls} calls · ${u.settled} settled · ${u.accuracy == null ? '–' : u.accuracy + '% right'} · ${pts(u.vsCrowd)} vs. crowd · best streak ${u.bestStreak}`));
+  head.append(row, el('p', 'text-xs text-zinc-400 mt-4', tr('{c} calls · {s} settled · {a} · {v} vs. crowd · best streak {b}', { c: u.calls, s: u.settled, a: u.accuracy == null ? '–' : tr('{n}% right', { n: u.accuracy }), v: pts(u.vsCrowd), b: u.bestStreak })));
   const bd = el('div', 'flex flex-wrap gap-1.5 mt-3'); renderBadgeGallery(bd, u.badges); head.append(bd);
   const acts = el('div', 'flex flex-wrap gap-2 mt-4');
   if (me && me.id !== u.id) { const c = el('a', 'rounded-xl bg-volt text-ink font-bold px-4 py-2 text-sm', '⚔️ Compare with me'); c.href = '#vs/' + encodeURIComponent(me.id) + '/' + encodeURIComponent(u.id); acts.append(c); }
   const ukey = u.named ? u.name : u.id;
-  const sh = el('a', 'rounded-xl border border-line px-4 py-2 text-sm hover:border-volt/60', '↗ Share profile'); sh.href = xIntent(`${u.name} on CalloutCore: ${u.points} points · ${u.rank} 🎯 #dOckie`, `${SHARE}/u/${encodeURIComponent(ukey)}`); sh.target = '_blank'; sh.rel = 'noopener';
+  const sh = el('a', 'rounded-xl border border-line px-4 py-2 text-sm hover:border-volt/60', '↗ Share profile'); sh.href = xIntent(tr('{n} on CalloutCore: {p} points · {r} 🎯 #dOckie', { n: u.name, p: u.points, r: tr(u.rank) }), `${SHARE}/u/${encodeURIComponent(ukey)}`); sh.target = '_blank'; sh.rel = 'noopener';
   const sc = el('button', 'rounded-xl border border-line px-4 py-2 text-sm hover:border-volt/60', '🃏 Season card'); sc.onclick = () => seasonCard(ukey, u.name);
   acts.append(sh, sc); head.append(acts);
   list.append(head);
   if (u.history.length) list.append(statsCharts(u));
   list.append(el('h3', 'text-[11px] uppercase tracking-[0.25em] text-zinc-500 mt-6 mb-2', 'Settled calls'));
   if (!u.history.length) list.append(el('p', 'text-sm text-zinc-500', 'Nothing settled yet.'));
-  for (const h of u.history) { const r = el('div', 'rounded-2xl border border-line bg-card p-3 mb-2 text-sm'); r.append(el('p', '', (h.right ? '✅ ' : '❌ ') + h.question), el('p', 'text-xs text-zinc-400 mt-1', 'Call ' + (h.type === 'yesno' ? h.call + '% yes' : fmtVal(h, h.call)) + ' · result ' + (h.type === 'yesno' ? (h.outcome ? 'YES' : 'NO') : fmtVal(h, h.outcome)) + ' · ' + pts(h.points) + ' pts')); list.append(r); }
+  for (const h of u.history) { const r = el('div', 'rounded-2xl border border-line bg-card p-3 mb-2 text-sm'); r.append(el('p', '', (h.right ? '✅ ' : '❌ ') + h.question), el('p', 'text-xs text-zinc-400 mt-1', tr('Call {c} · result {o} · {p} pts', { c: h.type === 'yesno' ? yesTxt(h.call) : fmtVal(h, h.call), o: h.type === 'yesno' ? tr(h.outcome ? 'YES' : 'NO') : fmtVal(h, h.outcome), p: pts(h.points) }))); list.append(r); }
 }
 
 function statsCharts(u) {
@@ -852,7 +1127,7 @@ function statsCharts(u) {
   // accuracy ring + vs bot
   const a = el('div', 'rounded-3xl border border-line bg-card p-4 flex items-center gap-4');
   const vsBot = H.filter((h) => h.bot != null); const beat = vsBot.filter((h) => h.points > h.bot).length;
-  const t = el('div', 'text-xs text-zinc-400 space-y-1'); t.append(el('p', 'text-zinc-100 font-semibold', `${u.right ?? H.filter((h) => h.right).length} of ${H.length} right`), el('p', '', vsBot.length ? `🤖 beat the bot on ${beat} of ${vsBot.length}` : 'no bot duels yet'), el('p', '', `${pts(u.vsCrowd)} vs. the crowd`));
+  const t = el('div', 'text-xs text-zinc-400 space-y-1'); t.append(el('p', 'text-zinc-100 font-semibold', tr('{r} of {n} right', { r: u.right ?? H.filter((h) => h.right).length, n: H.length })), el('p', '', vsBot.length ? tr('🤖 beat the bot on {b} of {n}', { b: beat, n: vsBot.length }) : 'no bot duels yet'), el('p', '', tr('{v} vs. the crowd', { v: pts(u.vsCrowd) })));
   a.append(donut(u.accuracy ?? 0, '#22e584', 84), t); g.append(a);
   // points curve
   const pc = el('div', 'rounded-3xl border border-line bg-card p-4'); pc.append(el('p', 'text-[11px] uppercase tracking-[0.2em] text-zinc-500', 'Points over time'));
@@ -863,7 +1138,7 @@ function statsCharts(u) {
   // by category
   const cats = {}; for (const h of H) { const c = h.category || 'Other'; cats[c] ||= { n: 0, r: 0, p: 0 }; cats[c].n++; if (h.right) cats[c].r++; cats[c].p += h.points; }
   const cc = el('div', 'rounded-3xl border border-line bg-card p-4'); cc.append(el('p', 'text-[11px] uppercase tracking-[0.2em] text-zinc-500 mb-2', 'By category'));
-  for (const [c, v] of Object.entries(cats)) { const col = (CAT[c] || ['#a1a1aa'])[0]; const r = el('div', 'flex items-center gap-2 text-xs py-1'); const bar = el('div', 'flex-1 h-2 rounded-full bg-zinc-800 overflow-hidden'); const f = el('div', 'h-full rounded-full'); f.style.width = (100 * v.r) / v.n + '%'; f.style.background = col; bar.append(f); r.append(el('span', 'w-16 truncate', c), bar, el('span', 'w-20 text-right tabular-nums text-zinc-400', `${Math.round((100 * v.r) / v.n)}% · ${pts(v.p)}`)); cc.append(r); }
+  for (const [c, v] of Object.entries(cats)) { const col = (CAT[c] || ['#a1a1aa'])[0]; const r = el('div', 'flex items-center gap-2 text-xs py-1'); const bar = el('div', 'flex-1 h-2 rounded-full bg-zinc-800 overflow-hidden'); const f = el('div', 'h-full rounded-full'); f.style.width = (100 * v.r) / v.n + '%'; f.style.background = col; bar.append(f); r.append(el('span', 'w-16 truncate', tr(c)), bar, el('span', 'w-20 text-right tabular-nums text-zinc-400', `${Math.round((100 * v.r) / v.n)}% · ${pts(v.p)}`)); cc.append(r); }
   g.append(cc);
   // calibration: when you were X % sure, how often were you right?
   const yn = H.filter((h) => h.type === 'yesno' && h.call !== 50); const B = [[50, 65], [65, 80], [80, 100]];
@@ -880,13 +1155,13 @@ async function renderDuel(id, by) {
   if (!r.challenger) { const g = el('div', 'grid sm:grid-cols-2 gap-3'); g.append(card(r.market, 0)); const bk = el('a', 'inline-block text-xs text-zinc-400 underline mt-3', '← all questions'); bk.href = '#'; list.append(g, bk); return; }
   const ban = el('div', 'rounded-3xl border border-volt/50 bg-volt/[.07] p-4 mb-3 flex items-center gap-3 rise');
   const t = el('div', 'min-w-0 flex-1');
-  t.append(el('p', 'font-display font-extrabold', '⚔️ ' + r.challenger.name + ' challenges you'));
-  if (!r.challengerCalled) t.append(el('p', 'text-xs text-zinc-400', r.challenger.name + ' has not called this one yet.'));
+  t.append(el('p', 'font-display font-extrabold', tr('⚔️ {n} challenges you', { n: r.challenger.name })));
+  if (!r.challengerCalled) t.append(el('p', 'text-xs text-zinc-400', tr('{n} has not called this one yet.', { n: r.challenger.name })));
   else if (!r.reveal) t.append(el('p', 'text-xs text-zinc-400', 'Make your call. Then you see theirs, and the chain decides who was right.'));
   else {
-    const v = r.market.type === 'yesno' ? r.challengerCall + '% yes' : fmtVal(r.market, r.challengerCall);
-    t.append(el('p', 'text-sm text-zinc-200', `${r.challenger.name} called ${v}` + (r.market.mine ? ' · you called ' + (r.market.type === 'yesno' ? r.market.mine.value + '% yes' : fmtVal(r.market, r.market.mine.value)) : '')));
-    if (r.challengerPoints != null && r.myPoints != null) t.append(el('p', 'text-sm font-bold ' + (r.myPoints >= r.challengerPoints ? 'text-yes' : 'text-no'), r.myPoints > r.challengerPoints ? `🏆 You won the duel: ${pts(r.myPoints)} vs ${pts(r.challengerPoints)}` : r.myPoints < r.challengerPoints ? `${r.challenger.name} won: ${pts(r.challengerPoints)} vs ${pts(r.myPoints)}` : 'Draw!'));
+    const v = r.market.type === 'yesno' ? yesTxt(r.challengerCall) : fmtVal(r.market, r.challengerCall);
+    t.append(el('p', 'text-sm text-zinc-200', tr('{n} called {v}', { n: r.challenger.name, v }) + (r.market.mine ? tr(' · you called {v}', { v: r.market.type === 'yesno' ? yesTxt(r.market.mine.value) : fmtVal(r.market, r.market.mine.value) }) : '')));
+    if (r.challengerPoints != null && r.myPoints != null) t.append(el('p', 'text-sm font-bold ' + (r.myPoints >= r.challengerPoints ? 'text-yes' : 'text-no'), r.myPoints > r.challengerPoints ? tr('🏆 You won the duel: {a} vs {b}', { a: pts(r.myPoints), b: pts(r.challengerPoints) }) : r.myPoints < r.challengerPoints ? tr('{n} won: {a} vs {b}', { n: r.challenger.name, a: pts(r.challengerPoints), b: pts(r.myPoints) }) : 'Draw!'));
   }
   ban.append(avatar(r.challenger, 'w-12 h-12 text-2xl rounded-2xl'), t);
   const back = el('a', 'inline-block text-xs text-zinc-400 underline mt-3', '← all questions'); back.href = '#';
@@ -902,13 +1177,13 @@ async function renderVs(a, b) {
   const side = (p, w) => {
     const c = el('div', 'rounded-3xl border border-line bg-card p-4 text-center rise min-w-0');
     c.append(avatar(p, 'w-14 h-14 text-3xl rounded-2xl mx-auto'), nameLink(p, 'block font-display font-extrabold mt-2 hover:text-volt truncate'), el('p', 'font-display font-black text-4xl text-volt mt-1', String(w)), el('p', 'text-[10px] text-zinc-500 uppercase tracking-wider', 'wins'));
-    const st = el('div', 'text-xs text-zinc-300 mt-3 space-y-0.5'); st.append(el('p', '', p.points + ' pts · ' + p.rank), el('p', '', (p.accuracy == null ? '–' : p.accuracy + '%') + ' right'), el('p', '', pts(p.vsCrowd) + ' vs. crowd'), el('p', '', p.badges.length + ' badges'));
+    const st = el('div', 'text-xs text-zinc-300 mt-3 space-y-0.5'); st.append(el('p', '', tr('{p} pts · {r}', { p: p.points, r: tr(p.rank) })), el('p', '', tr('{v} right', { v: p.accuracy == null ? '–' : p.accuracy + '%' })), el('p', '', tr('{v} vs. the crowd', { v: pts(p.vsCrowd) })), el('p', '', tr('{n} badges', { n: p.badges.length })));
     c.append(st); return c;
   };
   g.append(side(r.a, r.headToHead.a), el('div', 'self-center font-display font-black text-zinc-600 text-xl', 'VS'), side(r.b, r.headToHead.b));
   list.append(g, el('h3', 'text-[11px] uppercase tracking-[0.25em] text-zinc-500 mt-6 mb-2', 'Questions you both called'));
   if (!r.shared.length) list.append(el('p', 'text-sm text-zinc-500', 'No shared calls yet.'));
-  for (const x of r.shared) { const v = (val) => x.type === 'yesno' ? val + '%' : fmtVal(x, val); const row = el('div', 'rounded-2xl border border-line bg-card p-3 mb-2 text-sm'); row.append(el('p', '', x.question), el('p', 'text-xs text-zinc-400 mt-1', `${r.a.name}: ${v(x.a)}${x.aPoints !== undefined ? ' (' + pts(x.aPoints) + ')' : ''} · ${r.b.name}: ${v(x.b)}${x.bPoints !== undefined ? ' (' + pts(x.bPoints) + ')' : ''}${x.outcome !== undefined ? ' · result ' + (x.type === 'yesno' ? (x.outcome ? 'YES' : 'NO') : fmtVal(x, x.outcome)) : ''}`)); list.append(row); }
+  for (const x of r.shared) { const v = (val) => x.type === 'yesno' ? val + '%' : fmtVal(x, val); const row = el('div', 'rounded-2xl border border-line bg-card p-3 mb-2 text-sm'); row.append(el('p', '', x.question), el('p', 'text-xs text-zinc-400 mt-1', `${r.a.name}: ${v(x.a)}${x.aPoints !== undefined ? ' (' + pts(x.aPoints) + ')' : ''} · ${r.b.name}: ${v(x.b)}${x.bPoints !== undefined ? ' (' + pts(x.bPoints) + ')' : ''}${x.outcome !== undefined ? tr(' · result {o}', { o: x.type === 'yesno' ? tr(x.outcome ? 'YES' : 'NO') : fmtVal(x, x.outcome) }) : ''}`)); list.append(row); }
 }
 
 function render() {
@@ -938,7 +1213,7 @@ window.addEventListener('hashchange', render);
 async function loadTemplates() {
   templates = (await api('/callout/api/templates')).templates || [];
   const s = $('tpl'); s.textContent = '';
-  for (const t of templates) { const o = el('option', '', t.example.replace('$1', '$X').replace(' 1 ', ' X ').replace('DATE', '…')); o.value = t.kind; s.append(o); }
+  for (const t2 of templates) { const o = el('option', '', t2.example.replace('$1', '$X').replace(' 1 ', ' X ').replace(/DATE/g, '…')); o.value = t2.kind; s.append(o); }
   s.onchange = tplUi; tplUi();
   $('tplDate').value = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
 }
@@ -952,7 +1227,7 @@ $('create').onclick = async () => {
   const resolvesAt = new Date($('tplDate').value + 'T22:59:00Z').toISOString();
   const r = await api('/callout/api/create', { method: 'POST', body: JSON.stringify({ kind: $('tpl').value, n: Number(String($('tplN').value).replace(',', '.')), address: $('tplAddr').value, label: $('tplLabel').value, resolvesAt }) });
   const msg = $('createMsg');
-  if (r.ok) { msg.className = 'text-sm text-yes'; msg.textContent = 'Published: ' + r.market.question; confetti(); await load(); }
+  if (r.ok) { msg.className = 'text-sm text-yes'; msg.textContent = tr('Published: {q}', { q: r.market.question }); confetti(); await load(); }
   else { msg.className = 'text-sm text-no'; msg.textContent = r.error || 'Error'; }
 };
 
@@ -962,7 +1237,7 @@ async function load() {
   me = data.me ? await api('/callout/api/me') : null;
   if (me && me.error) me = null;
   $('beta').classList.toggle('hidden', cfg.kyc !== 'preview');
-  { const n = data.markets.filter((m) => m.status === 'open' && m.type === 'yesno' && !m.mine).length; $('quickSub').textContent = n ? `${n} open call${n === 1 ? '' : 's'} to swipe · right = YES, left = NO, further = surer` : 'You called everything. New questions open daily.'; }
+  { const n = data.markets.filter((m) => m.status === 'open' && m.type === 'yesno' && !m.mine).length; $('quickSub').textContent = n ? tn(n, '{n} open call to swipe · right = YES, left = NO, further = surer', '{n} open calls to swipe · right = YES, left = NO, further = surer') : tr('You called everything. New questions open daily.'); }
   renderMe(); renderPulse(); render();
   if (me && !window.__seenShown) { window.__seenShown = true; sinceLastVisit(); }
 }
