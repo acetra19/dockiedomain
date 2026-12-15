@@ -46,6 +46,21 @@
     .cc-range::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; border-radius: 50%; background: #fff; border: 4px solid var(--c,#facc15); box-shadow: 0 0 0 6px rgba(250,204,21,.12), 0 4px 14px rgba(0,0,0,.5); cursor: grab; }
     .cc-range::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 4px solid var(--c,#facc15); cursor: grab; }
     #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
+
+    /* own cursor (mouse only): volt reticle, "locks on" over clickable things, ring trails behind */
+    @media (pointer: fine) {
+      html, body { cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2732%27%20height%3D%2732%27%20viewBox%3D%270%200%2032%2032%27%3E%3Ccircle%20cx%3D%2716%27%20cy%3D%2716%27%20r%3D%272.6%27%20fill%3D%27%23facc15%27/%3E%3Cg%20stroke%3D%27%23facc15%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M16%203v6M16%2023v6M3%2016h6M23%2016h6%27/%3E%3C/g%3E%3Ccircle%20cx%3D%2716%27%20cy%3D%2716%27%20r%3D%272.6%27%20fill%3D%27none%27%20stroke%3D%27%2307070a%27%20stroke-width%3D%27.8%27/%3E%3C/svg%3E") 16 16, crosshair; }
+      html a, html button, html summary, html select, html label, html [role=button], html .cursor-pointer, html .tab, html input[type=range] { cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2732%27%20height%3D%2732%27%20viewBox%3D%270%200%2032%2032%27%3E%3Ccircle%20cx%3D%2716%27%20cy%3D%2716%27%20r%3D%273.2%27%20fill%3D%27%23facc15%27/%3E%3Ccircle%20cx%3D%2716%27%20cy%3D%2716%27%20r%3D%279%27%20fill%3D%27none%27%20stroke%3D%27%23facc15%27%20stroke-width%3D%272%27/%3E%3Cg%20stroke%3D%27%23facc15%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M16%202v4M16%2026v4M2%2016h4M26%2016h4%27/%3E%3C/g%3E%3C/svg%3E") 16 16, pointer; }
+      html .cursor-ns-resize, html .cursor-ns-resize * { cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2732%27%20height%3D%2732%27%20viewBox%3D%270%200%2032%2032%27%3E%3Cg%20stroke%3D%27%23facc15%27%20stroke-width%3D%272.4%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%20fill%3D%27none%27%3E%3Cpath%20d%3D%27M16%204v24M10%2010l6-6%206%206M10%2022l6%206%206-6%27/%3E%3C/g%3E%3Ccircle%20cx%3D%2716%27%20cy%3D%2716%27%20r%3D%272.6%27%20fill%3D%27%23facc15%27/%3E%3C/svg%3E") 16 16, ns-resize !important; }
+      html input[type=text], html input:not([type]), html input[inputmode], html textarea { cursor: text; }
+      #ccRing { position: fixed; left: 0; top: 0; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; pointer-events: none; z-index: 100;
+        border: 1.5px solid rgba(250,204,21,.55); box-shadow: 0 0 18px rgba(250,204,21,.25), inset 0 0 10px rgba(250,204,21,.12);
+        transition: width .18s, height .18s, margin .18s, border-color .18s, opacity .25s; opacity: 0; mix-blend-mode: screen; }
+      #ccRing.on { opacity: 1; }
+      #ccRing.hit { width: 52px; height: 52px; margin: -26px 0 0 -26px; border-color: rgba(250,204,21,.9); border-style: dashed; animation: ccSpin 3s linear infinite; }
+      #ccRing.down { width: 22px; height: 22px; margin: -11px 0 0 -11px; border-color: #facc15; }
+      @keyframes ccSpin { to { rotate: 360deg; } }
+    }
   </style>
 </head>
 <body class="text-zinc-100 font-sans antialiased min-h-screen">
@@ -463,6 +478,16 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 { const b = $('langBtn'), mnu = $('langMenu'); b.textContent = '🌐 ' + LANGS[LANG];
   for (const [k, l] of Object.entries(LANGS)) { const o = el('button', 'block w-full text-left px-4 py-2 text-xs whitespace-nowrap hover:bg-white/5 ' + (k === LANG ? 'text-volt font-bold' : 'text-zinc-300'), l); o.setAttribute('data-no-i18n', ''); o.onclick = () => { localStorage.setItem('ccLang', k); location.reload(); }; mnu.append(o); }
   b.onclick = (e) => { e.stopPropagation(); mnu.classList.toggle('hidden'); }; document.addEventListener('click', () => mnu.classList.add('hidden')); }
+// ---------- own cursor: trailing ring (mouse only) ----------
+if (matchMedia('(pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const r = el('div'); r.id = 'ccRing'; document.body.append(r);
+  let mx = -100, my = -100, rx = -100, ry = -100;
+  addEventListener('mousemove', (e) => { mx = e.clientX; my = e.clientY; if (!r.classList.contains('on')) { rx = mx; ry = my; } r.classList.add('on');
+    r.classList.toggle('hit', !!e.target.closest?.('a,button,summary,select,label,.cursor-pointer,.tab,input[type=range],.cursor-ns-resize')); }, { passive: true });
+  document.addEventListener('mouseleave', () => r.classList.remove('on'));
+  addEventListener('mousedown', () => r.classList.add('down')); addEventListener('mouseup', () => r.classList.remove('down'));
+  (function loop() { rx += (mx - rx) * .22; ry += (my - ry) * .22; r.style.translate = `${rx}px ${ry}px`; requestAnimationFrame(loop); })();
+}
 const isPhone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
 let toastT; function toast(msg, bad) { const t = $('toast'); t.textContent = msg; t.className = 'fixed bottom-5 left-1/2 -translate-x-1/2 z-50 rounded-2xl border bg-card/95 backdrop-blur px-4 py-3 text-sm shadow-2xl max-w-[92vw] pop ' + (bad ? 'border-no/50 text-no' : 'border-volt/40'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hidden'), 4200); }
 
@@ -792,6 +817,7 @@ $('quickBtn').onclick = quickPlay;
 // ---------- login ----------
 let poll;
 async function startLogin() {
+  if (typeof focusId !== 'undefined' && focusId) closeFocus();
   $('loginBox').classList.remove('hidden'); $('loginBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
   const r = await api('/quest/api/login?return=' + encodeURIComponent(location.origin + location.pathname), { method: 'POST' });
   if (!r.session) { $('loginState').textContent = r.error || 'Could not start the login.'; return; }
@@ -987,7 +1013,9 @@ function reasonRow(m, r, compact) {
 
 function card(m, i) {
   const [ccol, cicon] = CAT[m.category] || ['#a1a1aa', '•'];
-  const c = el('article', 'qcard rounded-3xl border border-line p-4 sm:p-5 flex flex-col transition rise'); c.style.animationDelay = Math.min(i, 8) * 40 + 'ms';
+  const c = el('article', 'qcard rounded-3xl border border-line p-4 sm:p-5 flex flex-col transition rise cursor-pointer');
+  c.dataset.mid = m.id;
+  c.addEventListener('click', (e) => { if (c.closest('#focus') || e.target.closest('button,a,input,textarea,select,label,svg,details')) return; openFocus(m.id, c); }); c.style.animationDelay = Math.min(i, 8) * 40 + 'ms';
   const top = el('div', 'flex items-center justify-between gap-2 text-[11px] font-semibold');
   const pill = el('span', 'rounded-full px-2.5 py-1 truncate', (m.no ? '#' + m.no + ' · ' : '') + cicon + ' ' + tr(m.category) + (m.community ? tr(' · by {n}', { n: m.by }) : '')); pill.style.background = ccol + '1f'; pill.style.color = ccol;
   const right = el('span', 'flex items-center gap-1.5 text-zinc-400 tabular-nums whitespace-nowrap');
@@ -1210,8 +1238,46 @@ function render() {
   if (!ms.length) { list.className = 'block'; list.append(el('div', 'rounded-3xl border border-line bg-card p-8 text-center text-zinc-500', tab === 'open' ? 'No open questions here.' : 'Nothing settled yet.')); }
   if (tab === 'open' && cat === 'All' && (!me || me.calls === 0)) list.append(practiceCard());
   ms.forEach((m, i) => list.append(card(m, i)));
+  if (focusId) focusFill();
 }
 window.addEventListener('hashchange', render);
+
+// ---------- focus: a question grows out of its card into a big view ----------
+let focusId = null;
+function focusFill() {
+  const box = $('focusBox'); if (!box || !focusId) return;
+  const m = data.markets.find((x) => x.id === focusId); if (!m) return closeFocus();
+  const sc = box.scrollTop; box.querySelector('article')?.remove();
+  const c = card(m, 0); c.classList.remove('rise', 'cursor-pointer'); c.classList.add('sm:p-7'); c.style.animationDelay = '0ms'; c.firstChild.style.paddingRight = '46px';
+  box.append(c); box.scrollTop = sc;
+}
+function openFocus(id, from) {
+  if (focusId) return; focusId = id; sfx.whoosh();
+  const ov = el('div', 'fixed inset-0 z-40 grid place-items-center p-3 sm:p-6'); ov.id = 'focus';
+  const bg = el('div', 'absolute inset-0 bg-black/75 backdrop-blur-sm'); bg.style.opacity = 0; bg.style.transition = 'opacity .3s';
+  const box = el('div', 'relative w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-3xl bg-card shadow-2xl'); box.id = 'focusBox';
+  const x = el('button', 'absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-black/60 border border-line text-zinc-300 text-lg grid place-items-center hover:text-white', '✕'); x.setAttribute('aria-label', 'Close');
+  x.onclick = closeFocus; bg.onclick = closeFocus;
+  ov.append(bg, box); box.append(x); document.body.append(ov); document.body.style.overflow = 'hidden';
+  focusFill();
+  requestAnimationFrame(() => {
+    bg.style.opacity = 1;
+    const a = from.getBoundingClientRect(), b = box.getBoundingClientRect();
+    box.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`, transformOrigin: 'top left', opacity: .6 },
+      { transform: 'none', transformOrigin: 'top left', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.9,.25,1.05)' });
+  });
+}
+function closeFocus() {
+  const ov = $('focus'); if (!ov) { focusId = null; return; }
+  const box = $('focusBox'), from = document.querySelector(`#list article[data-mid="${CSS.escape(focusId)}"]`);
+  focusId = null; document.body.style.overflow = ''; ov.firstChild.style.opacity = 0;
+  const b = box.getBoundingClientRect(), a = from?.getBoundingClientRect();
+  const anim = a && a.height ? box.animate([{ transform: 'none', transformOrigin: 'top left', opacity: 1 },
+    { transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`, transformOrigin: 'top left', opacity: .3 }], { duration: 260, easing: 'ease-in' })
+    : box.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.94)' }], { duration: 200 });
+  anim.onfinish = () => ov.remove();
+}
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && focusId) closeFocus(); });
 
 // ---------- ask ----------
 async function loadTemplates() {
