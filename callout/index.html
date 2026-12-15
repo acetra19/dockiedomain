@@ -227,7 +227,7 @@ const I18N = {
     'No open questions here.': 'Hier gibt es keine offenen Fragen.', 'Nothing settled yet.': 'Noch nichts aufgelöst.', 'Log in to ask a question': 'Anmelden, um eine Frage zu stellen',
     // practice + quick play
     '🧪 Practice · settles in seconds · does not count': '🧪 Übung · Auflösung in Sekunden · zählt nicht', 'Will the next Core block number be even?': 'Wird die nächste Core-Blocknummer gerade sein?',
-    'Try the slider and see how points work. It is a real coin flip, so 50 % is the smart call here, and confidence costs you when you are wrong.': 'Probier den Regler und sieh, wie Punkte funktionieren. Es ist ein echter Münzwurf: 50 % ist hier klug, und Selbstsicherheit kostet, wenn du falsch liegst.',
+    'Here you answer YES or NO and say how sure you are: sure and right earns a lot, sure and wrong costs a lot. This one is a pure coin flip, so 50 % (no idea) is the smart call.': 'Du antwortest mit JA oder NEIN und sagst, wie sicher du bist: sicher und richtig bringt viel, sicher und falsch kostet viel. Das hier ist ein reiner Münzwurf, also sind 50 % (keine Ahnung) der kluge Tipp.',
     '⛓️ Waiting for the next block …': '⛓️ Warte auf den nächsten Block …', 'Try again': 'Nochmal',
     'Short swipe = 55–65 % sure · long swipe = up to 95 %. Buttons call 70 %. You can fine-tune every call later on its card.': 'Kurz wischen = 55–65 % sicher · weit wischen = bis 95 %. Knöpfe tippen 70 %. Jeden Tipp kannst du später auf seiner Karte feinjustieren.',
     'Nothing left to swipe': 'Nichts mehr zum Wischen', 'Points come when the chain settles.': 'Punkte gibt es, wenn die Chain auflöst.', 'Go to number questions': 'Zu den Zahlenfragen', 'Close': 'Schließen', 'Error': 'Fehler',
@@ -266,8 +266,8 @@ const I18N = {
     'Price in USD, e.g. 0.08': 'Preis in USD, z. B. 0.08', 'dOckie amount, e.g. 50000': 'dOckie-Menge, z. B. 50000', 'Number, e.g. 500': 'Zahl, z. B. 500', 'CTN per 1,000 dOckie, e.g. 12': 'CTN pro 1.000 dOckie, z. B. 12',
     // templates
     'just now': 'gerade eben', '{n}m ago': 'vor {n} Min.', '{n}h ago': 'vor {n} Std.', '{n}d ago': 'vor {n} T.', '{v}% yes': '{v} % ja', '{n} pts': '{n} Pkt.',
-    '🤖 dOckie Bot: {v}': '🤖 dOckie Bot: {v}', ' → {p} pts': ' → {p} Pkt.', 'chance of <b>YES</b>': 'Chance auf <b>JA</b>', 'coin flip: 0 points either way': 'Münzwurf: 0 Punkte so oder so', 'you lean YES': 'du tendierst zu JA', 'you lean NO': 'du tendierst zu NEIN',
-    'if <b class="text-yes">YES</b>': 'bei <b class="text-yes">JA</b>', 'if <b class="text-no">NO</b>': 'bei <b class="text-no">NEIN</b>', 'Update to {v}%': 'Ändern auf {v} %', 'Lock in {v}%': '{v} % festlegen', 'now {v}': 'jetzt {v}', '30 days · now {v}': '30 Tage · jetzt {v}',
+    '🤖 dOckie Bot: {v}': '🤖 dOckie Bot: {v}', ' → {p} pts': ' → {p} Pkt.', 'chance of <b>YES</b>': 'Chance auf <b>JA</b>', 'coin flip: 0 points either way': 'Münzwurf: 0 Punkte so oder so', 'no idea': 'keine Ahnung', 'sure it is <b>YES</b>': 'sicher: <b>JA</b>', 'sure it is <b>NO</b>': 'sicher: <b>NEIN</b>', 'how sure are you?': 'wie sicher bist du?', 'you lean YES': 'du tendierst zu JA', 'you lean NO': 'du tendierst zu NEIN',
+    'if <b class="text-yes">YES</b>': 'bei <b class="text-yes">JA</b>', 'if <b class="text-no">NO</b>': 'bei <b class="text-no">NEIN</b>', 'Update: {v}': 'Ändern: {v}', 'Lock in: {v}': 'Festlegen: {v}', 'now {v}': 'jetzt {v}', '30 days · now {v}': '30 Tage · jetzt {v}',
     'Block {b} → EVEN (YES) · {p} points': 'Block {b} → GERADE (JA) · {p} Punkte', 'Block {b} → ODD (NO) · {p} points': 'Block {b} → UNGERADE (NEIN) · {p} Punkte',
     '{n} call locked in!': '{n} Tipp gespeichert!', '{n} calls locked in!': '{n} Tipps gespeichert!', '{n} number question still waiting: drag your number on the chart. ': '{n} Zahlenfrage wartet noch: zieh deine Zahl im Chart. ', '{n} number questions still waiting: drag your number on the chart. ': '{n} Zahlenfragen warten noch: zieh deine Zahl im Chart. ',
     '⏳ closes in {t} · 👥 {n} callers': '⏳ endet in {t} · 👥 {n} Spieler', 'YES {v}': 'JA {v}', 'NO {v}': 'NEIN {v}',
@@ -328,7 +328,7 @@ const I18N = {
     'All': 'すべて', '🔥 Popular': '🔥 人気', '⏳ Closing soon': '⏳ まもなく締切', 'Community': 'コミュニティ', 'Market': 'マーケット', 'Video': '動画', 'Listings': '上場', 'Other': 'その他',
     'No open questions here.': '受付中の質問はありません。', 'Nothing settled yet.': 'まだ確定したものはありません。', 'Log in to ask a question': 'ログインして質問する',
     '🧪 Practice · settles in seconds · does not count': '🧪 練習 · 数秒で確定 · カウントされません', 'Will the next Core block number be even?': '次のCoreブロック番号は偶数?',
-    'Try the slider and see how points work. It is a real coin flip, so 50 % is the smart call here, and confidence costs you when you are wrong.': 'スライダーを動かしてポイントの仕組みを試してみましょう。本物のコイントスなので50%が賢い選択。外れたときは自信の分だけ損をします。',
+    'Here you answer YES or NO and say how sure you are: sure and right earns a lot, sure and wrong costs a lot. This one is a pure coin flip, so 50 % (no idea) is the smart call.': 'YESかNOを選び、どれくらい自信があるかを決めます。自信を持って的中すれば大きく得点、自信を持って外せば大きく失点。これは純粋なコイントスなので、50%(わからない)が賢い選択です。',
     '⛓️ Waiting for the next block …': '⛓️ 次のブロックを待っています …', 'Try again': 'もう一度',
     'Short swipe = 55–65 % sure · long swipe = up to 95 %. Buttons call 70 %. You can fine-tune every call later on its card.': '短いスワイプ = 55〜65% · 長いスワイプ = 最大95%。ボタンは70%で予想。あとでカードから細かく調整できます。',
     'Nothing left to swipe': 'スワイプできる質問はもうありません', 'Points come when the chain settles.': 'チェーンで確定するとポイントが入ります。', 'Go to number questions': '数値の質問へ', 'Close': '閉じる', 'Error': 'エラー',
@@ -360,8 +360,8 @@ const I18N = {
     'wins': '勝利', 'VS': 'VS', 'Questions you both called': '2人とも予想した質問', 'No shared calls yet.': '共通の予想はまだありません。',
     'Price in USD, e.g. 0.08': 'USD価格(例:0.08)', 'dOckie amount, e.g. 50000': 'dOckieの量(例:50000)', 'Number, e.g. 500': '数値(例:500)', 'CTN per 1,000 dOckie, e.g. 12': '1,000 dOckieあたりのCTN(例:12)',
     'just now': 'たった今', '{n}m ago': '{n}分前', '{n}h ago': '{n}時間前', '{n}d ago': '{n}日前', '{v}% yes': 'YES {v}%', '{n} pts': '{n} pt',
-    '🤖 dOckie Bot: {v}': '🤖 dOckie Bot:{v}', ' → {p} pts': ' → {p} pt', 'chance of <b>YES</b>': '<b>YES</b>の確率', 'coin flip: 0 points either way': 'コイントス:どちらでも0ポイント', 'you lean YES': 'YES寄り', 'you lean NO': 'NO寄り',
-    'if <b class="text-yes">YES</b>': '<b class="text-yes">YES</b>なら', 'if <b class="text-no">NO</b>': '<b class="text-no">NO</b>なら', 'Update to {v}%': '{v}%に更新', 'Lock in {v}%': '{v}%で確定', 'now {v}': '現在 {v}', '30 days · now {v}': '30日間 · 現在 {v}',
+    '🤖 dOckie Bot: {v}': '🤖 dOckie Bot:{v}', ' → {p} pts': ' → {p} pt', 'chance of <b>YES</b>': '<b>YES</b>の確率', 'coin flip: 0 points either way': 'コイントス:どちらでも0ポイント', 'no idea': 'わからない', 'sure it is <b>YES</b>': '<b>YES</b>の自信', 'sure it is <b>NO</b>': '<b>NO</b>の自信', 'how sure are you?': 'どれくらい自信がある?', 'you lean YES': 'YES寄り', 'you lean NO': 'NO寄り',
+    'if <b class="text-yes">YES</b>': '<b class="text-yes">YES</b>なら', 'if <b class="text-no">NO</b>': '<b class="text-no">NO</b>なら', 'Update: {v}': '更新:{v}', 'Lock in: {v}': '確定:{v}', 'now {v}': '現在 {v}', '30 days · now {v}': '30日間 · 現在 {v}',
     'Block {b} → EVEN (YES) · {p} points': 'ブロック {b} → 偶数(YES) · {p} ポイント', 'Block {b} → ODD (NO) · {p} points': 'ブロック {b} → 奇数(NO) · {p} ポイント',
     '{n} call locked in!': '{n}件の予想を確定!', '{n} calls locked in!': '{n}件の予想を確定!', '{n} number question still waiting: drag your number on the chart. ': '数値の質問があと{n}件:チャートで数値をドラッグしてください。', '{n} number questions still waiting: drag your number on the chart. ': '数値の質問があと{n}件:チャートで数値をドラッグしてください。',
     '⏳ closes in {t} · 👥 {n} callers': '⏳ 締切まで {t} · 👥 {n}人', 'YES {v}': 'YES {v}', 'NO {v}': 'NO {v}',
@@ -594,11 +594,11 @@ function probPanel(m, start, msg) {
   const go = el('button', 'w-full mt-3 rounded-2xl bg-volt text-ink font-display font-extrabold py-3 active:scale-[.98] transition');
   const upd = () => {
     const v = +rng.value, pf = payoff(v), col = v >= 50 ? '#22e584' : '#ff4d6d';
-    num.textContent = v + '%'; num.style.color = col; lab.innerHTML = `${tr('chance of <b>YES</b>')}<br>${tr(v === 50 ? 'coin flip: 0 points either way' : v > 50 ? 'you lean YES' : 'you lean NO')}`;
+    num.textContent = (v === 50 ? 50 : Math.max(v, 100 - v)) + '%'; num.style.color = v === 50 ? '#a1a1aa' : col; lab.innerHTML = v === 50 ? `${tr('no idea')}<br>${tr('coin flip: 0 points either way')}` : `${tr(v > 50 ? 'sure it is <b>YES</b>' : 'sure it is <b>NO</b>')}<br>${tr('how sure are you?')}`;
     rng.style.setProperty('--p', v + '%'); rng.style.setProperty('--c', col);
     py.innerHTML = `${tr('if <b class="text-yes">YES</b>')}<br><b class="font-display text-base ${pf.yes >= 0 ? 'text-yes' : 'text-no'}">${pts(pf.yes)}</b>`;
     pn.innerHTML = `${tr('if <b class="text-no">NO</b>')}<br><b class="font-display text-base ${pf.no >= 0 ? 'text-yes' : 'text-no'}">${pts(pf.no)}</b>`;
-    go.textContent = tr(m.mine ? 'Update to {v}%' : 'Lock in {v}%', { v });
+    go.textContent = tr(m.mine ? 'Update: {v}' : 'Lock in: {v}', { v: v === 50 ? '50 %' : Math.max(v, 100 - v) + ' % ' + tr(v > 50 ? 'YES' : 'NO') });
   };
   rng.oninput = () => { upd(); sfx.tick(); };
   go.onclick = () => sendCall(m, +rng.value, msg);
@@ -714,7 +714,7 @@ function practiceCard() {
   const c = el('article', 'qcard rounded-3xl border border-dashed border-volt/40 p-4 sm:p-5 flex flex-col rise');
   c.append(el('span', 'self-start rounded-full px-2.5 py-1 text-[11px] font-semibold bg-volt/15 text-volt', '🧪 Practice · settles in seconds · does not count'),
     el('h3', 'font-display font-extrabold text-[17px] leading-snug mt-3', 'Will the next Core block number be even?'),
-    el('p', 'text-xs text-zinc-500 mt-1.5', 'Try the slider and see how points work. It is a real coin flip, so 50 % is the smart call here, and confidence costs you when you are wrong.'));
+    el('p', 'text-xs text-zinc-500 mt-1.5', 'Here you answer YES or NO and say how sure you are: sure and right earns a lot, sure and wrong costs a lot. This one is a pure coin flip, so 50 % (no idea) is the smart call.'));
   const msg = el('p', 'text-xs mt-2');
   const fake = { id: 'practice', type: 'yesno', mine: null };
   const panel = probPanel(fake, 70, msg);
