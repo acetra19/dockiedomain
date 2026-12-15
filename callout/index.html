@@ -145,6 +145,15 @@
       <p class="font-display font-extrabold">Your caller profile</p>
       <p class="text-xs text-zinc-400 mt-1">This is how others see you on the board.</p>
       <input id="pName" class="mt-3 w-full bg-black/50 border border-line rounded-xl p-3 text-sm focus:border-volt outline-none" placeholder="Caller name (3–20: letters, numbers, _ . -)" maxlength="20" />
+      <p class="text-[11px] text-zinc-500 mt-4 mb-1.5 uppercase tracking-wider">Your own picture</p>
+      <div class="flex items-center gap-3">
+        <span id="pImgPrev" class="w-16 h-16 rounded-2xl grid place-items-center text-3xl shrink-0 overflow-hidden bg-black/40 border border-line"></span>
+        <div class="flex flex-wrap gap-2">
+          <label class="rounded-xl border border-volt/60 text-volt font-semibold px-4 py-2 text-sm cursor-pointer hover:bg-volt/10">⬆ Upload picture<input id="pImgFile" type="file" accept="image/*" class="hidden" /></label>
+          <button id="pImgDel" class="hidden rounded-xl border border-line px-3 py-2 text-sm text-zinc-400 hover:text-white">Remove picture</button>
+        </div>
+      </div>
+      <p id="pImgMsg" class="text-xs text-zinc-500 mt-1.5">Square crop, shown small. Checked before it goes public.</p>
       <p class="text-[11px] text-zinc-500 mt-4 mb-1.5 uppercase tracking-wider">Avatar</p><div id="pAv" class="flex flex-wrap gap-1.5"></div>
       <p class="text-[11px] text-zinc-500 mt-4 mb-1.5 uppercase tracking-wider">Color</p><div id="pCol" class="flex flex-wrap gap-2"></div>
       <div class="flex gap-2 mt-5"><button id="pSave" class="rounded-xl bg-volt text-ink font-bold px-5 py-2.5 text-sm">Save</button><button id="pCancel" class="text-sm text-zinc-400 px-3">Cancel</button></div>
@@ -281,7 +290,7 @@ const I18N = {
     'Price in USD, e.g. 0.08': 'Preis in USD, z. B. 0.08', 'dOckie amount, e.g. 50000': 'dOckie-Menge, z. B. 50000', 'Number, e.g. 500': 'Zahl, z. B. 500', 'CTN per 1,000 dOckie, e.g. 12': 'CTN pro 1.000 dOckie, z. B. 12',
     // templates
     'just now': 'gerade eben', '{n}m ago': 'vor {n} Min.', '{n}h ago': 'vor {n} Std.', '{n}d ago': 'vor {n} T.', '{v}% yes': '{v} % ja', '{n} pts': '{n} Pkt.',
-    '🤖 dOckie Bot: {v}': '🤖 dOckie Bot: {v}', ' → {p} pts': ' → {p} Pkt.', 'chance of <b>YES</b>': 'Chance auf <b>JA</b>', 'coin flip: 0 points either way': 'Münzwurf: 0 Punkte so oder so', 'no idea': 'keine Ahnung', 'sure it is <b>YES</b>': 'sicher: <b>JA</b>', 'sure it is <b>NO</b>': 'sicher: <b>NEIN</b>', 'more % = more to win, more to lose': 'mehr % = mehr Gewinn, aber mehr Verlust', 'you lean YES': 'du tendierst zu JA', 'you lean NO': 'du tendierst zu NEIN',
+    '🤖 dOckie Bot: {v}': '🤖 dOckie Bot: {v}', ' → {p} pts': ' → {p} Pkt.', 'chance of <b>YES</b>': 'Chance auf <b>JA</b>', 'Your own picture': 'Eigenes Bild', '⬆ Upload picture': '⬆ Bild hochladen', 'Remove picture': 'Bild entfernen', 'Square crop, shown small. Checked before it goes public.': 'Wird quadratisch zugeschnitten und klein angezeigt. Vor dem Veröffentlichen geprüft.', 'Checking picture…': 'Bild wird geprüft …', 'Picture saved.': 'Bild gespeichert.', 'Picture removed.': 'Bild entfernt.', 'Picture too large (max 48 KB).': 'Bild zu groß (max. 48 KB).', 'coin flip: 0 points either way': 'Münzwurf: 0 Punkte so oder so', 'no idea': 'keine Ahnung', 'sure it is <b>YES</b>': 'sicher: <b>JA</b>', 'sure it is <b>NO</b>': 'sicher: <b>NEIN</b>', 'more % = more to win, more to lose': 'mehr % = mehr Gewinn, aber mehr Verlust', 'you lean YES': 'du tendierst zu JA', 'you lean NO': 'du tendierst zu NEIN',
     'if <b class="text-yes">YES</b>': 'bei <b class="text-yes">JA</b>', 'if <b class="text-no">NO</b>': 'bei <b class="text-no">NEIN</b>', 'Update: {v}': 'Ändern: {v}', 'Lock in: {v}': 'Festlegen: {v}', 'now {v}': 'jetzt {v}', '30 days · now {v}': '30 Tage · jetzt {v}',
     'Block {b} → EVEN (YES) · {p} points': 'Block {b} → GERADE (JA) · {p} Punkte', 'Block {b} → ODD (NO) · {p} points': 'Block {b} → UNGERADE (NEIN) · {p} Punkte',
     '{n} call locked in!': '{n} Tipp gespeichert!', '{n} calls locked in!': '{n} Tipps gespeichert!', '{n} number question still waiting: drag your number on the chart. ': '{n} Zahlenfrage wartet noch: zieh deine Zahl im Chart. ', '{n} number questions still waiting: drag your number on the chart. ': '{n} Zahlenfragen warten noch: zieh deine Zahl im Chart. ',
@@ -375,7 +384,7 @@ const I18N = {
     'wins': '勝利', 'VS': 'VS', 'Questions you both called': '2人とも予想した質問', 'No shared calls yet.': '共通の予想はまだありません。',
     'Price in USD, e.g. 0.08': 'USD価格(例:0.08)', 'dOckie amount, e.g. 50000': 'dOckieの量(例:50000)', 'Number, e.g. 500': '数値(例:500)', 'CTN per 1,000 dOckie, e.g. 12': '1,000 dOckieあたりのCTN(例:12)',
     'just now': 'たった今', '{n}m ago': '{n}分前', '{n}h ago': '{n}時間前', '{n}d ago': '{n}日前', '{v}% yes': 'YES {v}%', '{n} pts': '{n} pt',
-    '🤖 dOckie Bot: {v}': '🤖 dOckie Bot:{v}', ' → {p} pts': ' → {p} pt', 'chance of <b>YES</b>': '<b>YES</b>の確率', 'coin flip: 0 points either way': 'コイントス:どちらでも0ポイント', 'no idea': 'わからない', 'sure it is <b>YES</b>': '<b>YES</b>の自信', 'sure it is <b>NO</b>': '<b>NO</b>の自信', 'more % = more to win, more to lose': '%を上げるほど得点も失点も大きく', 'you lean YES': 'YES寄り', 'you lean NO': 'NO寄り',
+    '🤖 dOckie Bot: {v}': '🤖 dOckie Bot:{v}', ' → {p} pts': ' → {p} pt', 'chance of <b>YES</b>': '<b>YES</b>の確率', 'Your own picture': '自分の画像', '⬆ Upload picture': '⬆ 画像をアップロード', 'Remove picture': '画像を削除', 'Square crop, shown small. Checked before it goes public.': '正方形に切り抜かれ、小さく表示されます。公開前にチェックされます。', 'Checking picture…': '画像をチェック中…', 'Picture saved.': '画像を保存しました。', 'Picture removed.': '画像を削除しました。', 'Picture too large (max 48 KB).': '画像が大きすぎます(最大48KB)。', 'coin flip: 0 points either way': 'コイントス:どちらでも0ポイント', 'no idea': 'わからない', 'sure it is <b>YES</b>': '<b>YES</b>の自信', 'sure it is <b>NO</b>': '<b>NO</b>の自信', 'more % = more to win, more to lose': '%を上げるほど得点も失点も大きく', 'you lean YES': 'YES寄り', 'you lean NO': 'NO寄り',
     'if <b class="text-yes">YES</b>': '<b class="text-yes">YES</b>なら', 'if <b class="text-no">NO</b>': '<b class="text-no">NO</b>なら', 'Update: {v}': '更新:{v}', 'Lock in: {v}': '確定:{v}', 'now {v}': '現在 {v}', '30 days · now {v}': '30日間 · 現在 {v}',
     'Block {b} → EVEN (YES) · {p} points': 'ブロック {b} → 偶数(YES) · {p} ポイント', 'Block {b} → ODD (NO) · {p} points': 'ブロック {b} → 奇数(NO) · {p} ポイント',
     '{n} call locked in!': '{n}件の予想を確定!', '{n} calls locked in!': '{n}件の予想を確定!', '{n} number question still waiting: drag your number on the chart. ': '数値の質問があと{n}件:チャートで数値をドラッグしてください。', '{n} number questions still waiting: drag your number on the chart. ': '数値の質問があと{n}件:チャートで数値をドラッグしてください。',
@@ -507,7 +516,7 @@ async function finishAppLink() {
 let token = localStorage.getItem('coreLicenseToken');
 let tab = 'open', sub = 'month', league = '', cat = 'All', data = { markets: [] }, templates = [], cfg = { avatars: [], colors: [] }, me = null, pulse = null;
 const api = async (path, opt = {}) => {
-  const r = await fetch(BASE + path + (LANG !== 'en' && path.startsWith('/callout/') ? (path.includes('?') ? '&' : '?') + 'lang=' + LANG : ''), { ...opt, headers: { 'content-type': 'application/json', ...(token ? { authorization: 'Bearer ' + token } : {}) } });
+  const r = await fetch(BASE + path + (LANG !== 'en' && path.startsWith('/callout/') ? (path.includes('?') ? '&' : '?') + 'lang=' + LANG : ''), { ...opt, headers: { 'content-type': 'application/json', ...(opt.headers || {}), ...(token ? { authorization: 'Bearer ' + token } : {}) } });
   const j = await r.json().catch(() => ({}));
   if (r.status === 401 && token && !path.includes('/tip')) { token = null; localStorage.removeItem('coreLicenseToken'); }
   return j;
@@ -519,7 +528,8 @@ const ago = (iso) => { const s = (Date.now() - Date.parse(iso)) / 1000; return s
 const yesTxt = (v) => tr('{v}% yes', { v });
 const countdown = (iso) => { let s = Math.max(0, Math.floor((Date.parse(iso) - Date.now()) / 1000)); const d = Math.floor(s / 86400); s -= d * 86400; const h = Math.floor(s / 3600); s -= h * 3600; const m = Math.floor(s / 60); s -= m * 60; return d ? `${d}d ${h}h` : h ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}m ${String(s).padStart(2, '0')}s`; };
 const CAT = { XCB: ['#38bdf8', '◆'], CTN: ['#60a5fa', '◇'], dOckie: ['#facc15', '🐕'], Market: ['#a78bfa', '⇄'], Video: ['#f472b6', '▶'], Listings: ['#34d399', '✔'] };
-const avatar = (p, size = 'w-9 h-9 text-xl rounded-xl') => { const a = el('span', size + ' grid place-items-center shrink-0', p.avatar); a.style.background = p.color + '26'; a.style.boxShadow = 'inset 0 0 0 2px ' + p.color; return a; };
+const avImg = (a, p) => { if (!p.img) return a; a.textContent = ''; a.style.overflow = 'hidden'; const i = el('img', 'w-full h-full object-cover'); i.src = BASE + p.img; i.alt = ''; i.loading = 'lazy'; i.onerror = () => { i.remove(); a.textContent = p.avatar; }; a.append(i); return a; };
+const avatar = (p, size = 'w-9 h-9 text-xl rounded-xl') => { const a = avImg(el('span', size + ' grid place-items-center shrink-0', p.avatar), p); a.style.background = p.color + '26'; a.style.boxShadow = 'inset 0 0 0 2px ' + p.color; return a; };
 const nameLink = (p, cls = 'font-semibold hover:text-volt truncate') => { const a = el('a', cls, p.name); a.href = '#u/' + encodeURIComponent(p.named ? p.name : p.id); return a; };
 
 function confetti(color) {
@@ -840,10 +850,41 @@ function openProfile() {
   pSel = { avatar: cfg.avatars.indexOf(me.avatar), color: cfg.colors.indexOf(me.color) };
   const drawAv = () => { $('pAv').textContent = ''; cfg.avatars.forEach((a, i) => { const b = el('button', 'w-11 h-11 rounded-xl text-2xl grid place-items-center border-2 transition ' + (i === pSel.avatar ? 'border-volt bg-volt/15 scale-105' : 'border-line hover:border-zinc-500'), a); b.onclick = () => { pSel.avatar = i; drawAv(); }; $('pAv').append(b); }); };
   const drawCol = () => { $('pCol').textContent = ''; cfg.colors.forEach((c, i) => { const b = el('button', 'w-9 h-9 rounded-full border-2 transition ' + (i === pSel.color ? 'border-white scale-110' : 'border-transparent')); b.style.background = c; b.onclick = () => { pSel.color = i; drawCol(); }; $('pCol').append(b); }); };
-  drawAv(); drawCol();
+  drawAv(); drawCol(); drawImgPrev();
   $('profileBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 $('editProfile').onclick = openProfile;
+function drawImgPrev() {
+  const pv = $('pImgPrev'); pv.textContent = me.avatar; avImg(pv, me);
+  $('pImgDel').classList.toggle('hidden', !me.img);
+}
+async function shrinkPic(file) {
+  const bmp = await createImageBitmap(file);
+  const S = 128, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+  const side = Math.min(bmp.width, bmp.height); g.imageSmoothingQuality = 'high';
+  g.drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, S, S);
+  for (const q of [.86, .72, .55]) {
+    let b = await new Promise((ok) => c.toBlob(ok, 'image/webp', q));
+    if (!b || b.type !== 'image/webp') b = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', q));
+    if (b && b.size <= 46 * 1024) return b;
+  }
+  throw new Error(tr('Picture too large (max 48 KB).'));
+}
+$('pImgFile').onchange = async (e) => {
+  const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;
+  const msg = $('pImgMsg'); msg.className = 'text-xs text-zinc-400 mt-1.5'; msg.textContent = tr('Checking picture…');
+  try {
+    const blob = await shrinkPic(f);
+    const r = await api('/callout/api/avatar', { method: 'POST', body: blob, headers: { 'content-type': blob.type } });
+    if (!r.ok) throw new Error(r.error || 'Error');
+    Object.assign(me, r.profile); drawImgPrev(); renderMe();
+    msg.className = 'text-xs text-yes mt-1.5'; msg.textContent = tr('Picture saved.');
+  } catch (err) { msg.className = 'text-xs text-no mt-1.5'; msg.textContent = err.message || 'Error'; }
+};
+$('pImgDel').onclick = async () => {
+  const r = await api('/callout/api/avatar?remove=1', { method: 'POST' });
+  if (r.ok) { Object.assign(me, r.profile); delete me.img; drawImgPrev(); renderMe(); $('pImgMsg').textContent = tr('Picture removed.'); }
+};
 function seasonCard(key, name) {
   const mo = new Date().toISOString().slice(0, 7);
   const img = `${BASE}/callout/img/season/${encodeURIComponent(key)}/${mo}.png?t=${Date.now() >> 16}`;
@@ -872,7 +913,7 @@ function renderMe() {
   $('meChip').classList.toggle('hidden', !logged); $('meChip').classList.toggle('flex', logged);
   if (!logged) return;
   $('meChip').textContent = ''; $('meChip').append(avatar(me, 'w-7 h-7 text-base rounded-full'), el('span', 'tabular-nums text-volt', tr('{n} pts', { n: me.points }))); if (me.dayStreak >= 2) $('meChip').append(el('span', 'tabular-nums text-orange-300 text-xs', '🔥' + me.dayStreak));
-  const av = $('meAvatar'); av.textContent = me.avatar; av.style.background = me.color + '26'; av.style.boxShadow = 'inset 0 0 0 2px ' + me.color;
+  const av = $('meAvatar'); av.textContent = me.avatar; avImg(av, me); av.style.background = me.color + '26'; av.style.boxShadow = 'inset 0 0 0 2px ' + me.color;
   $('meName').textContent = me.name; $('meVer').textContent = me.certified ? '✔ verified' : '';
   $('meRank').textContent = tr(me.rank); $('mePts').textContent = me.points;
   const ranks = cfg.ranks || [[0, 'Rookie']]; const i = Math.max(0, ranks.findIndex((r) => r[1] === me.rank)); const nx = ranks[i + 1];
@@ -997,7 +1038,7 @@ function reasonsBlock(m) {
 }
 function reasonRow(m, r, compact) {
   const row = el('div', 'flex items-start gap-2 rounded-xl bg-white/[.03] border border-line/60 px-2.5 py-1.5 mt-1.5');
-  const av = el('span', 'shrink-0 w-6 h-6 rounded-full grid place-items-center text-sm', r.avatar); av.style.background = (r.color || '#64748b') + '33';
+  const av = avImg(el('span', 'shrink-0 w-6 h-6 rounded-full grid place-items-center text-sm', r.avatar), r); av.style.background = (r.color || '#64748b') + '33';
   const mid = el('div', 'min-w-0 flex-1');
   const top = el('div', 'flex items-center gap-1.5 text-[10px] text-zinc-500');
   top.append(el('span', 'font-semibold text-zinc-300 truncate', r.mine ? 'You' : r.name), el('span', 'rounded-full px-1.5 ' + (m.type === 'yesno' ? (r.value >= 50 ? 'bg-yes/10 text-yes' : 'bg-no/10 text-no') : 'bg-volt/10 text-volt'), m.type === 'yesno' ? yesTxt(r.value) : fmtShort(m, r.value)), el('span', '', ago(r.at)));
