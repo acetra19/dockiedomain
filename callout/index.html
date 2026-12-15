@@ -527,7 +527,7 @@ const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const ago = (iso) => { const s = (Date.now() - Date.parse(iso)) / 1000; return s < 60 ? tr('just now') : s < 3600 ? tr('{n}m ago', { n: Math.round(s / 60) }) : s < 86400 ? tr('{n}h ago', { n: Math.round(s / 3600) }) : tr('{n}d ago', { n: Math.round(s / 86400) }); };
 const yesTxt = (v) => tr('{v}% yes', { v });
 const countdown = (iso) => { let s = Math.max(0, Math.floor((Date.parse(iso) - Date.now()) / 1000)); const d = Math.floor(s / 86400); s -= d * 86400; const h = Math.floor(s / 3600); s -= h * 3600; const m = Math.floor(s / 60); s -= m * 60; return d ? `${d}d ${h}h` : h ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}m ${String(s).padStart(2, '0')}s`; };
-const CAT = { XCB: ['#38bdf8', '◆'], CTN: ['#60a5fa', '◇'], dOckie: ['#facc15', '🐕'], Market: ['#a78bfa', '⇄'], Video: ['#f472b6', '▶'], Listings: ['#34d399', '✔'] };
+const CAT = { XCB: ['#38bdf8', '◆'], CTN: ['#60a5fa', '◇'], dOckie: ['#facc15', '🐕'], Market: ['#a78bfa', '⇄'], Video: ['#f472b6', '▶'], Listings: ['#34d399', '✔'], QPON: ['#fb923c', '🎟'] };
 const avImg = (a, p) => { if (!p.img) return a; a.textContent = ''; a.style.overflow = 'hidden'; const i = el('img', 'w-full h-full object-cover'); i.src = BASE + p.img; i.alt = ''; i.loading = 'lazy'; i.onerror = () => { i.remove(); a.textContent = p.avatar; }; a.append(i); return a; };
 const avatar = (p, size = 'w-9 h-9 text-xl rounded-xl') => { const a = avImg(el('span', size + ' grid place-items-center shrink-0', p.avatar), p); a.style.background = p.color + '26'; a.style.boxShadow = 'inset 0 0 0 2px ' + p.color; return a; };
 const nameLink = (p, cls = 'font-semibold hover:text-volt truncate') => { const a = el('a', cls, p.name); a.href = '#u/' + encodeURIComponent(p.named ? p.name : p.id); return a; };
@@ -1275,7 +1275,7 @@ function render() {
   else if (cat === '🔥 Popular') ms = ms.slice().sort((a, b) => (b.crowd?.tips || 0) - (a.crowd?.tips || 0)).slice(0, 8);
   else if (cat === 'Community') ms = ms.filter((m) => m.community);
   else if (cat !== 'All') ms = ms.filter((m) => m.category === cat);
-  if (tab === 'open' && cat === 'All') ms.sort((a, b) => (!!a.mine - !!b.mine) || Date.parse(a.closesAt) - Date.parse(b.closesAt));
+  if (tab === 'open' && cat === 'All') ms.sort((a, b) => (!!b.pin - !!a.pin) || (!!a.mine - !!b.mine) || Date.parse(a.closesAt) - Date.parse(b.closesAt));
   if (!ms.length) { list.className = 'block'; list.append(el('div', 'rounded-3xl border border-line bg-card p-8 text-center text-zinc-500', tab === 'open' ? 'No open questions here.' : 'Nothing settled yet.')); }
   if (tab === 'open' && cat === 'All' && (!me || me.calls === 0)) list.append(practiceCard());
   ms.forEach((m, i) => list.append(card(m, i)));
