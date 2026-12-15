@@ -551,7 +551,7 @@ async function openSupport() {
     qrBox.textContent = tr('Loading…'); clearInterval(poll);
     const r = await fetch(`${BASE}/tip/api/request?to=${encodeURIComponent(supportTo.to)}&amount=${amount}&token=${token}`).then((x) => x.json()).catch(() => null);
     if (!r?.qr) { qrBox.textContent = tr('Tipping is not available right now.'); return; }
-    qrBox.textContent = ''; const q = el('img', 'w-52 h-52 mx-auto rounded-2xl bg-white p-2'); q.src = r.qr; q.alt = 'QR';
+    qrBox.textContent = ''; const q = el('img', 'w-52 h-52 mx-auto rounded-2xl bg-white p-2'); q.src = r.qr.startsWith('<svg') ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(r.qr) : r.qr; q.alt = 'QR';
     const open = el('a', 'inline-block mt-3 rounded-2xl bg-volt text-ink font-display font-extrabold px-5 py-2.5 text-sm', tr('Open in CorePass')); open.href = r.corepass;
     const st = el('p', 'text-[11px] text-zinc-500 mt-2', tr('Scan with CorePass. Nothing passes through us.'));
     qrBox.append(q, open, st);
