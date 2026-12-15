@@ -169,6 +169,7 @@
       <p><b class="text-zinc-100">Independent:</b> the crowd is revealed only after your own call, so nobody just follows the herd.</p>
       <p><b class="text-zinc-100">Always fresh:</b> daily, weekly and monthly questions open by themselves, and the community can add more from templates.</p>
       <p><b class="text-zinc-100">Ranks:</b> Rookie → Caller (100) → Sharp (300) → Prophet (700) → Oracle (1,500), plus badges for streaks, bold calls and beating the crowd.</p>
+      <p><b class="text-zinc-100">Reasons:</b> after your call you can add one line (140 chars) on why. You see the others' reasons once you have called, so nobody can just copy. Links, addresses and spam are blocked; an AI check keeps it friendly; 3 reports hide a reason.</p>
       <p><b class="text-zinc-100">dOckie Bot:</b> a transparent model calls every question too (price volatility, trends, time left). You see its call and its reason after you call. Beat it on 5 questions for the 🤖 badge.</p>
       <p><b class="text-zinc-100">Data:</b> XCB and CTN prices come live from Ping, the exchange where they trade; dOckie numbers straight from the chain. Prices settle on the median of the last hour, so one trade cannot decide a question.</p>
       <p><b class="text-zinc-100">Duels:</b> tap ⚔️ Challenge on any of your calls and send the link. Your friend sees the question, makes their call, then both calls are revealed and the chain decides who was right.</p>
@@ -644,6 +645,51 @@ async function sendCall(m, value, msgEl) {
   else { msgEl.className = 'text-xs text-no mt-2'; msgEl.textContent = r.error || 'Error'; }
 }
 
+// ---------- reasons ("why I think so", 140 chars, AI-checked) ----------
+const openReasons = new Set();
+function reasonsBlock(m) {
+  if (!m.reasons) return m.reasonCount ? el('p', 'text-[11px] text-zinc-500 mt-2', `💬 ${m.reasonCount} reason${m.reasonCount === 1 ? '' : 's'} · visible after your call`) : null;
+  const wrap = el('div', 'mt-3');
+  const others = m.reasons.filter((r) => !r.mine), mineR = m.reasons.find((r) => r.mine);
+  const head = el('button', 'w-full flex items-center justify-between text-[11px] font-semibold text-zinc-300 hover:text-white', '');
+  const isOpenR = openReasons.has(m.id);
+  head.append(el('span', '', `💬 Reasons${others.length ? ' (' + others.length + ')' : ''}`), el('span', 'text-zinc-500', isOpenR ? '▴' : (m.status === 'open' && m.mine && !mineR ? '+ add yours ▾' : '▾')));
+  head.onclick = () => { isOpenR ? openReasons.delete(m.id) : openReasons.add(m.id); sfx.tap(); render(); };
+  wrap.append(head);
+  if (!isOpenR) { if (others[0]) wrap.append(reasonRow(m, others[0], true)); return wrap; }
+  if (m.status === 'open' && m.mine) {
+    const f = el('div', 'mt-2 flex items-start gap-2');
+    const ta = el('textarea', 'flex-1 min-w-0 rounded-xl bg-white/5 border border-line px-3 py-2 text-xs resize-none focus:outline-none focus:border-volt'); ta.rows = 2; ta.maxLength = 140; ta.placeholder = 'Why? One line for the others (optional, 140 chars)'; ta.value = mineR?.text || '';
+    const side = el('div', 'flex flex-col items-end gap-1');
+    const cnt = el('span', 'text-[10px] text-zinc-500 tabular-nums', ta.value.length + '/140'); ta.oninput = () => { cnt.textContent = ta.value.length + '/140'; };
+    const b = el('button', 'rounded-xl bg-volt text-ink px-3 py-1.5 text-xs font-bold', mineR ? 'Update' : 'Post');
+    b.onclick = async () => { b.disabled = true; const r = await api('/callout/api/reason', { method: 'POST', body: JSON.stringify({ market: m.id, text: ta.value }) }); b.disabled = false; if (r.ok) { sfx.coin(); const st = r.market?.reasons?.find((x) => x.mine)?.status; toast(!ta.value.trim() ? 'Reason removed.' : st === 'pending' ? '💬 Posted. A quick check runs before others see it.' : st === 'hidden' ? '🚫 This reason can\'t be shown. Try other words.' : '💬 Posted.', st === 'hidden'); load(); } else toast(r.error || 'Error', true); };
+    side.append(b, cnt); f.append(ta, side); wrap.append(f);
+    if (mineR?.status === 'pending') wrap.append(el('p', 'text-[10px] text-zinc-500 mt-1', '🕐 Being checked, only you see it for now.'));
+    if (mineR?.status === 'hidden') wrap.append(el('p', 'text-[10px] text-no mt-1', '🚫 Not shown to others. Edit it to try again.'));
+  } else if (mineR) wrap.append(reasonRow(m, mineR));
+  const list = el('div', 'mt-2 space-y-1.5 max-h-64 overflow-y-auto pr-1');
+  for (const r of others) list.append(reasonRow(m, r));
+  if (!others.length) list.append(el('p', 'text-[11px] text-zinc-500', 'No reasons from others yet.'));
+  wrap.append(list);
+  return wrap;
+}
+function reasonRow(m, r, compact) {
+  const row = el('div', 'flex items-start gap-2 rounded-xl bg-white/[.03] border border-line/60 px-2.5 py-1.5 mt-1.5');
+  const av = el('span', 'shrink-0 w-6 h-6 rounded-full grid place-items-center text-sm', r.avatar); av.style.background = (r.color || '#64748b') + '33';
+  const mid = el('div', 'min-w-0 flex-1');
+  const top = el('div', 'flex items-center gap-1.5 text-[10px] text-zinc-500');
+  top.append(el('span', 'font-semibold text-zinc-300 truncate', r.mine ? 'You' : r.name), el('span', 'rounded-full px-1.5 ' + (m.type === 'yesno' ? (r.value >= 50 ? 'bg-yes/10 text-yes' : 'bg-no/10 text-no') : 'bg-volt/10 text-volt'), m.type === 'yesno' ? r.value + '% yes' : fmtShort(m, r.value)), el('span', '', ago(r.at)));
+  const tx = el('p', 'text-xs text-zinc-200 break-words' + (compact ? ' line-clamp-1' : ''), r.text);
+  mid.append(top, tx); row.append(av, mid);
+  if (!r.mine && token && m.mine && !compact) {
+    const fl = el('button', 'shrink-0 text-[11px] ' + (r.reported ? 'text-no' : 'text-zinc-600 hover:text-no'), '⚑'); fl.title = r.reported ? 'Reported' : 'Report (3 reports hide it)';
+    fl.onclick = async () => { if (r.reported) return; const x = await api('/callout/api/reason/report', { method: 'POST', body: JSON.stringify({ market: m.id, rid: r.rid }) }); if (x.ok) { toast('Thanks, reported.'); load(); } else toast(x.error || 'Error', true); };
+    row.append(fl);
+  }
+  return row;
+}
+
 function card(m, i) {
   const [ccol, cicon] = CAT[m.category] || ['#a1a1aa', '•'];
   const c = el('article', 'qcard rounded-3xl border border-line p-4 sm:p-5 flex flex-col transition rise'); c.style.animationDelay = Math.min(i, 8) * 40 + 'ms';
@@ -665,7 +711,7 @@ function card(m, i) {
   if (m.status === 'resolved') {
     body.append(el('div', 'rounded-2xl p-3 text-center font-display font-extrabold text-lg ' + (m.type === 'yesno' ? (m.outcome ? 'bg-yes/15 text-yes' : 'bg-no/15 text-no') : 'bg-volt/10 text-volt'), m.type === 'yesno' ? (m.outcome ? 'YES' : 'NO') : fmtVal(m, m.outcome)));
     if (m.mine) body.append(el('p', 'text-xs text-zinc-300 mt-2 text-center', 'Your call ' + (m.type === 'yesno' ? m.mine.value + '% yes' : fmtVal(m, m.mine.value)) + ' → ' + pts(m.mine.points) + ' points'));
-    const cl = el('div', 'mt-3'); cl.append(crowdLine); body.append(cl); const bl2 = botLine(m); if (bl2) body.append(bl2); c.append(body); return c;
+    const cl = el('div', 'mt-3'); cl.append(crowdLine); body.append(cl); const bl2 = botLine(m); if (bl2) body.append(bl2); const rs2 = reasonsBlock(m); if (rs2) body.append(rs2); c.append(body); return c;
   }
 
   if (m.type === 'yesno') {
@@ -694,6 +740,7 @@ function card(m, i) {
   const bl = botLine(m); if (bl) body.append(bl);
   if (m.type === 'number' && !m.crowd.hidden) { const hg = histo(m); if (hg) body.append(hg); }
   if (!m.crowd.hidden) { const ln = lines(m); if (ln) body.append(ln); }
+  const rs = reasonsBlock(m); if (rs) body.append(rs);
   body.append(msg); c.append(body);
   return c;
 }
