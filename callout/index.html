@@ -39,6 +39,13 @@
     .qcard { min-width: 0; }
     .qcard { background: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.01)); }
     .qcard:hover { border-color: rgba(250,204,21,.35); }
+    /* already called: fine volt hatching + a "called" corner tag, so you see at a glance where you have a call */
+    .qcard.called { border-color: rgba(250,204,21,.38); background:
+      repeating-linear-gradient(135deg, rgba(250,204,21,.055) 0 2px, transparent 2px 11px),
+      linear-gradient(180deg, rgba(250,204,21,.05), rgba(255,255,255,.01)); position: relative; }
+    .qcard.called::after { content: attr(data-called); position: absolute; top: -1px; right: 22px; padding: 2px 9px 3px; border-radius: 0 0 9px 9px;
+      background: #facc15; color: #0a0a0f; font: 800 10px/1.3 'Inter', system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; pointer-events: none; }
+    #focus .qcard.called::after { right: 58px; }
     .chip-on { background: #facc15; color: #07070a; border-color: #facc15; }
     .qr svg { width: 100%; height: auto; display: block; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -290,7 +297,7 @@ const I18N = {
     'Price in USD, e.g. 0.08': 'Preis in USD, z. B. 0.08', 'dOckie amount, e.g. 50000': 'dOckie-Menge, z. B. 50000', 'Number, e.g. 500': 'Zahl, z. B. 500', 'CTN per 1,000 dOckie, e.g. 12': 'CTN pro 1.000 dOckie, z. B. 12',
     // templates
     'just now': 'gerade eben', '{n}m ago': 'vor {n} Min.', '{n}h ago': 'vor {n} Std.', '{n}d ago': 'vor {n} T.', '{v}% yes': '{v} % ja', '{n} pts': '{n} Pkt.',
-    '🤖 dOckie Bot: {v}': '🤖 dOckie Bot: {v}', ' → {p} pts': ' → {p} Pkt.', 'chance of <b>YES</b>': 'Chance auf <b>JA</b>', 'Your own picture': 'Eigenes Bild', '⬆ Upload picture': '⬆ Bild hochladen', 'Remove picture': 'Bild entfernen', 'Square crop, shown small. Checked before it goes public.': 'Wird quadratisch zugeschnitten und klein angezeigt. Vor dem Veröffentlichen geprüft.', 'Checking picture…': 'Bild wird geprüft …', 'Picture saved.': 'Bild gespeichert.', 'Picture removed.': 'Bild entfernt.', 'Picture too large (max 48 KB).': 'Bild zu groß (max. 48 KB).', 'coin flip: 0 points either way': 'Münzwurf: 0 Punkte so oder so', 'no idea': 'keine Ahnung', 'sure it is <b>YES</b>': 'sicher: <b>JA</b>', 'sure it is <b>NO</b>': 'sicher: <b>NEIN</b>', 'more % = more to win, more to lose': 'mehr % = mehr Gewinn, aber mehr Verlust', 'you lean YES': 'du tendierst zu JA', 'you lean NO': 'du tendierst zu NEIN',
+    '🤖 dOckie Bot: {v}': '🤖 dOckie Bot: {v}', ' → {p} pts': ' → {p} Pkt.', 'chance of <b>YES</b>': 'Chance auf <b>JA</b>', 'Your own picture': 'Eigenes Bild', '⬆ Upload picture': '⬆ Bild hochladen', 'Remove picture': 'Bild entfernen', 'Square crop, shown small. Checked before it goes public.': 'Wird quadratisch zugeschnitten und klein angezeigt. Vor dem Veröffentlichen geprüft.', 'Checking picture…': 'Bild wird geprüft …', 'Picture saved.': 'Bild gespeichert.', 'Picture removed.': 'Bild entfernt.', 'Picture too large (max 48 KB).': 'Bild zu groß (max. 48 KB).', 'Your call': 'Dein Tipp', 'coin flip: 0 points either way': 'Münzwurf: 0 Punkte so oder so', 'no idea': 'keine Ahnung', 'sure it is <b>YES</b>': 'sicher: <b>JA</b>', 'sure it is <b>NO</b>': 'sicher: <b>NEIN</b>', 'more % = more to win, more to lose': 'mehr % = mehr Gewinn, aber mehr Verlust', 'you lean YES': 'du tendierst zu JA', 'you lean NO': 'du tendierst zu NEIN',
     'if <b class="text-yes">YES</b>': 'bei <b class="text-yes">JA</b>', 'if <b class="text-no">NO</b>': 'bei <b class="text-no">NEIN</b>', 'Update: {v}': 'Ändern: {v}', 'Lock in: {v}': 'Festlegen: {v}', 'now {v}': 'jetzt {v}', '30 days · now {v}': '30 Tage · jetzt {v}',
     'Block {b} → EVEN (YES) · {p} points': 'Block {b} → GERADE (JA) · {p} Punkte', 'Block {b} → ODD (NO) · {p} points': 'Block {b} → UNGERADE (NEIN) · {p} Punkte',
     '{n} call locked in!': '{n} Tipp gespeichert!', '{n} calls locked in!': '{n} Tipps gespeichert!', '{n} number question still waiting: drag your number on the chart. ': '{n} Zahlenfrage wartet noch: zieh deine Zahl im Chart. ', '{n} number questions still waiting: drag your number on the chart. ': '{n} Zahlenfragen warten noch: zieh deine Zahl im Chart. ',
@@ -384,7 +391,7 @@ const I18N = {
     'wins': '勝利', 'VS': 'VS', 'Questions you both called': '2人とも予想した質問', 'No shared calls yet.': '共通の予想はまだありません。',
     'Price in USD, e.g. 0.08': 'USD価格(例:0.08)', 'dOckie amount, e.g. 50000': 'dOckieの量(例:50000)', 'Number, e.g. 500': '数値(例:500)', 'CTN per 1,000 dOckie, e.g. 12': '1,000 dOckieあたりのCTN(例:12)',
     'just now': 'たった今', '{n}m ago': '{n}分前', '{n}h ago': '{n}時間前', '{n}d ago': '{n}日前', '{v}% yes': 'YES {v}%', '{n} pts': '{n} pt',
-    '🤖 dOckie Bot: {v}': '🤖 dOckie Bot:{v}', ' → {p} pts': ' → {p} pt', 'chance of <b>YES</b>': '<b>YES</b>の確率', 'Your own picture': '自分の画像', '⬆ Upload picture': '⬆ 画像をアップロード', 'Remove picture': '画像を削除', 'Square crop, shown small. Checked before it goes public.': '正方形に切り抜かれ、小さく表示されます。公開前にチェックされます。', 'Checking picture…': '画像をチェック中…', 'Picture saved.': '画像を保存しました。', 'Picture removed.': '画像を削除しました。', 'Picture too large (max 48 KB).': '画像が大きすぎます(最大48KB)。', 'coin flip: 0 points either way': 'コイントス:どちらでも0ポイント', 'no idea': 'わからない', 'sure it is <b>YES</b>': '<b>YES</b>の自信', 'sure it is <b>NO</b>': '<b>NO</b>の自信', 'more % = more to win, more to lose': '%を上げるほど得点も失点も大きく', 'you lean YES': 'YES寄り', 'you lean NO': 'NO寄り',
+    '🤖 dOckie Bot: {v}': '🤖 dOckie Bot:{v}', ' → {p} pts': ' → {p} pt', 'chance of <b>YES</b>': '<b>YES</b>の確率', 'Your own picture': '自分の画像', '⬆ Upload picture': '⬆ 画像をアップロード', 'Remove picture': '画像を削除', 'Square crop, shown small. Checked before it goes public.': '正方形に切り抜かれ、小さく表示されます。公開前にチェックされます。', 'Checking picture…': '画像をチェック中…', 'Picture saved.': '画像を保存しました。', 'Picture removed.': '画像を削除しました。', 'Picture too large (max 48 KB).': '画像が大きすぎます(最大48KB)。', 'Your call': 'あなたの予想', 'coin flip: 0 points either way': 'コイントス:どちらでも0ポイント', 'no idea': 'わからない', 'sure it is <b>YES</b>': '<b>YES</b>の自信', 'sure it is <b>NO</b>': '<b>NO</b>の自信', 'more % = more to win, more to lose': '%を上げるほど得点も失点も大きく', 'you lean YES': 'YES寄り', 'you lean NO': 'NO寄り',
     'if <b class="text-yes">YES</b>': '<b class="text-yes">YES</b>なら', 'if <b class="text-no">NO</b>': '<b class="text-no">NO</b>なら', 'Update: {v}': '更新:{v}', 'Lock in: {v}': '確定:{v}', 'now {v}': '現在 {v}', '30 days · now {v}': '30日間 · 現在 {v}',
     'Block {b} → EVEN (YES) · {p} points': 'ブロック {b} → 偶数(YES) · {p} ポイント', 'Block {b} → ODD (NO) · {p} points': 'ブロック {b} → 奇数(NO) · {p} ポイント',
     '{n} call locked in!': '{n}件の予想を確定!', '{n} calls locked in!': '{n}件の予想を確定!', '{n} number question still waiting: drag your number on the chart. ': '数値の質問があと{n}件:チャートで数値をドラッグしてください。', '{n} number questions still waiting: drag your number on the chart. ': '数値の質問があと{n}件:チャートで数値をドラッグしてください。',
@@ -1056,6 +1063,7 @@ function card(m, i) {
   const [ccol, cicon] = CAT[m.category] || ['#a1a1aa', '•'];
   const c = el('article', 'qcard rounded-3xl border border-line p-4 sm:p-5 flex flex-col transition rise cursor-pointer');
   c.dataset.mid = m.id;
+  if (m.mine && m.status === 'open') { c.classList.add('called'); c.dataset.called = '✓ ' + tr('Your call'); }
   c.addEventListener('click', (e) => { if (c.closest('#focus') || e.target.closest('button,a,input,textarea,select,label,svg,details')) return; openFocus(m.id, c); }); c.style.animationDelay = Math.min(i, 8) * 40 + 'ms';
   const top = el('div', 'flex items-center justify-between gap-2 text-[11px] font-semibold');
   const pill = el('span', 'rounded-full px-2.5 py-1 truncate', (m.no ? '#' + m.no + ' · ' : '') + cicon + ' ' + tr(m.category) + (m.community ? tr(' · by {n}', { n: m.by }) : '')); pill.style.background = ccol + '1f'; pill.style.color = ccol;

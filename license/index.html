@@ -81,7 +81,7 @@
     </section>
 
     <footer class="mt-14 text-xs text-slate-500 leading-relaxed">
-      One license per Core ID. Rewards are credited when you complete a level and paid out in batches, only to Core IDs with a verified identity in CorePass (ID card, passport, residence permit or driver license). Multi-account farming is excluded.
+      One license per Core ID. Rewards are paid automatically to your Core ID when you complete a level, only to Core IDs with a verified identity in CorePass (ID card, passport, residence permit or driver license). Multi-account farming is excluded: suspicious accounts are checked by hand first.
       Nothing here asks for your seed phrase or keys: you only ever confirm in your own CorePass.
     </footer>
   </main>
@@ -211,7 +211,7 @@ async function load() {
   $('lvlName').textContent = me.level ? 'Level ' + me.level + ' · ' + me.levelName : 'Learner in progress';
   $('coreId').textContent = me.coreId; $('points').textContent = me.points;
   const max = me.quests.reduce((s, q) => s + q.points, 0); $('bar').style.width = Math.round(100 * me.points / max) + '%';
-  $('credit').textContent = me.credited ? 'Earned: ' + fmt(me.credited) + ' $DOCKIE · paid out: ' + fmt(me.paid) + ' $DOCKIE (paid in batches to verified CorePass IDs)' : 'Complete level 1 to earn your first $DOCKIE.';
+  $('credit').textContent = me.credited ? 'Earned: ' + fmt(me.credited) + ' $DOCKIE · paid out: ' + fmt(me.paid) + ' $DOCKIE' + ({ paid: ' ✅', queued: ' · on its way (within minutes)', waiting_verification: ' · paid out as soon as CorePass verification goes live', not_verified: ' · verify your ID in the CorePass app to get paid', review: ' · being checked, paid after review', admin: ' · being checked, paid after review', budget: ' · reward pool refilling, paid later', daily_limit: ' · daily limit reached, paid tomorrow', wallet_low: ' · reward pool refilling, paid later', blocked: ' · not eligible' }[me.payout] || '') : 'Complete level 1 to earn your first $DOCKIE.';
   const box = $('quests'); box.textContent = '';
   for (const L of me.levels) {
     const sec = el('section');
