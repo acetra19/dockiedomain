@@ -176,7 +176,7 @@
       <p><b class="text-zinc-100">Leagues:</b> once 30 callers finish a month, everyone plays in a league based on last month: top 20 % Gold, next 30 % Silver, the rest Bronze.</p>
       <p><b class="text-zinc-100">Season card:</b> your month in one picture (place, points, accuracy) to share on X.</p>
       <p><b class="text-zinc-100">Prize split:</b> qualified callers with positive points share the pot in proportion to their points squared (the Metaculus way): the best earn the most, one lucky streak cannot take everything. One person, one account: duplicates are excluded from prizes.</p>
-      <p><b class="text-zinc-100">Monthly prize:</b> the pot is 250k $DOCKIE plus 25k for every qualified caller (3+ settled calls in the month), up to 2M. It pays out once at least 5 callers qualify; otherwise it rolls over to the next month.</p>
+      <p><b class="text-zinc-100">Monthly prize:</b> the pot is 250k $DOCKIE plus 25k for every qualified caller (3+ settled calls in the month), up to 2M. It pays out automatically once at least 5 callers qualify (in the first days of the next month, straight to your Core wallet); otherwise it rolls over to the next month.</p>
       <p><b class="text-zinc-100">Tamper-evident:</b> every call gets a receipt in a public hash chain (<a class="underline text-volt" href="https://mcp.coredrop.fun/callout/api/log" target="_blank" rel="noopener">log</a>), so anyone can check that no call was changed afterwards. Anchoring it on Core is coming next.</p>
       <p><b class="text-zinc-100">Ask your AI:</b> connect <span class="font-mono text-volt">mcp.coredrop.fun/mcp</span> to Claude or ChatGPT and ask about the open CalloutCore questions: it gets the live facts, you make the call.</p>
     </section>
@@ -769,6 +769,19 @@ async function renderBoard(list) {
       el('p', 'text-[11px] text-zinc-400', `${f(P.base)} + ${f(P.perPlayer)} per qualified caller, up to ${f(P.max)}` + (P.carry ? ` · incl. ${f(P.carry)} rolled over` : '')), bar,
       el('p', 'text-[11px] mt-1.5 ' + (P.paid ? 'text-yes' : 'text-amber-300'), P.paid ? `✓ ${P.qualified} qualified callers, the pot pays out` : `${P.qualified}/${P.minPlayers} qualified callers needed, otherwise it rolls over to next month`));
     box.append(el('span', 'text-4xl', '💰'), t); list.append(box);
+  }
+  if (sub === 'month') {
+    const pr = await api('/callout/api/payouts');
+    const last = (pr.payouts || []).find((x) => x.status !== 'rolled') || (pr.payouts || [])[0];
+    if (last) {
+      const mn = new Date(last.month + '-01').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+      const pb = el('details', 'rounded-3xl border border-line bg-card p-4 mb-4 text-xs');
+      const sm = el('summary', 'cursor-pointer font-semibold text-zinc-200', last.status === 'rolled' ? `↪ ${mn}: fewer than 5 qualified, the pot rolled over` : last.status === 'done' ? `✓ ${mn}: ${last.pot.toLocaleString('en')} $DOCKIE paid to ${last.winners.length} callers` : `⏳ ${mn}: paying out ${last.pot.toLocaleString('en')} $DOCKIE …`);
+      pb.append(sm);
+      for (const w of last.winners) { const row = el('div', 'flex items-center justify-between gap-2 mt-2'); row.append(el('span', 'truncate', `#${w.place} ${w.name}`)); const amt = el(w.tx ? 'a' : 'span', 'tabular-nums ' + (w.paid ? 'text-yes' : 'text-zinc-400'), w.amount.toLocaleString('en') + ' $DOCKIE' + (w.paid ? ' ↗' : '')); if (w.tx) { amt.href = 'https://blockindex.net/tx/' + w.tx; amt.target = '_blank'; amt.rel = 'noopener'; } row.append(amt); pb.append(row); }
+      pb.append(el('p', 'text-[10px] text-zinc-500 mt-2', 'Paid automatically from the CalloutCore prize wallet, each transfer on chain.'));
+      list.append(pb);
+    }
   }
   if (sub === 'month') list.append(el('p', 'text-xs text-zinc-400 mb-4', 'Top callers of ' + new Date(r.month + '-01').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) + ' share the monthly $DOCKIE prize · 🎁 = qualified (3+ settled calls). Your share grows with your points squared, so the top earns most but everyone positive gets some.'));
   if (!rows.length) { list.append(el('div', 'rounded-3xl border border-line bg-card p-8 text-center text-zinc-500', 'No settled calls yet. The board fills up as questions settle.')); return; }
