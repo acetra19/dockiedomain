@@ -472,8 +472,9 @@ const tn = (n, one, many, v = {}) => tr(n === 1 ? one : many, { n, ...v });
 // Text nodes and placeholder/title attributes that exactly match a key are swapped as they appear, so plain labels need no code change.
 if (LANG !== 'en') {
   const D = I18N[LANG];
-  const fixText = (n) => { const raw = n.nodeValue, k = raw.trim(); if (k && D[k] && D[k] !== k) n.nodeValue = raw.replace(k, D[k]); };
-  const fixEl = (e) => { for (const a of ['placeholder', 'title', 'aria-label', 'alt']) { const v = e.getAttribute && e.getAttribute(a); if (v && D[v]) e.setAttribute(a, D[v]); } };
+  const fixText = (n) => { const raw = n.nodeValue, k = raw.trim(); if (k && D[k] && D[k] !== k && D[D[k]] !== k) n.nodeValue = raw.replace(k, D[k]); };
+  // only real changes: writing the same value (or flipping between two keys) would re-trigger the observer forever
+  const fixEl = (e) => { for (const a of ['placeholder', 'title', 'aria-label', 'alt']) { const v = e.getAttribute && e.getAttribute(a); const w = v && D[v]; if (w && w !== v && D[w] !== v) e.setAttribute(a, w); } };
   const walk = (root) => {
     if (root.nodeType === 3) return fixText(root);
     if (root.nodeType !== 1 || root.closest?.('[data-no-i18n]')) return;
