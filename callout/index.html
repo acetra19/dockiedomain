@@ -28,7 +28,7 @@
       #07070a; }
     .grid-bg { background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 44px 44px; mask-image: linear-gradient(to bottom, #000 0, transparent 520px); }
     .ticker { display: flex; gap: 2.5rem; animation: tick 45s linear infinite; width: max-content; }
-    .ticker:hover { animation-play-state: paused; }
+    .ticker:hover, .ticker:active { animation-play-state: paused; }
     @keyframes tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
     .pop { animation: pop .35s cubic-bezier(.2,1.6,.4,1); }
     @keyframes pop { 0% { transform: translateX(-50%) scale(.92); opacity: .4; } 100% { transform: translateX(-50%) scale(1); opacity: 1; } }
@@ -254,7 +254,7 @@ const I18N = {
     'Update': 'Ändern', 'Post': 'Posten', 'You': 'Du', 'Reported': 'Gemeldet', 'Report (3 reports hide it)': 'Melden (bei 3 Meldungen ausgeblendet)', 'No reasons from others yet.': 'Noch keine Begründungen von anderen.',
     '🕐 Being checked, only you see it for now.': '🕐 Wird geprüft, vorerst siehst nur du sie.', '🚫 Not shown to others. Edit it to try again.': '🚫 Für andere nicht sichtbar. Bearbeite sie und versuch es nochmal.',
     'Reason removed.': 'Begründung entfernt.', '💬 Posted. A quick check runs before others see it.': '💬 Gepostet. Eine kurze Prüfung läuft, bevor andere sie sehen.', '🚫 This reason can\'t be shown. Try other words.': '🚫 Diese Begründung kann nicht angezeigt werden. Versuch andere Worte.', '💬 Posted.': '💬 Gepostet.', 'Thanks, reported.': 'Danke, gemeldet.',
-    'All': 'Alle', '🔥 Popular': '🔥 Beliebt', '⏳ Closing soon': '⏳ Endet bald', 'Community': 'Community', 'Market': 'Markt', 'Video': 'Video', 'Listings': 'Listings', 'Other': 'Sonstiges',
+    'All': 'Alle', '🔥 Popular': '🔥 Beliebt', '⏳ Closing soon': '⏳ Endet bald', 'Community': 'Community', 'Market': 'Markt', 'Video': 'Video', 'Listings': 'Listings', 'Fun': 'Spaß', 'QPON': 'QPON', 'Other': 'Sonstiges',
     'No open questions here.': 'Hier gibt es keine offenen Fragen.', 'Nothing settled yet.': 'Noch nichts aufgelöst.', 'Log in to ask a question': 'Anmelden, um eine Frage zu stellen',
     // practice + quick play
     '🧪 Practice · settles in seconds · does not count': '🧪 Übung · Auflösung in Sekunden · zählt nicht', 'Will the next Core block number be even?': 'Wird die nächste Core-Blocknummer gerade sein?',
@@ -356,7 +356,7 @@ const I18N = {
     'Update': '更新', 'Post': '投稿', 'You': 'あなた', 'Reported': '報告済み', 'Report (3 reports hide it)': '報告する(3件で非表示)', 'No reasons from others yet.': '他の人の理由はまだありません。',
     '🕐 Being checked, only you see it for now.': '🕐 確認中です。今はあなたにだけ表示されています。', '🚫 Not shown to others. Edit it to try again.': '🚫 他の人には表示されません。編集してもう一度お試しください。',
     'Reason removed.': '理由を削除しました。', '💬 Posted. A quick check runs before others see it.': '💬 投稿しました。他の人に表示される前に簡単なチェックが行われます。', '🚫 This reason can\'t be shown. Try other words.': '🚫 この理由は表示できません。別の言葉でお試しください。', '💬 Posted.': '💬 投稿しました。', 'Thanks, reported.': '報告ありがとうございます。',
-    'All': 'すべて', '🔥 Popular': '🔥 人気', '⏳ Closing soon': '⏳ まもなく締切', 'Community': 'コミュニティ', 'Market': 'マーケット', 'Video': '動画', 'Listings': '上場', 'Other': 'その他',
+    'All': 'すべて', '🔥 Popular': '🔥 人気', '⏳ Closing soon': '⏳ まもなく締切', 'Community': 'コミュニティ', 'Market': 'マーケット', 'Video': '動画', 'Listings': '上場', 'Fun': 'お楽しみ', 'QPON': 'QPON', 'Other': 'その他',
     'No open questions here.': '受付中の質問はありません。', 'Nothing settled yet.': 'まだ確定したものはありません。', 'Log in to ask a question': 'ログインして質問する',
     '🧪 Practice · settles in seconds · does not count': '🧪 練習 · 数秒で確定 · カウントされません', 'Will the next Core block number be even?': '次のCoreブロック番号は偶数?',
     'Here you answer YES or NO and say how sure you are: sure and right earns a lot, sure and wrong costs a lot. This one is a pure coin flip, so 50 % (no idea) is the smart call.': 'YESかNOを選び、どれくらい自信があるかを決めます。自信を持って的中すれば大きく得点、自信を持って外せば大きく失点。これは純粋なコイントスなので、50%(わからない)が賢い選択です。',
@@ -534,7 +534,7 @@ const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const ago = (iso) => { const s = (Date.now() - Date.parse(iso)) / 1000; return s < 60 ? tr('just now') : s < 3600 ? tr('{n}m ago', { n: Math.round(s / 60) }) : s < 86400 ? tr('{n}h ago', { n: Math.round(s / 3600) }) : tr('{n}d ago', { n: Math.round(s / 86400) }); };
 const yesTxt = (v) => tr('{v}% yes', { v });
 const countdown = (iso) => { let s = Math.max(0, Math.floor((Date.parse(iso) - Date.now()) / 1000)); const d = Math.floor(s / 86400); s -= d * 86400; const h = Math.floor(s / 3600); s -= h * 3600; const m = Math.floor(s / 60); s -= m * 60; return d ? `${d}d ${h}h` : h ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}m ${String(s).padStart(2, '0')}s`; };
-const CAT = { XCB: ['#38bdf8', '◆'], CTN: ['#60a5fa', '◇'], dOckie: ['#facc15', '🐕'], Market: ['#a78bfa', '⇄'], Video: ['#f472b6', '▶'], Listings: ['#34d399', '✔'], QPON: ['#fb923c', '🎟'] };
+const CAT = { XCB: ['#38bdf8', '◆'], CTN: ['#60a5fa', '◇'], dOckie: ['#facc15', '🐕'], Market: ['#a78bfa', '⇄'], Video: ['#f472b6', '▶'], Listings: ['#34d399', '✔'], QPON: ['#fb923c', '🎟'], Fun: ['#e879f9', '🎲'] };
 const avImg = (a, p) => { if (!p.img) return a; a.textContent = ''; a.style.overflow = 'hidden'; const i = el('img', 'w-full h-full object-cover'); i.src = BASE + p.img; i.alt = ''; i.loading = 'lazy'; i.onerror = () => { i.remove(); a.textContent = p.avatar; }; a.append(i); return a; };
 const avatar = (p, size = 'w-9 h-9 text-xl rounded-xl') => { const a = avImg(el('span', size + ' grid place-items-center shrink-0', p.avatar), p); a.style.background = p.color + '26'; a.style.boxShadow = 'inset 0 0 0 2px ' + p.color; return a; };
 const nameLink = (p, cls = 'font-semibold hover:text-volt truncate') => { const a = el('a', cls, p.name); a.href = '#u/' + encodeURIComponent(p.named ? p.name : p.id); return a; };
@@ -962,7 +962,8 @@ function renderPulse() {
   for (const a of pulse.activity || []) items.push(`<span class="whitespace-nowrap text-zinc-400">${tr(a.update ? '{who} updated a call on {q}' : '{who} called {q}', { who: '<b class="text-zinc-100">' + esc(a.who.avatar + ' ' + a.who.name) + '</b>', q: '<span class="text-zinc-200">' + esc(a.question) + '</span>' })} · ${ago(a.at)}</span>`);
   for (const s of pulse.settled || []) items.push(`<span class="whitespace-nowrap text-zinc-400">${tr('✅ Settled: {q} → {o}', { q: '<span class="text-zinc-200">' + esc(s.question) + '</span>', o: '<b class="text-volt">' + (s.type === 'yesno' ? tr(s.outcome ? 'YES' : 'NO') : esc(fmtVal(s, s.outcome))) + '</b>' })}${s.top ? tr(' · top call {n} {p}', { n: esc(s.top.name), p: pts(s.top.points) }) : ''}</span>`);
   $('tickerWrap').classList.toggle('hidden', !items.length);
-  if (items.length) { const html = items.join('<span class="text-zinc-700">•</span>'); $('ticker').innerHTML = html + '<span class="text-zinc-700">•</span>' + html; }
+  if (items.length) { const html = items.join('<span class="text-zinc-700">•</span>'); const tk = $('ticker'); tk.innerHTML = html + '<span class="text-zinc-700">•</span>' + html;
+    requestAnimationFrame(() => { tk.style.animationDuration = Math.max(30, Math.round(tk.scrollWidth / 2 / 35)) + 's'; }); } // steady reading speed: ~35 px per second, however long the news is
 }
 setInterval(() => {
   if (pulse?.nextSettle) $('stNext').textContent = countdown(pulse.nextSettle.at);
