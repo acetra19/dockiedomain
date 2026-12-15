@@ -176,7 +176,7 @@
       <p><b class="text-zinc-100">Leagues:</b> once 30 callers finish a month, everyone plays in a league based on last month: top 20 % Gold, next 30 % Silver, the rest Bronze.</p>
       <p><b class="text-zinc-100">Season card:</b> your month in one picture (place, points, accuracy) to share on X.</p>
       <p><b class="text-zinc-100">Prize split:</b> qualified callers with positive points share the pot in proportion to their points squared (the Metaculus way): the best earn the most, one lucky streak cannot take everything. One person, one account: duplicates are excluded from prizes.</p>
-      <p><b class="text-zinc-100">Monthly prize:</b> the top callers with at least 3 settled calls in the month share a fixed $DOCKIE budget.</p>
+      <p><b class="text-zinc-100">Monthly prize:</b> the pot is 250k $DOCKIE plus 25k for every qualified caller (3+ settled calls in the month), up to 2M. It pays out once at least 5 callers qualify; otherwise it rolls over to the next month.</p>
       <p><b class="text-zinc-100">Tamper-evident:</b> every call gets a receipt in a public hash chain (<a class="underline text-volt" href="https://mcp.coredrop.fun/callout/api/log" target="_blank" rel="noopener">log</a>), so anyone can check that no call was changed afterwards. Anchoring it on Core is coming next.</p>
       <p><b class="text-zinc-100">Ask your AI:</b> connect <span class="font-mono text-volt">mcp.coredrop.fun/mcp</span> to Claude or ChatGPT and ask about the open CalloutCore questions: it gets the live facts, you make the call.</p>
     </section>
@@ -575,7 +575,7 @@ function renderMe() {
   $('meMonth').textContent = pts(me.monthPoints); $('meAcc').textContent = me.accuracy == null ? '–' : me.accuracy + '%'; $('meVs').textContent = pts(me.vsCrowd);
   $('meStreak').textContent = (me.streak >= 3 ? '🔥' : '') + me.streak; $('meDays').textContent = (me.dayStreak >= 3 ? '📅' : '') + me.dayStreak; $('meCalls').textContent = me.calls;
   $('meElig').className = 'text-xs mt-3 ' + (me.eligible ? 'text-yes' : 'text-zinc-400');
-  $('meElig').textContent = me.eligible ? `🎁 You qualify for this month's $DOCKIE prize · your share of the pot right now: ${me.share || 0} %` : `🎁 Monthly prize: ${Math.max(0, 3 - me.monthSettled)} more settled call${3 - me.monthSettled === 1 ? '' : 's'} this month to qualify` + (cfg.kyc === 'required' && !me.certified ? ', plus a verified CorePass account.' : '.');
+  $('meElig').textContent = me.eligible ? `🎁 You qualify · your share right now: ${me.share || 0} %` + (me.pot ? (me.pot.paid ? ` ≈ ${Math.floor(me.pot.amount * (me.share || 0) / 100).toLocaleString('en')} $DOCKIE` : ` · pot pays out from ${me.pot.minPlayers} qualified callers (${me.pot.qualified} so far)`) : '') : `🎁 Monthly prize: ${Math.max(0, 3 - me.monthSettled)} more settled call${3 - me.monthSettled === 1 ? '' : 's'} this month to qualify` + (cfg.kyc === 'required' && !me.certified ? ', plus a verified CorePass account.' : '.');
   $('meSeason').onclick = () => seasonCard(myKey(), me.name);
   $('meShare').href = xIntent(`${me.name} on CalloutCore: ${me.points} points · ${me.rank} 🎯 Can you beat me? #dOckie`, `${SHARE}/u/${encodeURIComponent(myKey())}`);
   $('meProfile').href = '#u/' + encodeURIComponent(myKey());
@@ -760,6 +760,16 @@ async function renderBoard(list) {
     list.append(lg);
     if (r.leagues?.active) list.append(el('p', 'text-[11px] text-zinc-500 mb-3', 'Your league comes from last month\'s finish: top 20 % play Gold, next 30 % Silver, the rest Bronze.'));
   }
+  if (sub === 'month' && r.pot) {
+    const P = r.pot, f = (n) => n >= 1e6 ? (n / 1e6).toFixed(n % 1e6 ? 2 : 0) + 'M' : Math.round(n / 1000) + 'k';
+    const box = el('div', 'rounded-3xl border border-volt/30 bg-volt/5 p-4 mb-4 flex items-center gap-4');
+    const bar = el('div', 'h-1.5 rounded-full bg-white/10 overflow-hidden mt-2'); const fill = el('div', 'h-full bg-volt rounded-full'); fill.style.width = Math.min(100, (P.own / P.max) * 100) + '%'; bar.append(fill);
+    const t = el('div', 'min-w-0 flex-1');
+    t.append(el('p', 'text-[11px] text-zinc-400', '🏆 Prize pot this month'), el('p', 'font-display font-black text-2xl text-volt tabular-nums', f(P.amount) + ' $DOCKIE'),
+      el('p', 'text-[11px] text-zinc-400', `${f(P.base)} + ${f(P.perPlayer)} per qualified caller, up to ${f(P.max)}` + (P.carry ? ` · incl. ${f(P.carry)} rolled over` : '')), bar,
+      el('p', 'text-[11px] mt-1.5 ' + (P.paid ? 'text-yes' : 'text-amber-300'), P.paid ? `✓ ${P.qualified} qualified callers, the pot pays out` : `${P.qualified}/${P.minPlayers} qualified callers needed, otherwise it rolls over to next month`));
+    box.append(el('span', 'text-4xl', '💰'), t); list.append(box);
+  }
   if (sub === 'month') list.append(el('p', 'text-xs text-zinc-400 mb-4', 'Top callers of ' + new Date(r.month + '-01').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) + ' share the monthly $DOCKIE prize · 🎁 = qualified (3+ settled calls). Your share grows with your points squared, so the top earns most but everyone positive gets some.'));
   if (!rows.length) { list.append(el('div', 'rounded-3xl border border-line bg-card p-8 text-center text-zinc-500', 'No settled calls yet. The board fills up as questions settle.')); return; }
   const pod = el('div', 'grid grid-cols-3 gap-2 items-end mb-4');
@@ -777,7 +787,7 @@ async function renderBoard(list) {
     if (!botDone && r.bot.points > x.points) botRow();
     const row = el('div', 'flex items-center gap-3 px-3 py-2.5' + (me && x.id === me.id ? ' bg-volt/10' : ''));
     const mid = el('div', 'min-w-0 flex-1 flex flex-col'); mid.append(nameLink(x), el('span', 'text-[11px] text-zinc-500', x.rank + (x.accuracy != null ? ' · ' + x.accuracy + '% right' : '') + (x.streak >= 3 ? ' · 🔥' + x.streak : '') + (x.dayStreak >= 3 ? ' · 📅' + x.dayStreak : '') + (x.verified ? ' · ✔' : '') + (sub === 'month' && x.eligible ? ' · 🎁' : '') + (x.league && x.league !== 'Open' ? ' · ' + ({ Gold: '🥇', Silver: '🥈', Bronze: '🥉' }[x.league] || '') : '')));
-    const right = el('div', 'text-right'); right.append(el('span', 'block font-display font-extrabold text-volt tabular-nums', pts(x.points))); if (sub === 'month' && x.share) right.append(el('span', 'block text-[10px] text-zinc-500', x.share + ' % of pot')); row.append(el('span', 'w-6 text-center text-zinc-500 tabular-nums text-xs', String(x.place)), avatar(x), mid, right);
+    const right = el('div', 'text-right'); right.append(el('span', 'block font-display font-extrabold text-volt tabular-nums', pts(x.points))); if (sub === 'month' && x.share) right.append(el('span', 'block text-[10px] text-zinc-500', (x.prize ? '≈ ' + x.prize.toLocaleString('en') + ' $DOCKIE' : x.share + ' % of pot'))); row.append(el('span', 'w-6 text-center text-zinc-500 tabular-nums text-xs', String(x.place)), avatar(x), mid, right);
     box.append(row);
   }
   if (!botDone) botRow();
