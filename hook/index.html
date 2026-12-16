@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>dOckie Hook · swing through yesterday's Core blocks</title>
+<meta name="description" content="dOckie swings through yesterday's Core blocks. Hold to hook, release to fly. Race the best ghost of the day, win small dOckie prizes every day.">
+<meta property="og:title" content="dOckie Hook"><meta property="og:description" content="Hold to hook, release to fly. A new course from real Core blocks every day.">
+<meta property="og:image" content="https://dockie.coredrop.fun/hook/dockie.png">
+<link rel="icon" href="/hook/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--volt:#facc15;--ink:#f4f4f5;--bg:#07070c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 Inter,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+canvas{display:block;width:100vw;height:100dvh;touch-action:none}
+#ui{position:fixed;inset:0;pointer-events:none;display:grid;place-items:center;padding:calc(env(safe-area-inset-top) + 64px) 14px calc(env(safe-area-inset-bottom) + 14px)}
+.card{pointer-events:none;text-align:center;background:rgba(10,10,16,.86);border:1px solid rgba(250,204,21,.35);border-radius:24px;padding:20px 22px;width:min(360px,100%);backdrop-filter:blur(6px);animation:pop .35s cubic-bezier(.2,1.5,.4,1)}
+.card h1{font:800 34px/1.05 Syne,sans-serif;margin:0 0 6px;color:var(--volt)}
+.card h2{font:800 22px/1.1 Syne,sans-serif;margin:0 0 6px}
+.card p{margin:6px 0;color:#d4d4d8;font-size:14.5px}
+.big{font:800 44px/1 Syne,sans-serif;color:var(--volt);margin:6px 0}
+.row{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;color:#a1a1aa;margin-top:5px;text-align:left}
+.row b{color:#f4f4f5;white-space:nowrap}.good{color:#22e584!important}.bad{color:#ff4d6d!important}
+.hint{margin-top:12px;font-size:13px;color:#facc15;font-weight:700;animation:blink 1.4s infinite}
+.tag{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:99px;background:#22e584;color:#07070c;font-weight:800;font-size:12px}
+.tag.gold{background:#facc15}
+.small{font-size:11.5px;color:#71717a;margin-top:10px}
+.btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.btn{pointer-events:auto;cursor:pointer;border:1px solid rgba(250,204,21,.5);background:rgba(250,204,21,.1);color:#facc15;font:800 13px Inter,sans-serif;padding:8px 12px;border-radius:12px}
+.btn.solid{background:#facc15;color:#07070c}
+.btn:active{transform:scale(.96)}
+.prize{margin-top:10px;padding:8px 10px;border-radius:14px;background:rgba(250,204,21,.08);border:1px dashed rgba(250,204,21,.35);font-size:12.5px;color:#fde68a}
+#top{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 8px) 12px 0;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:5}
+#top a,#top button{pointer-events:auto}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:99px;background:rgba(10,10,16,.75);border:1px solid rgba(255,255,255,.12);color:#d4d4d8;font:700 12px Inter,sans-serif;text-decoration:none;cursor:pointer}
+#panel{position:fixed;inset:0;z-index:20;display:none;place-items:center;background:rgba(0,0,0,.6);padding:16px;backdrop-filter:blur(3px)}
+#panel.on{display:grid}
+.sheet{width:min(440px,100%);max-height:86dvh;overflow:auto;background:#0c0c14;border:1px solid rgba(250,204,21,.35);border-radius:22px;padding:16px;animation:pop .3s cubic-bezier(.2,1.4,.4,1)}
+.sheet h3{font:800 20px Syne,sans-serif;margin:0;color:#facc15}
+.tabs{display:flex;gap:6px;margin:12px 0}
+.tab{flex:1;padding:8px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:transparent;color:#d4d4d8;font:800 13px Inter;cursor:pointer}
+.tab.on{background:#facc15;color:#07070c;border-color:#facc15}
+.li{display:grid;grid-template-columns:28px 30px 1fr auto;align-items:center;gap:8px;padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.06);font-size:14px}
+.li.me{background:rgba(250,204,21,.08);border-radius:10px}
+.li .n{font-weight:800;color:#a1a1aa;text-align:center}.li .n.p1{color:#facc15}.li .n.p2{color:#e4e4e7}.li .n.p3{color:#fb923c}
+.av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:15px;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.x{position:sticky;top:0;float:right;background:none;border:0;color:#a1a1aa;font-size:22px;cursor:pointer}
+.qr svg{width:200px;height:200px;background:#fff;border-radius:12px;padding:8px;margin:10px auto;display:block}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+@keyframes blink{50%{opacity:.45}}
+@media(prefers-reduced-motion:reduce){.card,.sheet{animation:none}.hint{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="top"><a class="pill" href="/">🐕 dOckie</a><span style="display:flex;gap:6px"><button class="pill" id="bBoard">🏆 <span data-t="Board"></span></button><button class="pill" id="bLang">EN</button><button class="pill" id="bSnd">🔊</button></span></div>
+<div id="ui"></div>
+<div id="panel"><div class="sheet" id="sheet"></div></div>
+<script type="module">
+import { buildCourse, createSim, CORE_V, DT, FLOOR, X_END } from './core.js?v=2';
+
+// ---------- i18n ----------
+const T = {
+  de: { Board: 'Bestenliste', 'Hold': 'Halten', 'to hook & swing': '= einhaken & schwingen', 'Release': 'Loslassen', 'to fly': '= fliegen',
+    'Gold blocks pull hard, dashed ones break. You can hook onto the gold ghost for a short tow.': 'Goldene Blöcke ziehen stark, gestrichelte reißen. Am goldenen Geist kannst du dich kurz mitziehen lassen.',
+    'Course: {n} real Core blocks from yesterday': 'Strecke: {n} echte Core-Blöcke von gestern', 'Course: simulated blocks (offline)': 'Strecke: simulierte Blöcke (offline)',
+    'Hold to start · PC: space': 'Halten zum Start · PC: Leertaste', 'Best today': 'Deine Bestzeit heute', 'Your place': 'Dein Platz', 'Best of the day': 'Tagesbester',
+    'Daily best wins {a} dOckie · month top 3: {m}': 'Tagesbester gewinnt {a} dOckie · Monat Top 3: {m}', 'Log in to save runs & win': 'Anmelden, um Läufe zu speichern und zu gewinnen',
+    'Log in with CorePass': 'Mit CorePass anmelden', 'Finish!': 'Ziel!', 'New personal best': 'Neue Bestzeit', 'Best of the day!': 'Tagesbestzeit!', 'vs. your best': 'vs. deine Bestzeit',
+    'vs. last run': 'vs. letzter Lauf', 'Place today': 'Platz heute', 'Tap for the next run': 'Tippen für den nächsten Lauf', 'checking run…': 'Lauf wird geprüft …',
+    'Today': 'Heute', 'Month': 'Monat', 'No runs yet today. Be the first!': 'Heute noch keine Läufe. Sei die Erste oder der Erste!', 'points': 'Punkte', 'days': 'Tage',
+    'How prizes work': 'So funktionieren die Preise', 'Yesterday\'s winner': 'Gewinner von gestern', 'Latest payouts': 'Letzte Auszahlungen',
+    'Fastest run of the day (UTC) wins {a} dOckie, if at least {n} players finished that day.': 'Der schnellste Lauf des Tages (UTC) gewinnt {a} dOckie, wenn mindestens {n} Spieler an dem Tag ins Ziel kamen.',
+    'Month: daily places give points (1st 10, 2nd 7, 3rd 5, top 10 3, finished 1). Top 3 win {m} dOckie (from {n} players).': 'Monat: Tagesplätze geben Punkte (1. 10, 2. 7, 3. 5, Top 10 3, im Ziel 1). Die Top 3 gewinnen {m} dOckie (ab {n} Spielern).',
+    'Prizes go to verified CorePass accounts, paid automatically to your Core wallet.': 'Preise gehen an verifizierte CorePass-Konten und werden automatisch in deine Core-Wallet ausgezahlt.',
+    'Every run is replayed on the server from your inputs, so only real runs count.': 'Jeder Lauf wird auf dem Server aus deinen Eingaben nachgespielt, es zählen nur echte Läufe.',
+    'Scan with CorePass': 'Mit CorePass scannen', 'Open CorePass': 'CorePass öffnen', 'Waiting for CorePass…': 'Warte auf CorePass …', 'Logged in as {n}': 'Angemeldet als {n}', 'Log out': 'Abmelden',
+    'New course in {h}': 'Neue Strecke in {h}', 'ghost': 'Geist', 'BEST': 'BEST', 'BEFORE YOU': 'VOR DIR', 'YOU LAST': 'DEIN LETZTER', 'Echo hooks from your last run': 'Echo-Haken vom letzten Lauf',
+    'Run not saved: {e}': 'Lauf nicht gespeichert: {e}', 'Saved': 'Gespeichert', 'ore': '−0,25 s', 'Name & avatar come from your CalloutCore profile.': 'Name und Avatar kommen aus deinem CalloutCore-Profil.', 'players today': 'Spieler heute' },
+  ja: { Board: 'ランキング', 'Hold': '長押し', 'to hook & swing': '= フック&スイング', 'Release': '離す', 'to fly': '= 飛ぶ',
+    'Gold blocks pull hard, dashed ones break. You can hook onto the gold ghost for a short tow.': '金のブロックは強く引っぱり、点線のブロックは壊れます。金のゴーストにも少しだけつかまれます。',
+    'Course: {n} real Core blocks from yesterday': 'コース:昨日の本物のCoreブロック{n}個', 'Course: simulated blocks (offline)': 'コース:シミュレーション(オフライン)',
+    'Hold to start · PC: space': '長押しでスタート · PC:スペース', 'Best today': '今日のベスト', 'Your place': 'あなたの順位', 'Best of the day': '今日の1位',
+    'Daily best wins {a} dOckie · month top 3: {m}': '日間1位に{a} dOckie · 月間トップ3:{m}', 'Log in to save runs & win': 'ログインして記録を保存&賞品を獲得',
+    'Log in with CorePass': 'CorePassでログイン', 'Finish!': 'ゴール!', 'New personal best': '自己ベスト更新', 'Best of the day!': '今日の1位!', 'vs. your best': 'ベストとの差',
+    'vs. last run': '前回との差', 'Place today': '今日の順位', 'Tap for the next run': 'タップで次のラン', 'checking run…': 'ランを確認中…',
+    'Today': '今日', 'Month': '今月', 'No runs yet today. Be the first!': 'まだ今日の記録はありません。一番乗りしよう!', 'points': 'ポイント', 'days': '日',
+    'How prizes work': '賞品のしくみ', 'Yesterday\'s winner': '昨日の1位', 'Latest payouts': '最近の支払い',
+    'Fastest run of the day (UTC) wins {a} dOckie, if at least {n} players finished that day.': 'その日(UTC)の最速ランに{a} dOckie。その日に{n}人以上がゴールした場合。',
+    'Month: daily places give points (1st 10, 2nd 7, 3rd 5, top 10 3, finished 1). Top 3 win {m} dOckie (from {n} players).': '月間:日ごとの順位でポイント(1位10、2位7、3位5、トップ10は3、ゴール1)。トップ3に{m} dOckie({n}人以上)。',
+    'Prizes go to verified CorePass accounts, paid automatically to your Core wallet.': '賞品は認証済みCorePassアカウントへ、Coreウォレットに自動で支払われます。',
+    'Every run is replayed on the server from your inputs, so only real runs count.': 'すべてのランは入力からサーバーで再現されるので、本物のランだけが数えられます。',
+    'Scan with CorePass': 'CorePassでスキャン', 'Open CorePass': 'CorePassを開く', 'Waiting for CorePass…': 'CorePassを待っています…', 'Logged in as {n}': '{n}としてログイン中', 'Log out': 'ログアウト',
+    'New course in {h}': '新コースまで{h}', 'ghost': 'ゴースト', 'BEST': 'ベスト', 'BEFORE YOU': '前の人', 'YOU LAST': '前回', 'Echo hooks from your last run': '前回のエコーフック',
+    'Run not saved: {e}': '保存できませんでした:{e}', 'Saved': '保存しました', 'ore': '−0.25秒', 'Name & avatar come from your CalloutCore profile.': '名前とアバターはCalloutCoreのプロフィールから。', 'players today': '人(今日)' },
+};
+const LANGS = ['en', 'de', 'ja'];
+let lang = localStorage.getItem('hookLang') || (navigator.language || 'en').slice(0, 2); if (!LANGS.includes(lang)) lang = 'en';
+const tr = (k, v) => { let s = (T[lang] && T[lang][k]) || k; if (v) s = s.replace(/\{(\w+)\}/g, (_, x) => v[x] ?? ''); return s; };
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (s) => (lang === 'de' ? s.toFixed(2).replace('.', ',') : s.toFixed(2)) + ' s';
+const nf = (n) => Number(n).toLocaleString(lang === 'de' ? 'de-DE' : 'en');
+function applyLang() { document.documentElement.lang = lang; document.querySelectorAll('[data-t]').forEach((e) => (e.textContent = tr(e.dataset.t))); $('bLang').textContent = lang.toUpperCase(); }
+
+// ---------- setup ----------
+const $ = (id) => document.getElementById(id);
+const cv = $('c'), ctx = cv.getContext('2d'), ui = $('ui');
+const DOG = new Image(); DOG.src = '/hook/dockie.png';
+let W = 0, H = 0, DPR = 1, S = 1;
+function resize() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; S = W < H ? Math.max(W / 700, H / 1300) : Math.min(H / 1000, W / 900); }
+addEventListener('resize', resize); resize();
+const API = 'https://mcp.coredrop.fun';
+let token = localStorage.getItem('coreLicenseToken');
+const api = async (path, opt = {}) => {
+  const r = await fetch(API + path, { ...opt, headers: { 'content-type': 'application/json', ...(token ? { authorization: 'Bearer ' + token } : {}) } });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401 && token && path.startsWith('/hook/api/state')) { token = null; localStorage.removeItem('coreLicenseToken'); }
+  return { status: r.status, ...j };
+};
+const localDay = () => new Date().toISOString().slice(0, 10);
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+
+// ---------- state ----------
+let state = null, course = null, day = localDay(), online = false;
+let best = null;   // hookable ghost {id?, name, time, p}
+let relay = null;  // "before you" ghost (or your last run when offline)
+let echoes = [];   // used for the next run (server's copy when logged in)
+let local = store.get('hook-local-' + day) || { best: null, last: null };
+let sim, G, uiState = 'start', result = null, lastTime = null, submitQ = Promise.resolve(), muted = store.get('hook-mute') === true;
+const fx = { shake: 0, parts: [], pops: [], bubbles: [], dog: null, crashT: 0, winT: 0, punch: 0, scarf: [], legPhase: 0, cam: null };
+
+async function load() {
+  try {
+    const s = await api('/hook/api/state'); if (!s.course) throw new Error(s.error || 'no course');
+    state = s; online = true; day = s.day; course = s.course;
+    best = s.best; relay = s.relay; echoes = s.me ? s.me.echoes || [] : (local.last?.rel || []);
+    if (!s.me) { // logged out: race your own local best if the server has none
+      local = store.get('hook-local-' + day) || { best: null, last: null };
+      if (!best && local.best) best = { name: tr('BEST'), time: local.best.time, p: local.best.p, local: true };
+      relay = relay || (local.last ? { name: tr('YOU LAST'), p: local.last.p, local: true } : null);
+    }
+  } catch (e) {
+    online = false; state = null; course = course || buildCourse(day, null);
+    if (local.best) best = { name: tr('BEST'), time: local.best.time, p: local.best.p, local: true };
+    relay = local.last ? { name: tr('YOU LAST'), p: local.last.p, local: true } : null; echoes = local.last?.rel || [];
+  }
+  if (!G || !G.running || G.dead || G.done) reset(); // a run already in the air finishes on its course
+  renderUI();
+}
+function reset() {
+  sim = createSim(course, { ghost: best ? { p: best.p } : null, echoes }); sim.server = online && !!state?.me; // only runs on the server's course get submitted
+  G = sim.S; fx.crashT = 0; fx.winT = 0; fx.bubbles = []; fx.scarf = []; fx.dog = null;
+  fx.cam = fx.cam || { x: G.P.x - 200, y: G.P.y - 500 };
+}
+
+// ---------- events from the physics ----------
+function onEvents(evs) {
+  for (const e of evs) {
+    if (e.e === 'attach') { sfx(e.kind === 'g' ? 880 : e.type === 'strong' ? 660 : 520, 0.05); buzz(8); fx.shake = Math.min(6, fx.shake + 2); fx.punch = 1; if (Math.random() < 0.18) bubble(['Wuff!', 'Hup!', 'Gotcha!', '✨'][Math.floor(Math.random() * 4)]); }
+    else if (e.e === 'start') { uiState = 'play'; renderUI(); }
+    else if (e.e === 'release') { sfx(220, 0.06, 'triangle', 0.5); if (e.boost) { fx.punch = -1; burst(G.P.x, G.P.y, '#fde68a', 8); if (Math.random() < 0.15) bubble(['Yeet!', 'Wheee!', 'To the moon!'][Math.floor(Math.random() * 3)]); } }
+    else if (e.e === 'break') { burst(e.x, e.y, '#fb923c', 16); sfx(140, 0.12, 'sawtooth', 0.6); bubble('Uh-oh!'); }
+    else if (e.e === 'ore') { fx.pops.push({ x: e.x, y: e.y, s: tr('ore'), a: 1 }); burst(e.x, e.y, '#22d3ee', 10); sfx(1320, 0.05, 'sine'); }
+    else if (e.e === 'crash') onCrash();
+    else if (e.e === 'finish') onFinish(e.time);
+  }
+}
+function onCrash() {
+  burst(G.P.x, FLOOR - 10, '#ff4d6d', 24); sfx(90, 0.25, 'sawtooth', 0.8); buzz(40); fx.shake = 12;
+  fx.crashT = performance.now(); fx.dog = { x: G.P.x, y: FLOOR - 18, vx: G.P.vx * 0.25, vy: -520, rot: 0, vr: (G.P.vx > 0 ? 1 : -1) * 14 };
+  bubble(['Jaul!', 'Ouch!', 'Not again!', 'Rekt.'][Math.floor(Math.random() * 4)], true);
+  keepRun(null); uiState = 'dead'; renderUI();
+  setTimeout(() => { if (uiState === 'dead') { reset(); uiState = 'start'; renderUI(); } }, 950);
+}
+function onFinish(time) {
+  [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => sfx(f, 0.08), i * 90)); burst(G.P.x, G.P.y, '#facc15', 50); confetti();
+  fx.winT = performance.now(); bubble('WUFF!', true);
+  const prevBest = state?.me ? state.me.best : local.best?.time ?? null;
+  result = { time, prevBest, lastTime, isBest: prevBest == null || time < prevBest, pending: !!state?.me };
+  lastTime = time; keepRun(time); uiState = 'done'; renderUI();
+}
+function keepRun(time) {
+  const run = { time, p: G.rec, rel: G.releases, inputs: G.inputs.slice(), ghost: best && !best.local ? best.id : null, echoes: echoes.slice() };
+  if (!state?.me || !sim.server) { // offline / logged out: keep it on this device
+    local.last = { time, p: run.p, rel: run.rel };
+    if (time != null && (!local.best || time < local.best.time)) local.best = { time, p: run.p };
+    store.set('hook-local-' + day, local); echoes = run.rel;
+    if (time != null && (!best || best.local) && local.best) best = { name: tr('BEST'), time: local.best.time, p: local.best.p, local: true };
+    relay = { name: tr('YOU LAST'), p: run.p, local: true };
+    return;
+  }
+  submitQ = submitQ.then(() => submit(run));
+}
+async function submit(run) {
+  const r = await api('/hook/api/run', { method: 'POST', body: JSON.stringify({ day, coreV: CORE_V, ghost: run.ghost, echoes: run.echoes, inputs: run.inputs, time: run.time, ua: navigator.userAgent }) }).catch((e) => ({ error: e.message }));
+  if (r.ok) {
+    echoes = r.echoes || []; state.me.best = r.best; state.me.place = r.place; state.board = r.board || state.board; state.players = r.players;
+    if (r.ghost) best = r.ghost; relay = r.relay || relay;
+    if (result && run.time != null && result.pending) { result.pending = false; result.place = r.place; result.dayBest = r.dayBest; result.newBest = r.newBest; result.serverTime = r.time; if (uiState === 'done') renderUI(); }
+  } else {
+    if (result && result.pending) { result.pending = false; result.error = r.error || 'error'; if (uiState === 'done') renderUI(); }
+    if (r.reload) setTimeout(() => location.reload(), 2500);
+  }
+}
+
+// ---------- input ----------
+let held = false;
+const down = () => { if (held || $('panel').classList.contains('on')) return; held = true; unlockAudio(); if (uiState === 'done') { reset(); uiState = 'start'; renderUI(); return; } if (uiState === 'dead') { reset(); uiState = 'start'; renderUI(); } sim.press(); };
+const up = () => { if (!held) return; held = false; sim.unpress(); };
+cv.addEventListener('pointerdown', (e) => { e.preventDefault(); down(); });
+addEventListener('pointerup', up); addEventListener('pointercancel', up);
+addEventListener('keydown', (e) => { if (e.repeat) return; if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); down(); } if (e.code === 'Escape') closePanel(); });
+addEventListener('keyup', (e) => { if (e.code === 'Space' || e.code === 'ArrowUp') up(); });
+addEventListener('contextmenu', (e) => e.preventDefault());
+
+// ---------- audio / haptics ----------
+let AC = null;
+function unlockAudio() { try { AC ||= new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch {} }
+function sfx(f, d, type = 'square', vol = 0.35) { if (muted) return; try { AC ||= new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f; o.frequency.exponentialRampToValueAtTime(f * (type === 'sawtooth' ? 0.5 : 1.25), AC.currentTime + d); g.gain.value = 0.08 * vol; g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + d + 0.05); o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime + d + 0.06); } catch {} }
+function buzz(ms) { try { navigator.vibrate?.(ms); } catch {} }
+$('bSnd').onclick = () => { muted = !muted; store.set('hook-mute', muted); $('bSnd').textContent = muted ? '🔇' : '🔊'; }; $('bSnd').textContent = muted ? '🔇' : '🔊';
+$('bLang').onclick = () => { lang = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length]; localStorage.setItem('hookLang', lang); applyLang(); renderUI(); if ($('panel').classList.contains('on')) openBoard(boardTab); };
+$('bBoard').onclick = () => openBoard('day');
+
+// ---------- UI cards ----------
+const prizeLine = () => state?.prizes ? `<div class="prize">🎁 ${tr('Daily best wins {a} dOckie · month top 3: {m}', { a: nf(state.prizes.day), m: state.prizes.month.map((x) => nf(x / 1000) + 'k').join(' / ') })}</div>` : '';
+function renderUI() {
+  const me = state?.me;
+  if (uiState === 'start') {
+    const real = course?.real ? tr('Course: {n} real Core blocks from yesterday', { n: course.anchors.length }) : tr('Course: simulated blocks (offline)');
+    ui.innerHTML = `<div class="card"><h1>dOckie Hook</h1>
+      <p><b>${tr('Hold')}</b> ${tr('to hook & swing')}<br><b>${tr('Release')}</b> ${tr('to fly')}</p>
+      <p style="font-size:13px">${tr('Gold blocks pull hard, dashed ones break. You can hook onto the gold ghost for a short tow.')}</p>
+      ${best && !best.local ? `<div class="row"><span>👑 ${tr('Best of the day')}</span><b>${esc(best.name)} · ${fmt(best.time)}</b></div>` : ''}
+      ${me?.best != null ? `<div class="row"><span>${tr('Best today')}</span><b>${fmt(me.best)}${me.place ? ' · #' + me.place : ''}</b></div>` : !me && local.best ? `<div class="row"><span>${tr('Best today')}</span><b>${fmt(local.best.time)}</b></div>` : ''}
+      ${echoes.length ? `<div class="row"><span>${tr('Echo hooks from your last run')}</span><b style="color:#22d3ee">${echoes.length}</b></div>` : ''}
+      ${prizeLine()}
+      <div class="hint">${tr('Hold to start · PC: space')}</div>
+      <div class="btns"><button class="btn" data-a="board">🏆 ${tr('Board')}</button>${online && !me ? `<button class="btn solid" data-a="login">${tr('Log in with CorePass')}</button>` : ''}</div>
+      ${online && !me ? `<div class="small">${tr('Log in to save runs & win')}</div>` : ''}
+      <div class="small">${real}${state ? ' · ' + nf(state.players) + ' ' + tr('players today') : ''}</div></div>`;
+  } else if (uiState === 'done') {
+    const r = result; const vs = r.prevBest != null ? r.time - r.prevBest : null;
+    ui.innerHTML = `<div class="card"><h2>${tr('Finish!')}</h2><div class="big">${fmt(r.time)}</div>
+      ${r.dayBest ? `<span class="tag gold">👑 ${tr('Best of the day!')}</span> ` : ''}${r.isBest ? `<span class="tag">${tr('New personal best')}</span>` : ''}
+      ${vs != null ? `<div class="row"><span>${tr('vs. your best')}</span><b class="${vs <= 0 ? 'good' : 'bad'}">${vs <= 0 ? '−' : '+'}${fmt(Math.abs(vs))}</b></div>` : ''}
+      ${r.lastTime != null ? `<div class="row"><span>${tr('vs. last run')}</span><b class="${r.time <= r.lastTime ? 'good' : 'bad'}">${r.time <= r.lastTime ? '−' : '+'}${fmt(Math.abs(r.time - r.lastTime))}</b></div>` : ''}
+      ${r.pending ? `<div class="row"><span>${tr('checking run…')}</span><b>⏳</b></div>` : r.error ? `<div class="row"><span class="bad">${esc(tr('Run not saved: {e}', { e: r.error }))}</span></div>` : r.place ? `<div class="row"><span>${tr('Place today')}</span><b class="good">#${r.place}</b></div>` : ''}
+      ${!state?.me && online ? `<div class="btns"><button class="btn solid" data-a="login">${tr('Log in with CorePass')}</button></div><div class="small">${tr('Log in to save runs & win')}</div>` : `<div class="btns"><button class="btn" data-a="board">🏆 ${tr('Board')}</button></div>`}
+      <div class="hint">${tr('Tap for the next run')}</div></div>`;
+  } else ui.innerHTML = '';
+  ui.querySelectorAll('[data-a]').forEach((b) => { b.addEventListener('pointerdown', (e) => e.stopPropagation()); b.onclick = () => (b.dataset.a === 'login' ? openLogin() : openBoard('day')); });
+}
+
+// ---------- board & prizes ----------
+let boardTab = 'day';
+const avatar = (r) => `<span class="av" style="background:${esc(r.color || '#27272a')}33">${r.img ? `<img src="${API}${esc(r.img)}" alt="">` : esc(r.avatar || '🐕')}</span>`;
+async function openBoard(tab) {
+  boardTab = tab; $('panel').classList.add('on');
+  if (online) { const s = await api('/hook/api/state').catch(() => null); if (s?.course) { state = s; if (s.me) { best = s.best || best; relay = s.relay || relay; } } }
+  const s = state; const meId = s?.me?.id;
+  const rows = !s ? [] : tab === 'day' ? s.board : s.month;
+  const left = s ? Math.max(0, s.nextCourse - Date.now()) : 0; const hh = Math.floor(left / 3600e3), mm = Math.floor((left % 3600e3) / 60e3);
+  $('sheet').innerHTML = `<button class="x" data-a="close">×</button><h3>🏆 dOckie Hook</h3>
+    <div class="small" style="margin-top:2px">${s ? tr('New course in {h}', { h: hh + 'h ' + mm + 'm' }) : ''}</div>
+    <div class="tabs"><button class="tab ${tab === 'day' ? 'on' : ''}" data-tab="day">${tr('Today')}</button><button class="tab ${tab === 'month' ? 'on' : ''}" data-tab="month">${tr('Month')}</button></div>
+    ${rows.length ? rows.map((r) => `<div class="li ${r.uid === meId ? 'me' : ''}"><span class="n p${r.place}">${r.place}</span>${avatar(r)}<span class="nm">${esc(r.name)}</span><b>${tab === 'day' ? fmt(r.time) : nf(r.points) + ' ' + tr('points')}</b></div>`).join('') : `<p style="color:#a1a1aa;text-align:center">${tr('No runs yet today. Be the first!')}</p>`}
+    ${s?.me?.month && tab === 'month' && !rows.some((r) => r.uid === meId) ? `<div class="li me"><span class="n">${s.me.month.place}</span>${avatar(s.me)}<span class="nm">${esc(s.me.name)}</span><b>${nf(s.me.month.points)} ${tr('points')}</b></div>` : ''}
+    ${s?.yesterday ? `<p class="row" style="margin-top:12px"><span>${tr('Yesterday\'s winner')}</span><b>${esc(s.yesterday.name)} · ${fmt(s.yesterday.time)}</b></p>` : ''}
+    ${s?.paid?.length ? `<p style="font-weight:800;margin:12px 0 4px;font-size:13px">${tr('Latest payouts')}</p>` + s.paid.map((p) => `<div class="row"><span>${esc(p.name)} · ${esc(p.period)}${p.kind === 'month' ? ' #' + p.place : ''}</span><b class="good">+${nf(p.amount)} dOckie</b></div>`).join('') : ''}
+    ${s?.prizes ? `<div class="prize" style="text-align:left"><b>${tr('How prizes work')}</b><br>• ${tr('Fastest run of the day (UTC) wins {a} dOckie, if at least {n} players finished that day.', { a: nf(s.prizes.day), n: s.prizes.dayMin })}<br>• ${tr('Month: daily places give points (1st 10, 2nd 7, 3rd 5, top 10 3, finished 1). Top 3 win {m} dOckie (from {n} players).', { m: s.prizes.month.map(nf).join(' / '), n: s.prizes.monthMin })}<br>• ${tr('Prizes go to verified CorePass accounts, paid automatically to your Core wallet.')}<br>• ${tr('Every run is replayed on the server from your inputs, so only real runs count.')}</div>` : ''}
+    ${s?.me ? `<div class="small">${esc(tr('Logged in as {n}', { n: s.me.name }))} · ${tr('Name & avatar come from your CalloutCore profile.')} <a href="#" data-a="logout" style="color:#a1a1aa">${tr('Log out')}</a></div>` : online ? `<div class="btns"><button class="btn solid" data-a="login">${tr('Log in with CorePass')}</button></div>` : ''}`;
+  wireSheet();
+}
+function wireSheet() {
+  $('sheet').querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => openBoard(b.dataset.tab)));
+  $('sheet').querySelectorAll('[data-a]').forEach((b) => (b.onclick = async (e) => { e.preventDefault(); const a = b.dataset.a; if (a === 'close') closePanel(); else if (a === 'login') openLogin(); else if (a === 'logout') { await api('/quest/api/logout', { method: 'POST' }).catch(() => {}); token = null; localStorage.removeItem('coreLicenseToken'); closePanel(); load(); } }));
+}
+function closePanel() { $('panel').classList.remove('on'); clearInterval(loginPoll); }
+$('panel').addEventListener('pointerdown', (e) => { if (e.target === $('panel')) closePanel(); });
+
+// ---------- CorePass login (same account as the Core License) ----------
+const isPhone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+let loginPoll;
+async function openLogin() {
+  $('panel').classList.add('on');
+  $('sheet').innerHTML = `<button class="x" data-a="close">×</button><h3>${tr('Log in with CorePass')}</h3><p class="small" id="lst">${tr('Waiting for CorePass…')}</p><div class="qr" id="lqr"></div><div class="btns"><a class="btn solid" id="lopen" style="display:none;text-decoration:none">${tr('Open CorePass')}</a></div>`;
+  wireSheet();
+  const r = await api('/quest/api/login?return=' + encodeURIComponent(location.origin + location.pathname), { method: 'POST' });
+  if (!r.session) { $('lst').textContent = r.error || 'Login unavailable'; return; }
+  $('lqr').innerHTML = r.qr; $('lst').textContent = tr('Scan with CorePass'); if (isPhone) { $('lopen').href = r.app || r.corepass; $('lopen').style.display = ''; }
+  clearInterval(loginPoll);
+  loginPoll = setInterval(async () => {
+    const s = await api('/quest/api/login/' + r.session).catch(() => ({}));
+    if (s.status === 'ok') { clearInterval(loginPoll); token = s.token; localStorage.setItem('coreLicenseToken', token); closePanel(); await load(); }
+    else if (s.status === 'expired') { clearInterval(loginPoll); $('lst').textContent = 'Expired, try again.'; }
+  }, 3000);
+}
+async function finishAppLink() { // CorePass app-link return on the same phone
+  const q = new URLSearchParams(location.search); const sig = q.get('signature'), sess = q.get('session'), id = q.get('coreID');
+  if (!sig || !sess || !id) return;
+  history.replaceState({}, '', location.pathname + location.hash);
+  await fetch(API + '/quest/login-callback', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ signature: sig, session: sess, coreID: id }) }).catch(() => {});
+  const s = await (await fetch(API + '/quest/api/login/' + sess)).json().catch(() => ({}));
+  if (s.status === 'ok') { token = s.token; localStorage.setItem('coreLicenseToken', token); }
+}
+
+// ---------- fx helpers ----------
+function burst(x, y, c, n) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = 80 + Math.random() * 260; fx.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, a: 1, c, r: 2 + Math.random() * 3 }); } }
+function confetti() { const cs = ['#facc15', '#22e584', '#fde68a', '#ffffff', '#fb923c']; for (let i = 0; i < 70; i++) { const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, s = 300 + Math.random() * 500; fx.parts.push({ x: G.P.x, y: G.P.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, a: 1.4, c: cs[i % 5], r: 3 + Math.random() * 4, conf: true, rot: Math.random() * 6 }); } }
+function bubble(text, big) { fx.bubbles = [{ text, t: performance.now(), big }]; }
+
+// ---------- dOckie: animated body around the logo face ----------
+const INK = '#1a1206';
+function drawDog(x, y, o) {
+  // o: { vx, vy, alpha, scale, hooked, pivot, mood: 'fly'|'swing'|'idle'|'crash'|'win', rot, ghost, tint, now }
+  const now = o.now, sp = Math.hypot(o.vx, o.vy), sc = o.scale || 1;
+  ctx.save(); ctx.globalAlpha = o.alpha ?? 1; ctx.translate(x, y); ctx.scale(sc, sc);
+  // facing + body angle
+  let ang = o.rot ?? Math.max(-0.7, Math.min(0.7, Math.atan2(o.vy, Math.max(200, Math.abs(o.vx))) * 0.8));
+  if (o.mood === 'swing' && o.pivot) { const a = Math.atan2(o.pivot.y - y, o.pivot.x - x); ang = Math.max(-0.9, Math.min(0.9, a + Math.PI / 2)) * 0.6 + ang * 0.4; }
+  ctx.rotate(ang);
+  // squash & stretch: stretched along the flight at speed, punch on hook/release
+  const st = Math.min(0.22, sp / 6000) + (o.punch || 0) * 0.14, sx = 1 + st, sy = 1 - st * 0.7;
+  ctx.scale(sx, sy);
+  const tint = o.tint;
+  const fur = tint || '#f2b632', furD = tint ? tint : '#c98417', belly = tint ? 'rgba(255,255,255,.35)' : '#fff3d6';
+  ctx.lineWidth = 2.4; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const t = now / 1000;
+  // tail: curled shiba tail, wagging faster when happy
+  const wag = Math.sin(t * (o.mood === 'win' ? 26 : o.mood === 'idle' ? 9 : 16)) * (o.mood === 'crash' ? 0.1 : 0.45);
+  ctx.save(); ctx.translate(-24, -6); ctx.rotate(-0.6 + wag);
+  ctx.beginPath(); ctx.arc(-6, -6, 9, 0.3, Math.PI * 1.9); ctx.lineWidth = 7; ctx.strokeStyle = INK; ctx.stroke(); ctx.lineWidth = 4.5; ctx.strokeStyle = fur; ctx.stroke();
+  ctx.restore(); ctx.lineWidth = 2.4; ctx.strokeStyle = INK;
+  // legs
+  const legs = [[-15, 1], [-8, 0.5], [9, 0], [15, 0.5]];
+  fx.legPhase += sp * 0.00002;
+  legs.forEach(([lx, ph], i) => {
+    let a;
+    if (o.mood === 'fly') a = Math.sin(t * 18 + ph * 3 + i) * 0.9;                 // paddling through the air
+    else if (o.mood === 'swing') a = i >= 2 ? -2.2 + Math.sin(t * 8 + i) * 0.15 : 0.35 + Math.sin(t * 6 + i) * 0.25; // front paws reach up for the rope
+    else if (o.mood === 'idle') a = i >= 2 ? 0.1 : 0.2;
+    else if (o.mood === 'win') a = Math.sin(t * 20 + i) * 1.2;
+    else a = Math.sin(t * 30 + i) * 1.4;                                            // crash: flailing
+    ctx.save(); ctx.translate(lx, 7); ctx.rotate(a);
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 13); ctx.lineWidth = 7.5; ctx.strokeStyle = INK; ctx.stroke(); ctx.lineWidth = 4.8; ctx.strokeStyle = i % 2 ? furD : fur; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 14, 3.4, 0, 6.28); ctx.fillStyle = belly; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = INK; ctx.stroke();
+    ctx.restore();
+  });
+  ctx.lineWidth = 2.4; ctx.strokeStyle = INK;
+  // body
+  ctx.beginPath(); ctx.ellipse(0, 0, 25, 14, 0, 0, 6.28); ctx.fillStyle = fur; ctx.fill(); ctx.stroke();
+  ctx.save(); ctx.clip(); ctx.fillStyle = furD; ctx.globalAlpha *= 0.55; ctx.beginPath(); ctx.ellipse(-2, -10, 24, 8, 0, 0, 6.28); ctx.fill(); ctx.globalAlpha /= 0.55;
+  ctx.fillStyle = belly; ctx.beginPath(); ctx.ellipse(4, 9, 16, 7, 0, 0, 6.28); ctx.fill(); ctx.restore();
+  // ears behind the head, flapping with speed and falling
+  const flap = Math.max(-0.6, Math.min(0.9, -o.vy * 0.0006)) + Math.sin(t * 22) * Math.min(0.25, sp / 5000);
+  for (const side of [-1, 1]) { ctx.save(); ctx.translate(22 + side * 8, -24); ctx.rotate(side * 0.35 - flap * (side < 0 ? 1 : 0.7));
+    ctx.beginPath(); ctx.moveTo(-7, 6); ctx.lineTo(0, -14); ctx.lineTo(7, 6); ctx.closePath(); ctx.fillStyle = fur; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-3, 4); ctx.lineTo(0, -7); ctx.lineTo(3, 4); ctx.closePath(); ctx.fillStyle = tint ? 'rgba(255,255,255,.3)' : '#ffb3a0'; ctx.fill(); ctx.restore(); }
+  // collar with the scarf knot, under the head
+  if (!tint) { ctx.fillStyle = '#facc15'; ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(10, -3, 4, 8, 0.6, 0, 6.28); ctx.fill(); ctx.stroke(); }
+  // head: the dOckie coin face
+  ctx.save(); ctx.translate(24, -9); ctx.rotate(-ang * 0.5 + (o.mood === 'idle' ? Math.sin(t * 2.2) * 0.08 : 0));
+  ctx.beginPath(); ctx.arc(0, 0, 17, 0, 6.28); ctx.fillStyle = fur; ctx.fill();
+  if (!tint && DOG.complete && DOG.naturalWidth) { ctx.save(); ctx.clip(); ctx.drawImage(DOG, 60, 84, 136, 136, -18, -18, 36, 36); ctx.restore(); }
+  else if (tint) { ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.arc(-5, -2, 2.2, 0, 6.28); ctx.arc(5, -2, 2.2, 0, 6.28); ctx.fill(); }
+  ctx.lineWidth = 2.6; ctx.strokeStyle = INK; ctx.stroke();
+  // tongue at speed, dizzy stars or happy squint
+  if (!tint && (sp > 1100 || o.mood === 'win')) { const wob = Math.sin(t * 30) * 2; ctx.fillStyle = '#ff6b8a'; ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(5 + wob * 0.3, 20, 3.2, 4.5 + Math.min(3, sp / 700), -0.4 + wob * 0.04, 0, 6.28); ctx.fill(); ctx.stroke(); }
+  if (o.mood === 'crash') { ctx.fillStyle = '#fde68a'; for (let i = 0; i < 3; i++) { const a = t * 7 + i * 2.1; ctx.font = '700 12px Inter'; ctx.fillText('★', Math.cos(a) * 20 - 5, -24 + Math.sin(a) * 6); } }
+  ctx.restore();
+  ctx.restore();
+}
+function drawScarf(x, y, vx, vy, sc) { // short scarf fluttering against the motion
+  const sp = Math.hypot(vx, vy), dx = sp > 60 ? -vx / sp : -1, dy = sp > 60 ? -vy / sp : 0.3, L = (22 + Math.min(26, sp / 50)) * sc, t = performance.now() / 1000;
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const nx = -dy, ny = dx, ax = x + 10 * sc, ay = y - 10 * sc;
+  for (const [w, c] of [[9 * sc, INK], [5.5 * sc, '#facc15']]) { ctx.lineWidth = w; ctx.strokeStyle = c; ctx.beginPath(); ctx.moveTo(ax, ay);
+    for (let i = 1; i <= 6; i++) { const k = i / 6, wv = Math.sin(t * 18 - i * 1.3) * 5 * k * sc; ctx.lineTo(ax + dx * L * k + nx * wv, ay + dy * L * k + ny * wv + k * k * 4 * sc); } ctx.stroke(); }
+  ctx.restore();
+}
+
+// ---------- drawing ----------
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function gAt(g, f) { if (!g) return null; const i = Math.floor(f / 2); const a = g.p[i], b = g.p[i + 1]; if (!a) return null; if (!b) return { x: a[0], y: a[1], end: true, vx: 0, vy: 0 }; const k = (f % 2) / 2; return { x: a[0] + (b[0] - a[0]) * k, y: a[1] + (b[1] - a[1]) * k, vx: (b[0] - a[0]) * 60, vy: (b[1] - a[1]) * 60 }; }
+function delta() { if (!best || !G.running) return null; const p = best.p; for (let i = 0; i < p.length; i++) if (p[i][0] >= G.P.x) return G.t - i * 2 * DT; return null; }
+function draw(now) {
+  const P = G.P, vw = W / S, vh = H / S, cam = fx.cam;
+  const tx = P.x - vw * 0.33 + P.vx * 0.12, ty = Math.min(P.y - vh * 0.4, FLOOR - vh + 90);
+  cam.x += (tx - cam.x) * 0.12; cam.y += (ty - cam.y) * 0.1;
+  const sx = (Math.random() - 0.5) * fx.shake, sy = (Math.random() - 0.5) * fx.shake; fx.shake *= 0.88; fx.punch *= 0.85;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0b0b18'); bg.addColorStop(1, '#170a14'); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.globalAlpha = 0.07; ctx.strokeStyle = '#facc15';
+  for (let i = -1; i < W / 70 + 2; i++) { const px = i * 70 - ((cam.x * 0.25) % 70); for (let j = 0; j < 5; j++) { const py = 100 + j * 180 - ((cam.y * 0.1) % 180); ctx.strokeRect(px, py, 34, 34); } }
+  ctx.restore();
+  ctx.setTransform(DPR * S, 0, 0, DPR * S, (-cam.x + sx) * DPR * S, (-cam.y + sy) * DPR * S);
+  for (const z of G.gas) { if (z.x > cam.x + vw + 50 || z.x + z.w < cam.x - 50) continue; const g = ctx.createLinearGradient(z.x, 0, z.x + z.w, 0); g.addColorStop(0, 'rgba(34,229,132,0)'); g.addColorStop(.5, 'rgba(34,229,132,.13)'); g.addColorStop(1, 'rgba(34,229,132,0)'); ctx.fillStyle = g; ctx.fillRect(z.x, cam.y - 50, z.w, vh + 100);
+    ctx.fillStyle = 'rgba(34,229,132,.55)'; ctx.font = '800 22px Syne'; ctx.textAlign = 'center'; ctx.fillText('GAS ◂', z.x + z.w / 2, cam.y + 110); }
+  ctx.fillStyle = '#ff4d6d22'; ctx.fillRect(cam.x - 100, FLOOR, vw + 200, 400); ctx.strokeStyle = '#ff4d6d'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cam.x - 100, FLOOR); ctx.lineTo(cam.x + vw + 100, FLOOR); ctx.stroke();
+  ctx.fillStyle = '#facc15'; for (let y = cam.y - 50; y < FLOOR; y += 40) { ctx.globalAlpha = (Math.floor(y / 40) % 2) ? 0.9 : 0.25; ctx.fillRect(X_END, y, 14, 40); } ctx.globalAlpha = 1;
+  ctx.strokeStyle = 'rgba(250,204,21,.12)'; ctx.lineWidth = 2; ctx.setLineDash([6, 8]); ctx.beginPath(); let first = true; for (const a of G.anchors) { if (a.x < cam.x - 500 || a.x > cam.x + vw + 500) continue; first ? ctx.moveTo(a.x, a.y) : ctx.lineTo(a.x, a.y); first = false; } ctx.stroke(); ctx.setLineDash([]);
+  const tg = !G.hook && !G.dead && !G.done ? sim.target() : null;
+  ctx.textAlign = 'center';
+  for (const a of G.anchors) { if (a.x < cam.x - 80 || a.x > cam.x + vw + 80) continue; const s = a.type === 'strong' ? 30 : a.type === 'weak' ? 20 : 24;
+    ctx.save(); ctx.translate(a.x, a.y); if (a.broken) ctx.globalAlpha = 0.15;
+    if (a.type === 'strong') { ctx.shadowColor = '#facc15'; ctx.shadowBlur = 22; ctx.fillStyle = '#facc15'; } else ctx.fillStyle = a.type === 'weak' ? '#3f3f46' : '#1c1a10';
+    ctx.strokeStyle = a.type === 'weak' ? '#fb923c' : '#facc15'; ctx.lineWidth = 3; if (a.type === 'weak') ctx.setLineDash([5, 4]);
+    rr(-s, -s, s * 2, s * 2, 7); ctx.fill(); ctx.stroke(); ctx.setLineDash([]); ctx.shadowBlur = 0;
+    ctx.fillStyle = a.type === 'strong' ? '#07070c' : a.type === 'weak' ? '#fb923c' : '#facc15'; ctx.font = '800 13px Inter'; ctx.fillText(a.tx + ' tx', 0, 5);
+    ctx.globalAlpha = a.broken ? 0.1 : 0.4; ctx.fillStyle = '#e4e4e7'; ctx.font = '600 11px Inter'; ctx.fillText('#' + a.blk.toLocaleString('en'), 0, s + 16);
+    if (tg && tg.o === a) { ctx.globalAlpha = 0.9; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, s + 12 + Math.sin(now / 120) * 3, 0, 6.28); ctx.stroke(); }
+    ctx.restore(); }
+  for (const e of G.echoes) { if (e.used) continue; ctx.save(); ctx.translate(e.x, e.y); ctx.strokeStyle = '#22d3ee'; ctx.globalAlpha = 0.75; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, 13, 0, 6.28); ctx.stroke(); ctx.globalAlpha = 0.25; ctx.beginPath(); ctx.arc(0, 0, 21, 0, 6.28); ctx.stroke();
+    if (tg && tg.o === e) { ctx.globalAlpha = 0.9; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, 28, 0, 6.28); ctx.stroke(); } ctx.restore(); }
+  for (const o of G.ores) if (!o.got && o.x > cam.x - 40 && o.x < cam.x + vw + 40) { ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(now / 600); ctx.fillStyle = '#22d3ee'; ctx.shadowColor = '#22d3ee'; ctx.shadowBlur = 12; ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(8, 0); ctx.lineTo(0, 10); ctx.lineTo(-8, 0); ctx.closePath(); ctx.fill(); ctx.restore(); }
+  // ghosts
+  const f = G.running ? G.frame : 0;
+  const ghostDraw = (g, tint, label, hi, ly = 52) => { const p = gAt(g, f); if (!p) return; drawDog(p.x, p.y, { vx: p.vx, vy: p.vy, alpha: 0.42, tint, mood: G.running ? 'fly' : 'idle', now, scale: 1.2 });
+    ctx.save(); ctx.globalAlpha = 0.85; ctx.fillStyle = tint; ctx.font = '800 12px Inter'; ctx.textAlign = 'center'; ctx.fillText(label, p.x, p.y - ly); if (hi) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, 44, 0, 6.28); ctx.stroke(); } ctx.restore(); };
+  if (relay && relay.p !== best?.p && !(relay.id && relay.id === best?.id)) ghostDraw(relay, '#60a5fa', (relay.local ? tr('YOU LAST') : '↻ ' + tr('BEFORE YOU') + ' · ' + relay.name).slice(0, 34), false, 52);
+  if (best) { const cool = G.t < G.gCool; ghostDraw(best, '#facc15', (cool ? '⏳ ' + Math.ceil(G.gCool - G.t) + ' · ' : '👑 ') + (best.local ? tr('BEST') : best.name).slice(0, 24), tg && tg.kind === 'g', 68); }
+  // rope from the collar
+  if (G.hook) { const p = sim.pivot(); if (p) { ctx.strokeStyle = G.hook.kind === 'g' ? '#fde68a' : G.hook.kind === 'e' ? '#22d3ee' : '#facc15'; ctx.lineWidth = 3; ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 10; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(P.x + 9, P.y - 12); ctx.stroke(); ctx.shadowBlur = 0; } }
+  // particles
+  for (const q of fx.parts) { q.x += q.vx / 60; q.y += q.vy / 60; q.vy += q.conf ? 6 : 8; q.vx *= q.conf ? 0.985 : 1; q.a -= q.conf ? 0.012 : 0.025; if (q.a > 0) { ctx.globalAlpha = Math.min(1, q.a); ctx.fillStyle = q.c; if (q.conf) { ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.rot += 0.2); ctx.fillRect(-q.r, -q.r / 2, q.r * 2, q.r); ctx.restore(); } else ctx.fillRect(q.x, q.y, q.r, q.r); } } fx.parts = fx.parts.filter((q) => q.a > 0); ctx.globalAlpha = 1;
+  for (const p of fx.pops) { p.y -= 0.8; p.a -= 0.015; ctx.globalAlpha = Math.max(0, p.a); ctx.fillStyle = '#22d3ee'; ctx.font = '800 20px Syne'; ctx.fillText(p.s, p.x, p.y - 20); } fx.pops = fx.pops.filter((p) => p.a > 0); ctx.globalAlpha = 1;
+  // player
+  let px = P.x, py = P.y, mood = !G.running ? 'idle' : G.hook ? 'swing' : 'fly', rot;
+  if (G.dead && fx.dog) { const d = fx.dog; d.vy += 1500 / 60; d.x += d.vx / 60; d.y += d.vy / 60; d.rot += d.vr / 60; if (d.y > FLOOR - 18) { d.y = FLOOR - 18; d.vy *= -0.45; d.vr *= 0.6; d.vx *= 0.7; } px = d.x; py = d.y; mood = 'crash'; rot = d.rot; }
+  if (G.done && fx.winT) { const k = Math.min(1, (now - fx.winT) / 750); rot = -k * Math.PI * 2; mood = 'win'; py -= Math.sin(k * Math.PI) * 60; }
+  if (!G.running && !G.dead) py += Math.sin(now / 260) * 3; // idle bob on the start
+  const sp = Math.hypot(P.vx, P.vy);
+  if (G.running && !G.dead && sp > 900) { ctx.strokeStyle = 'rgba(250,204,21,.25)'; ctx.lineWidth = 2; for (let i = 0; i < 4; i++) { const oy = (i - 1.5) * 9; ctx.beginPath(); ctx.moveTo(P.x - P.vx * 0.06, P.y + oy - P.vy * 0.06); ctx.lineTo(P.x - P.vx * 0.12, P.y + oy - P.vy * 0.12); ctx.stroke(); } }
+  if (!G.dead) drawScarf(px, py, G.running ? P.vx : 0, G.running ? P.vy : 0, 1.45);
+  drawDog(px, py, { vx: G.dead ? 0 : P.vx, vy: G.dead ? 0 : P.vy, mood, pivot: G.hook ? sim.pivot() : null, punch: fx.punch, rot, now, scale: 1.45 });
+  // speech bubble
+  const b = fx.bubbles[0];
+  if (b) { const age = (now - b.t) / 1000; if (age > (b.big ? 1.4 : 0.9)) fx.bubbles = []; else { const k = Math.min(1, age * 8); ctx.save(); ctx.translate(px + 34, py - 78); ctx.scale(k, k); ctx.font = `800 ${b.big ? 20 : 15}px Syne`; const w = ctx.measureText(b.text).width + 18, h = b.big ? 32 : 26;
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 2.5; rr(-w / 2, -h / 2, w, h, 10); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-8, h / 2 - 1); ctx.lineTo(-14, h / 2 + 10); ctx.lineTo(0, h / 2 - 1); ctx.fill(); ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.fillText(b.text, 0, b.big ? 7 : 5); ctx.restore(); } }
+  // HUD
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const top = 52 + (window.visualViewport ? 0 : 0);
+  ctx.textAlign = 'left'; ctx.fillStyle = '#f4f4f5'; ctx.font = '800 26px Syne'; ctx.fillText(fmt(G.t), 16, top + 26);
+  const d = delta(); if (d != null && !G.done) { ctx.textAlign = 'right'; ctx.font = '800 18px Syne'; ctx.fillStyle = d <= 0 ? '#22e584' : '#ff4d6d'; ctx.fillText((d <= 0 ? '−' : '+') + fmt(Math.abs(d)), W - 16, top + 24); }
+  ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fillRect(16, top + 38, W - 32, 4); ctx.fillStyle = '#facc15'; ctx.fillRect(16, top + 38, (W - 32) * Math.min(1, Math.max(0, P.x / X_END)), 4);
+  for (const [g, c] of [[relay, '#60a5fa'], [best, '#fde68a']]) { const p = gAt(g, f); if (p) { ctx.fillStyle = c; ctx.fillRect(16 + (W - 32) * Math.min(1, p.x / X_END) - 1, top + 34, 3, 12); } }
+}
+
+// ---------- loop (fixed physics step) ----------
+let acc = 0, lastT = performance.now();
+function loop(now) {
+  acc += Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  while (acc >= DT) { onEvents(sim.step()); acc -= DT; }
+  draw(now); requestAnimationFrame(loop);
+}
+window.__hook = () => ({ x: G.P.x, y: G.P.y, t: G.t, running: G.running, dead: G.dead, done: G.done, ui: uiState, online, me: state?.me?.name || null, best: best?.time ?? null, relay: relay?.name ?? null });
+window.__sim = () => sim;
+window.__pose = (mood, x, y, vx, vy, sc, rot) => { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); drawScarf(x, y, vx, vy, sc); drawDog(x, y, { vx, vy, mood, now: performance.now(), scale: sc, rot, pivot: mood === 'swing' ? { x: x + 60, y: y - 200 } : null }); };
+applyLang();
+course = buildCourse(day, null); reset(); renderUI(); requestAnimationFrame(loop);
+finishAppLink().then(load);
+</script>
+</body>
+</html>
