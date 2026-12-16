@@ -133,15 +133,15 @@ let local = store.get('hook-local-' + day) || { best: null, last: null };
 let sim, G, uiState = 'start', result = null, lastTime = null, submitQ = Promise.resolve(), muted = store.get('hook-mute') === true;
 const fx = { shake: 0, parts: [], pops: [], bubbles: [], dog: null, crashT: 0, winT: 0, punch: 0, scarf: [], legPhase: 0, cam: null };
 
+const mineGhost = () => (local.last?.p?.length ? { name: tr('YOU LAST'), p: local.last.p, local: true } : null); // your own last run, also a crashed one
 async function load() {
   try {
     const s = await api('/hook/api/state'); if (!s.course) throw new Error(s.error || 'no course');
     state = s; online = true; day = s.day; course = s.course;
-    best = s.best; relay = s.relay; echoes = s.me ? s.me.echoes || [] : (local.last?.rel || []);
+    local = store.get('hook-local-' + day) || { best: null, last: null };
+    best = s.best; relay = s.relay || mineGhost(); echoes = s.me ? s.me.echoes || [] : (local.last?.rel || []);
     if (!s.me) { // logged out: race your own local best if the server has none
-      local = store.get('hook-local-' + day) || { best: null, last: null };
       if (!best && local.best) best = { name: tr('BEST'), time: local.best.time, p: local.best.p, local: true };
-      relay = relay || (local.last ? { name: tr('YOU LAST'), p: local.last.p, local: true } : null);
     }
   } catch (e) {
     online = false; state = null; course = course || buildCourse(day, null);
@@ -185,6 +185,7 @@ function onFinish(time) {
 }
 function keepRun(time) {
   const run = { time, p: G.rec, rel: G.releases, inputs: G.inputs.slice(), ghost: best && !best.local ? best.id : null, echoes: echoes.slice() };
+  local.last = { time, p: run.p, rel: run.rel }; store.set('hook-local-' + day, local); // always: your last run flies along as a ghost
   if (!state?.me || !sim.server) { // offline / logged out: keep it on this device
     local.last = { time, p: run.p, rel: run.rel };
     if (time != null && (!local.best || time < local.best.time)) local.best = { time, p: run.p };
@@ -193,13 +194,14 @@ function keepRun(time) {
     relay = { name: tr('YOU LAST'), p: run.p, local: true };
     return;
   }
+  if (!relay || relay.local) relay = mineGhost();
   submitQ = submitQ.then(() => submit(run));
 }
 async function submit(run) {
   const r = await api('/hook/api/run', { method: 'POST', body: JSON.stringify({ day, coreV: CORE_V, ghost: run.ghost, echoes: run.echoes, inputs: run.inputs, time: run.time, ua: navigator.userAgent }) }).catch((e) => ({ error: e.message }));
   if (r.ok) {
     echoes = r.echoes || []; state.me.best = r.best; state.me.place = r.place; state.board = r.board || state.board; state.players = r.players;
-    if (r.ghost) best = r.ghost; relay = r.relay || relay;
+    if (r.ghost) best = r.ghost; relay = r.relay || mineGhost();
     if (result && run.time != null && result.pending) { result.pending = false; result.place = r.place; result.dayBest = r.dayBest; result.newBest = r.newBest; result.serverTime = r.time; if (uiState === 'done') renderUI(); }
   } else {
     if (result && result.pending) { result.pending = false; result.error = r.error || 'error'; if (uiState === 'done') renderUI(); }
