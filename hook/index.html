@@ -166,6 +166,7 @@ async function load() {
 }
 function reset() {
   sim = createSim(course, { ghost: best ? { p: best.p } : null, echoes }); sim.server = online && !!state?.me; // only runs on the server's course get submitted
+  sim.ghostId = best && !best.local ? best.id : null; sim.usedEchoes = echoes.slice(); // what this run really flies with: an answer to the previous run may replace best/echoes mid-air
   G = sim.S; fx.crashT = 0; fx.winT = 0; fx.bubbles = []; fx.scarf = []; fx.dog = null;
   fx.cam = fx.cam || { x: G.P.x - 200, y: G.P.y - 500 }; fx.warp = false;
 }
@@ -199,7 +200,7 @@ function onFinish(time) {
   lastTime = time; keepRun(time); uiState = 'done'; renderUI();
 }
 function keepRun(time) {
-  const run = { time, p: G.rec, rel: G.releases, inputs: G.inputs.slice(), ghost: best && !best.local ? best.id : null, echoes: echoes.slice() };
+  const run = { time, p: G.rec, rel: G.releases, inputs: G.inputs.slice(), ghost: sim.ghostId, echoes: sim.usedEchoes };
   local.last = { time, p: run.p, rel: run.rel }; store.set('hook-local-' + day, local); // always: your last run flies along as a ghost
   if (!state?.me || !sim.server) { // offline / logged out: keep it on this device
     local.last = { time, p: run.p, rel: run.rel };
