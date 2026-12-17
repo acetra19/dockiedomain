@@ -87,6 +87,10 @@
   </main>
 
 <script>
+// Login token shared by all *.coredrop.fun pages (CalloutCore, Hook, License): localStorage per site plus one cookie for the whole domain.
+function getTok() { const c = document.cookie.match(/(?:^|; )coreTok=([^;]+)/); const l = localStorage.getItem('coreLicenseToken'); const t = l || (c ? decodeURIComponent(c[1]) : null); if (t && !l) localStorage.setItem('coreLicenseToken', t); if (t && !c) setTok(t); return t; }
+function setTok(t) { localStorage.setItem('coreLicenseToken', t); if (/(^|\.)coredrop\.fun$/.test(location.hostname)) document.cookie = 'coreTok=' + encodeURIComponent(t) + '; domain=.coredrop.fun; path=/; max-age=' + 30 * 86400 + '; secure; samesite=lax'; }
+function clearTok() { localStorage.removeItem('coreLicenseToken'); if (/(^|\.)coredrop\.fun$/.test(location.hostname)) document.cookie = 'coreTok=; domain=.coredrop.fun; path=/; max-age=0; secure; samesite=lax'; }
 const API = 'https://mcp.coredrop.fun/quest/api';
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -99,16 +103,16 @@ async function finishAppLink() {
   history.replaceState({}, '', location.pathname + location.hash);
   await fetch('https://mcp.coredrop.fun/quest/login-callback', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ signature: sig, session: sess, coreID: id }) }).catch(() => {});
   const s = await (await fetch('https://mcp.coredrop.fun/quest/api/login/' + sess)).json().catch(() => ({}));
-  if (s.status === 'ok') { localStorage.setItem('coreLicenseToken', s.token); return true; }
+  if (s.status === 'ok') { setTok(s.token); return true; }
   alert('CorePass login could not be confirmed. Please try again.');
   return false;
 }
 const isPhone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
-let token = localStorage.getItem('coreLicenseToken');
+let token = getTok();
 const api = async (path, opt = {}) => {
   const r = await fetch(API + path, { ...opt, headers: { 'content-type': 'application/json', ...(token ? { authorization: 'Bearer ' + token } : {}) } });
   const j = await r.json().catch(() => ({}));
-  if (r.status === 401 && token) { token = null; localStorage.removeItem('coreLicenseToken'); showLogin(); }
+  if (r.status === 401 && token) { token = null; clearTok(); showLogin(); }
   return j;
 };
 const fmt = (n) => Number(n).toLocaleString('en');
@@ -132,11 +136,11 @@ $('login').onclick = async () => {
   clearInterval(loginPoll);
   loginPoll = setInterval(async () => {
     const s = await api('/login/' + r.session);
-    if (s.status === 'ok') { clearInterval(loginPoll); token = s.token; localStorage.setItem('coreLicenseToken', token); load(); }
+    if (s.status === 'ok') { clearInterval(loginPoll); token = s.token; setTok(token); load(); }
     else if (s.status === 'expired') { clearInterval(loginPoll); $('loginState').textContent = 'Login expired, try again.'; }
   }, 3000);
 };
-$('logout').onclick = async () => { await api('/logout', { method: 'POST' }); token = null; localStorage.removeItem('coreLicenseToken'); showLogin(); };
+$('logout').onclick = async () => { await api('/logout', { method: 'POST' }); token = null; clearTok(); showLogin(); };
 
 function questCard(q, me) {
   const c = el('div', 'rounded-xl border p-4 ' + (q.done ? 'border-emerald-500/50 bg-emerald-500/5' : 'border-slate-700/70 bg-slate-900/50'));
@@ -234,7 +238,7 @@ async function board() {
   });
 }
 
-levelsInfo(); finishAppLink().then((ok) => { if (ok) token = localStorage.getItem('coreLicenseToken'); load(); board(); });
+levelsInfo(); finishAppLink().then((ok) => { if (ok) token = getTok(); load(); board(); });
 </script>
 </body>
 </html>

@@ -69,6 +69,10 @@ canvas{display:block;width:100vw;height:100dvh;touch-action:none}
 <div id="ui"></div>
 <div id="panel"><div class="sheet" id="sheet"></div></div>
 <script type="module">
+// Login token shared by all *.coredrop.fun pages (CalloutCore, Hook, License): localStorage per site plus one cookie for the whole domain.
+function getTok() { const c = document.cookie.match(/(?:^|; )coreTok=([^;]+)/); const l = localStorage.getItem('coreLicenseToken'); const t = l || (c ? decodeURIComponent(c[1]) : null); if (t && !l) localStorage.setItem('coreLicenseToken', t); if (t && !c) setTok(t); return t; }
+function setTok(t) { localStorage.setItem('coreLicenseToken', t); if (/(^|\.)coredrop\.fun$/.test(location.hostname)) document.cookie = 'coreTok=' + encodeURIComponent(t) + '; domain=.coredrop.fun; path=/; max-age=' + 30 * 86400 + '; secure; samesite=lax'; }
+function clearTok() { localStorage.removeItem('coreLicenseToken'); if (/(^|\.)coredrop\.fun$/.test(location.hostname)) document.cookie = 'coreTok=; domain=.coredrop.fun; path=/; max-age=0; secure; samesite=lax'; }
 import { buildCourse, createSim, CORE_V, DT, FLOOR, X_END, FREE_TAPS, TAP } from './core.js?v=5';
 
 // ---------- i18n ----------
@@ -128,11 +132,11 @@ let W = 0, H = 0, DPR = 1, S = 1;
 function resize() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; S = W < H ? Math.max(W / 700, H / 1300) : Math.min(H / 1000, W / 900); }
 addEventListener('resize', resize); resize();
 const API = 'https://mcp.coredrop.fun';
-let token = localStorage.getItem('coreLicenseToken');
+let token = getTok();
 const api = async (path, opt = {}) => {
   const r = await fetch(API + path, { ...opt, headers: { 'content-type': 'application/json', ...(token ? { authorization: 'Bearer ' + token } : {}) } });
   const j = await r.json().catch(() => ({}));
-  if (r.status === 401 && token && path.startsWith('/hook/api/state')) { token = null; localStorage.removeItem('coreLicenseToken'); }
+  if (r.status === 401 && token && path.startsWith('/hook/api/state')) { token = null; clearTok(); }
   return { status: r.status, ...j };
 };
 const localDay = () => new Date().toISOString().slice(0, 10);
@@ -267,6 +271,7 @@ function renderUI() {
       <div class="hint">${tr('Hold to start · PC: space')}</div>
       <div class="btns"><button class="btn" data-a="board">🏆 ${tr('Board')}</button><button class="btn" data-a="help">❓ ${tr('How to play')}</button>${online && !me ? `<button class="btn solid wide" data-a="login">${tr('Log in with CorePass')}</button>` : ''}</div>
       ${online && !me ? `<div class="small">${tr('Log in to save runs & win')}</div>` : ''}
+      ${me ? `<div class="small">👤 ${esc(tr('Logged in as {n}', { n: me.name }))}</div>` : ''}
       <div class="small">${real}${state ? ' · ' + nf(state.players) + ' ' + tr('players today') : ''}</div></div>`;
   } else if (uiState === 'done') {
     const r = result; const vs = r.prevBest != null ? r.time - r.prevBest : null;
@@ -323,7 +328,7 @@ async function openBoard(tab) {
 }
 function wireSheet() {
   $('sheet').querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => openBoard(b.dataset.tab)));
-  $('sheet').querySelectorAll('[data-a]').forEach((b) => (b.onclick = async (e) => { e.preventDefault(); const a = b.dataset.a; if (a === 'close') closePanel(); else if (a === 'login') openLogin(); else if (a === 'logout') { await api('/quest/api/logout', { method: 'POST' }).catch(() => {}); token = null; localStorage.removeItem('coreLicenseToken'); closePanel(); load(); } }));
+  $('sheet').querySelectorAll('[data-a]').forEach((b) => (b.onclick = async (e) => { e.preventDefault(); const a = b.dataset.a; if (a === 'close') closePanel(); else if (a === 'login') openLogin(); else if (a === 'logout') { await api('/quest/api/logout', { method: 'POST' }).catch(() => {}); token = null; clearTok(); closePanel(); load(); } }));
 }
 function closePanel() { $('panel').classList.remove('on'); clearInterval(loginPoll); }
 $('panel').addEventListener('pointerdown', (e) => { if (e.target === $('panel')) closePanel(); });
@@ -341,7 +346,7 @@ async function openLogin() {
   clearInterval(loginPoll);
   loginPoll = setInterval(async () => {
     const s = await api('/quest/api/login/' + r.session).catch(() => ({}));
-    if (s.status === 'ok') { clearInterval(loginPoll); token = s.token; localStorage.setItem('coreLicenseToken', token); closePanel(); await load(); }
+    if (s.status === 'ok') { clearInterval(loginPoll); token = s.token; setTok(token); closePanel(); await load(); }
     else if (s.status === 'expired') { clearInterval(loginPoll); $('lst').textContent = 'Expired, try again.'; }
   }, 3000);
 }
@@ -351,7 +356,7 @@ async function finishAppLink() { // CorePass app-link return on the same phone
   history.replaceState({}, '', location.pathname + location.hash);
   await fetch(API + '/quest/login-callback', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ signature: sig, session: sess, coreID: id }) }).catch(() => {});
   const s = await (await fetch(API + '/quest/api/login/' + sess)).json().catch(() => ({}));
-  if (s.status === 'ok') { token = s.token; localStorage.setItem('coreLicenseToken', token); }
+  if (s.status === 'ok') { token = s.token; setTok(token); }
 }
 
 // ---------- fx helpers ----------

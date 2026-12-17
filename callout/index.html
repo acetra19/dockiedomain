@@ -259,6 +259,10 @@
   <div id="toast" class="hidden"></div>
 
 <script>
+// Login token shared by all *.coredrop.fun pages (CalloutCore, Hook, License): localStorage per site plus one cookie for the whole domain.
+function getTok() { const c = document.cookie.match(/(?:^|; )coreTok=([^;]+)/); const l = localStorage.getItem('coreLicenseToken'); const t = l || (c ? decodeURIComponent(c[1]) : null); if (t && !l) localStorage.setItem('coreLicenseToken', t); if (t && !c) setTok(t); return t; }
+function setTok(t) { localStorage.setItem('coreLicenseToken', t); if (/(^|\.)coredrop\.fun$/.test(location.hostname)) document.cookie = 'coreTok=' + encodeURIComponent(t) + '; domain=.coredrop.fun; path=/; max-age=' + 30 * 86400 + '; secure; samesite=lax'; }
+function clearTok() { localStorage.removeItem('coreLicenseToken'); if (/(^|\.)coredrop\.fun$/.test(location.hostname)) document.cookie = 'coreTok=; domain=.coredrop.fun; path=/; max-age=0; secure; samesite=lax'; }
 // ---------- languages: EN / DE / JA (button in the header; first visit follows the browser) ----------
 const LANGS = { en: 'EN', de: 'DE', ja: '日本語' };
 const LANG = (() => { const s = localStorage.getItem('ccLang'); if (LANGS[s]) return s; const n = (navigator.language || 'en').slice(0, 2).toLowerCase(); return LANGS[n] ? n : 'en'; })();
@@ -620,19 +624,19 @@ async function finishAppLink() {
   history.replaceState({}, '', location.pathname + location.hash);
   await fetch(BASE + '/quest/login-callback', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ signature: sig, session: sess, coreID: id }) }).catch(() => {});
   const s = await (await fetch(BASE + '/quest/api/login/' + sess)).json().catch(() => ({}));
-  if (s.status === 'ok') { localStorage.setItem('coreLicenseToken', s.token); return true; }
+  if (s.status === 'ok') { setTok(s.token); return true; }
   toast('CorePass login could not be confirmed. Please try again.', true);
   return false;
 }
 
-let token = localStorage.getItem('coreLicenseToken');
+let token = getTok();
 // invite link (?ref=code): remembered until the visitor logs in, then claimed once
 { const q = new URLSearchParams(location.search); const rc = q.get('ref'); if (rc && /^[0-9a-f]{8}$/i.test(rc)) { localStorage.setItem('ccRef', rc.toLowerCase()); fetch('https://mcp.coredrop.fun/callout/api/ref/visit?code=' + rc.toLowerCase(), { method: 'POST' }).catch(() => {}); q.delete('ref'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); } }
 let tab = 'open', sub = 'month', league = '', cat = 'All', data = { markets: [] }, templates = [], cfg = { avatars: [], colors: [] }, me = null, pulse = null;
 const api = async (path, opt = {}) => {
   const r = await fetch(BASE + path + (LANG !== 'en' && path.startsWith('/callout/') ? (path.includes('?') ? '&' : '?') + 'lang=' + LANG : ''), { ...opt, headers: { 'content-type': 'application/json', ...(opt.headers || {}), ...(token ? { authorization: 'Bearer ' + token } : {}) } });
   const j = await r.json().catch(() => ({}));
-  if (r.status === 401 && token && !path.includes('/tip')) { token = null; localStorage.removeItem('coreLicenseToken'); }
+  if (r.status === 401 && token && !path.includes('/tip')) { token = null; clearTok(); }
   return j;
 };
 const fmtVal = (m, v) => m.unit === 'USD' ? '$' + Number(v).toLocaleString('en', { maximumFractionDigits: 4 }) : Number(v).toLocaleString('en', { maximumFractionDigits: 4 }) + (m.unit ? ' ' + m.unit : '');
@@ -1048,7 +1052,7 @@ async function startLogin() {
   clearInterval(poll);
   poll = setInterval(async () => {
     const s = await api('/quest/api/login/' + r.session);
-    if (s.status === 'ok') { clearInterval(poll); token = s.token; localStorage.setItem('coreLicenseToken', token); $('loginBox').classList.add('hidden'); confetti(); load(); }
+    if (s.status === 'ok') { clearInterval(poll); token = s.token; setTok(token); $('loginBox').classList.add('hidden'); confetti(); load(); }
     else if (s.status === 'expired') { clearInterval(poll); $('loginState').textContent = 'Login expired. Tap "Log in" again.'; }
   }, 2500);
 }
@@ -1581,7 +1585,7 @@ async function load() {
 }
 setTab('open');
 loadTemplates();
-finishAppLink().then((ok) => { if (ok) { token = localStorage.getItem('coreLicenseToken'); confetti(); } load(); });
+finishAppLink().then((ok) => { if (ok) { token = getTok(); confetti(); } load(); });
 setInterval(() => { if (!document.hidden && !location.hash) api('/callout/api/pulse').then((p) => { pulse = p; renderPulse(); }); }, 30000);
 </script>
 </body>
