@@ -82,7 +82,7 @@ const T = {
     'Course: {n} real Core blocks from yesterday': 'Strecke: {n} echte Core-Blöcke von gestern', 'Course: simulated blocks (offline)': 'Strecke: simulierte Blöcke (offline)',
     'Hold to start · PC: space': 'Halten zum Start · PC: Leertaste', 'Best today': 'Deine Bestzeit heute', 'Your place': 'Dein Platz', 'Best of the day': 'Tagesbester',
     'Daily top 3 win {d} dOckie · month top 3: {m}': 'Tages-Top-3 gewinnen {d} dOckie · Monat Top 3: {m}', 'Log in to save runs & win': 'Anmelden, um Läufe zu speichern und zu gewinnen',
-    'Log in with CorePass': 'Mit CorePass anmelden', 'Finish!': 'Ziel!', 'New personal best': 'Neue Bestzeit', 'Best of the day!': 'Tagesbestzeit!', 'vs. your best': 'vs. deine Bestzeit',
+    'Share': 'Teilen', 'Best of the day in dOckie Hook: {t} 🪝👑 Can you beat it? $DOCKIE': 'Tagesbestzeit bei dOckie Hook: {t} 🪝👑 Schaffst du das? $DOCKIE', 'New personal best in dOckie Hook: {t} 🪝 Place #{p} today. Can you beat it? $DOCKIE': 'Neue Bestzeit bei dOckie Hook: {t} 🪝 Heute Platz {p}. Schaffst du das? $DOCKIE', 'New personal best in dOckie Hook: {t} 🪝 Can you beat it? $DOCKIE': 'Neue Bestzeit bei dOckie Hook: {t} 🪝 Schaffst du das? $DOCKIE', 'Log in with CorePass': 'Mit CorePass anmelden', 'Finish!': 'Ziel!', 'New personal best': 'Neue Bestzeit', 'Best of the day!': 'Tagesbestzeit!', 'vs. your best': 'vs. deine Bestzeit',
     'vs. last run': 'vs. letzter Lauf', 'Place today': 'Platz heute', 'Tap for the next run': 'Tippen für den nächsten Lauf', 'checking run…': 'Lauf wird geprüft …',
     'Prizes': 'Preise', 'How to play': 'Anleitung', 'Strong block: pulls hard': 'Starker Block: zieht kräftig', 'Dashed block: breaks after a moment': 'Gestrichelter Block: reißt nach kurzer Zeit', 'Gold ghost: best run today, hook on for a short tow': 'Goldener Geist: Tagesbester, kurz einhaken und mitziehen lassen', 'Blue ghost: the player before you, or your last run': 'Blauer Geist: der Spieler vor dir oder dein letzter Lauf', 'Over Mach 1 you break the sound barrier': 'Ab Mach 1 durchbrichst du die Schallmauer', 'Every block is a real Core block from yesterday: busy blocks pull hard, empty ones break.': 'Jeder Block ist ein echter Core-Block von gestern: volle Blöcke ziehen stark, leere reißen.',
     'Hooking a ghost never uses up a tap.': 'Einen Geist anzuhaken kostet nie einen Tipp.', 'A ghost pulls you up over it.': 'Ein Geist zieht dich nach oben über sich.',
@@ -101,7 +101,7 @@ const T = {
     'Course: {n} real Core blocks from yesterday': 'コース:昨日の本物のCoreブロック{n}個', 'Course: simulated blocks (offline)': 'コース:シミュレーション(オフライン)',
     'Hold to start · PC: space': '長押しでスタート · PC:スペース', 'Best today': '今日のベスト', 'Your place': 'あなたの順位', 'Best of the day': '今日の1位',
     'Daily top 3 win {d} dOckie · month top 3: {m}': '日間トップ3に{d} dOckie · 月間トップ3:{m}', 'Log in to save runs & win': 'ログインして記録を保存&賞品を獲得',
-    'Log in with CorePass': 'CorePassでログイン', 'Finish!': 'ゴール!', 'New personal best': '自己ベスト更新', 'Best of the day!': '今日の1位!', 'vs. your best': 'ベストとの差',
+    'Share': 'シェア', 'Best of the day in dOckie Hook: {t} 🪝👑 Can you beat it? $DOCKIE': 'dOckie Hookで今日の1位:{t} 🪝👑 抜けるかな? $DOCKIE', 'New personal best in dOckie Hook: {t} 🪝 Place #{p} today. Can you beat it? $DOCKIE': 'dOckie Hookで自己ベスト:{t} 🪝 今日{p}位。抜けるかな? $DOCKIE', 'New personal best in dOckie Hook: {t} 🪝 Can you beat it? $DOCKIE': 'dOckie Hookで自己ベスト:{t} 🪝 抜けるかな? $DOCKIE', 'Log in with CorePass': 'CorePassでログイン', 'Finish!': 'ゴール!', 'New personal best': '自己ベスト更新', 'Best of the day!': '今日の1位!', 'vs. your best': 'ベストとの差',
     'vs. last run': '前回との差', 'Place today': '今日の順位', 'Tap for the next run': 'タップで次のラン', 'checking run…': 'ランを確認中…',
     'Prizes': '賞品', 'How to play': '遊び方', 'Strong block: pulls hard': '強いブロック:強く引っぱる', 'Dashed block: breaks after a moment': '点線ブロック:少しで切れる', 'Gold ghost: best run today, hook on for a short tow': '金のゴースト:今日のベスト。少しの間つかまって引っぱってもらえる', 'Blue ghost: the player before you, or your last run': '青のゴースト:前のプレイヤーか、あなたの前回のラン', 'Over Mach 1 you break the sound barrier': 'マッハ1を超えると音速の壁を突破', 'Every block is a real Core block from yesterday: busy blocks pull hard, empty ones break.': 'ブロックはすべて昨日の本物のCoreブロック。混んでいるブロックは強く引き、空のブロックは切れます。',
     'Hooking a ghost never uses up a tap.': 'ゴーストにフックしてもタップは減りません。', 'A ghost pulls you up over it.': 'ゴーストはあなたを上へ引き上げます。',
@@ -281,10 +281,17 @@ function renderUI() {
       ${vs != null ? `<div class="row"><span>${tr('vs. your best')}</span><b class="${vs <= 0 ? 'good' : 'bad'}">${vs <= 0 ? '−' : '+'}${fmt(Math.abs(vs))}</b></div>` : ''}
       ${r.lastTime != null ? `<div class="row"><span>${tr('vs. last run')}</span><b class="${r.time <= r.lastTime ? 'good' : 'bad'}">${r.time <= r.lastTime ? '−' : '+'}${fmt(Math.abs(r.time - r.lastTime))}</b></div>` : ''}
       ${r.pending ? `<div class="row"><span>${tr('checking run…')}</span><b>⏳</b></div>` : r.error ? `<div class="row"><span class="bad">${esc(tr('Run not saved: {e}', { e: r.error }))}</span></div>` : r.place ? `<div class="row"><span>${tr('Place today')}</span><b class="good">#${r.place}</b></div>` : ''}
-      ${!state?.me && online ? `<div class="btns"><button class="btn solid" data-a="login">${tr('Log in with CorePass')}</button></div><div class="small">${tr('Log in to save runs & win')}</div>` : `<div class="btns"><button class="btn" data-a="board">🏆 ${tr('Board')}</button></div>`}
+      ${!state?.me && online ? `<div class="btns"><button class="btn solid" data-a="login">${tr('Log in with CorePass')}</button></div><div class="small">${tr('Log in to save runs & win')}</div>` : `<div class="btns"><button class="btn" data-a="board">🏆 ${tr('Board')}</button>${r.isBest || r.dayBest ? `<button class="btn" data-a="share">𝕏 ${tr('Share')}</button>` : ''}</div>`}
       <div class="hint">${tr('Tap for the next run')}</div></div>`;
   } else ui.innerHTML = '';
-  ui.querySelectorAll('[data-a]').forEach((b) => { b.addEventListener('pointerdown', (e) => e.stopPropagation()); b.onclick = () => (b.dataset.a === 'login' ? openLogin() : openBoard(b.dataset.a === 'help' ? 'help' : 'day')); });
+  ui.querySelectorAll('[data-a]').forEach((b) => { b.addEventListener('pointerdown', (e) => e.stopPropagation()); b.onclick = () => (b.dataset.a === 'login' ? openLogin() : b.dataset.a === 'share' ? shareRun() : openBoard(b.dataset.a === 'help' ? 'help' : 'day')); });
+}
+
+// share a personal best on X (opens the post window, nothing is sent by the page)
+function shareRun() {
+  const r = result; if (!r || r.time == null) return;
+  const text = tr(r.dayBest ? 'Best of the day in dOckie Hook: {t} 🪝👑 Can you beat it? $DOCKIE' : r.place ? 'New personal best in dOckie Hook: {t} 🪝 Place #{p} today. Can you beat it? $DOCKIE' : 'New personal best in dOckie Hook: {t} 🪝 Can you beat it? $DOCKIE', { t: fmt(r.time), p: r.place });
+  window.open('https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent('https://dockie.coredrop.fun/hook/'), '_blank', 'noopener');
 }
 
 // ---------- board & prizes ----------
