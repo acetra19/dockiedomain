@@ -73,7 +73,7 @@ canvas{display:block;width:100vw;height:100dvh;touch-action:none}
 function getTok() { const c = document.cookie.match(/(?:^|; )coreTok=([^;]+)/); const l = localStorage.getItem('coreLicenseToken'); const t = l || (c ? decodeURIComponent(c[1]) : null); if (t && !l) localStorage.setItem('coreLicenseToken', t); if (t && !c) setTok(t); return t; }
 function setTok(t) { localStorage.setItem('coreLicenseToken', t); if (/(^|\.)coredrop\.fun$/.test(location.hostname)) document.cookie = 'coreTok=' + encodeURIComponent(t) + '; domain=.coredrop.fun; path=/; max-age=' + 30 * 86400 + '; secure; samesite=lax'; }
 function clearTok() { localStorage.removeItem('coreLicenseToken'); if (/(^|\.)coredrop\.fun$/.test(location.hostname)) document.cookie = 'coreTok=; domain=.coredrop.fun; path=/; max-age=0; secure; samesite=lax'; }
-import { buildCourse, createSim, CORE_V, DT, FLOOR, X_END, TAP, refillAt, freeTaps } from './core.js?v=9';
+import { buildCourse, createSim, CORE_V, DT, FLOOR, X_END, TAP, refillAt, freeTaps } from './core.js?v=10';
 
 // ---------- i18n ----------
 const T = {
@@ -85,7 +85,7 @@ const T = {
     'Log in with CorePass': 'Mit CorePass anmelden', 'Finish!': 'Ziel!', 'New personal best': 'Neue Bestzeit', 'Best of the day!': 'Tagesbestzeit!', 'vs. your best': 'vs. deine Bestzeit',
     'vs. last run': 'vs. letzter Lauf', 'Place today': 'Platz heute', 'Tap for the next run': 'Tippen für den nächsten Lauf', 'checking run…': 'Lauf wird geprüft …',
     'Prizes': 'Preise', 'How to play': 'Anleitung', 'Strong block: pulls hard': 'Starker Block: zieht kräftig', 'Dashed block: breaks after a moment': 'Gestrichelter Block: reißt nach kurzer Zeit', 'Gold ghost: best run today, hook on for a short tow': 'Goldener Geist: Tagesbester, kurz einhaken und mitziehen lassen', 'Blue ghost: the player before you, or your last run': 'Blauer Geist: der Spieler vor dir oder dein letzter Lauf', 'Over Mach 1 you break the sound barrier': 'Ab Mach 1 durchbrichst du die Schallmauer', 'Every block is a real Core block from yesterday: busy blocks pull hard, empty ones break.': 'Jeder Block ist ein echter Core-Block von gestern: volle Blöcke ziehen stark, leere reißen.',
-    'Hooking a ghost never uses up a tap.': 'Einen Geist anzuhaken kostet nie einen Tipp.',
+    'Hooking a ghost never uses up a tap.': 'Einen Geist anzuhaken kostet nie einen Tipp.', 'A ghost pulls you up over it.': 'Ein Geist zieht dich nach oben über sich.',
     'Swing, don’t mash: only a real swing gives a boost. Five quick taps in a row are fine, more overheat the hook and it jams.': 'Schwingen statt hämmern: Nur ein echter Schwung gibt Schub. Fünfmal schnell hintereinander tippen ist okay, danach überhitzt der Haken und klemmt.', 'Swing, don’t mash: only a real swing gives a boost. Three quick taps in a row are fine, more overheat the hook and it jams.': 'Schwingen statt hämmern: Nur ein echter Schwung gibt Schub. Dreimal schnell hintereinander tippen ist okay, danach überhitzt der Haken und klemmt.', 'TAPS': 'TIPPS', 'SWING!': 'SCHWINGEN!', 'JAMMED': 'KLEMMT', 'FULL': 'VOLL', 'Hook jammed!': 'Haken klemmt!',
     'Today': 'Heute', 'Month': 'Monat', 'No runs yet today. Be the first!': 'Heute noch keine Läufe. Sei die Erste oder der Erste!', 'points': 'Punkte', 'days': 'Tage',
     'How prizes work': 'So funktionieren die Preise', 'Yesterday\'s winner': 'Gewinner von gestern', 'Latest payouts': 'Letzte Auszahlungen',
@@ -104,7 +104,7 @@ const T = {
     'Log in with CorePass': 'CorePassでログイン', 'Finish!': 'ゴール!', 'New personal best': '自己ベスト更新', 'Best of the day!': '今日の1位!', 'vs. your best': 'ベストとの差',
     'vs. last run': '前回との差', 'Place today': '今日の順位', 'Tap for the next run': 'タップで次のラン', 'checking run…': 'ランを確認中…',
     'Prizes': '賞品', 'How to play': '遊び方', 'Strong block: pulls hard': '強いブロック:強く引っぱる', 'Dashed block: breaks after a moment': '点線ブロック:少しで切れる', 'Gold ghost: best run today, hook on for a short tow': '金のゴースト:今日のベスト。少しの間つかまって引っぱってもらえる', 'Blue ghost: the player before you, or your last run': '青のゴースト:前のプレイヤーか、あなたの前回のラン', 'Over Mach 1 you break the sound barrier': 'マッハ1を超えると音速の壁を突破', 'Every block is a real Core block from yesterday: busy blocks pull hard, empty ones break.': 'ブロックはすべて昨日の本物のCoreブロック。混んでいるブロックは強く引き、空のブロックは切れます。',
-    'Hooking a ghost never uses up a tap.': 'ゴーストにフックしてもタップは減りません。',
+    'Hooking a ghost never uses up a tap.': 'ゴーストにフックしてもタップは減りません。', 'A ghost pulls you up over it.': 'ゴーストはあなたを上へ引き上げます。',
     'Swing, don’t mash: only a real swing gives a boost. Five quick taps in a row are fine, more overheat the hook and it jams.': '連打ではなくスイング:しっかり振ったときだけ加速します。素早いタップは5回まで大丈夫、それ以上続けるとフックが過熱して動かなくなります。', 'Swing, don’t mash: only a real swing gives a boost. Three quick taps in a row are fine, more overheat the hook and it jams.': '連打ではなくスイング:しっかり振ったときだけ加速します。素早いタップは3回まで大丈夫、それ以上続けるとフックが過熱して動かなくなります。', 'TAPS': '連打', 'SWING!': 'スイング!', 'JAMMED': '故障中', 'FULL': '回復', 'Hook jammed!': 'フック故障!',
     'Today': '今日', 'Month': '今月', 'No runs yet today. Be the first!': 'まだ今日の記録はありません。一番乗りしよう!', 'points': 'ポイント', 'days': '日',
     'How prizes work': '賞品のしくみ', 'Yesterday\'s winner': '昨日の1位', 'Latest payouts': '最近の支払い',
@@ -315,7 +315,7 @@ async function openBoard(tab) {
         <div><i>👑</i><span>${tr('Gold ghost: best run today, hook on for a short tow')}</span></div>
         <div><i style="color:#60a5fa">👻</i><span>${tr('Blue ghost: the player before you, or your last run')}</span></div>
         <div><i style="color:#22d3ee">◆</i><span>${tr('Echo hooks from your last run')}</span></div>
-        ${course?.rules >= 3 ? `<div><i>🔥</i><span>${tr(course?.rules >= 8 ? 'Swing, don’t mash: only a real swing gives a boost. Five quick taps in a row are fine, more overheat the hook and it jams.' : 'Swing, don’t mash: only a real swing gives a boost. Three quick taps in a row are fine, more overheat the hook and it jams.')}${course?.rules >= 5 ? ' ' + tr('Hooking a ghost never uses up a tap.') : ''}</span></div>` : ''}
+        ${course?.rules >= 3 ? `<div><i>🔥</i><span>${tr(course?.rules >= 8 ? 'Swing, don’t mash: only a real swing gives a boost. Five quick taps in a row are fine, more overheat the hook and it jams.' : 'Swing, don’t mash: only a real swing gives a boost. Three quick taps in a row are fine, more overheat the hook and it jams.')}${course?.rules >= 5 ? ' ' + tr('Hooking a ghost never uses up a tap.') : ''}${course?.rules >= 10 ? ' ' + tr('A ghost pulls you up over it.') : ''}</span></div>` : ''}
         <div><i>💥</i><span>${tr('Over Mach 1 you break the sound barrier')}</span></div>
       </div>
       <div class="small">${tr('Every block is a real Core block from yesterday: busy blocks pull hard, empty ones break.')}</div>`;
