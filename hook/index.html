@@ -73,7 +73,7 @@ canvas{display:block;width:100vw;height:100dvh;touch-action:none}
 function getTok() { const c = document.cookie.match(/(?:^|; )coreTok=([^;]+)/); const l = localStorage.getItem('coreLicenseToken'); const t = l || (c ? decodeURIComponent(c[1]) : null); if (t && !l) localStorage.setItem('coreLicenseToken', t); if (t && !c) setTok(t); return t; }
 function setTok(t) { localStorage.setItem('coreLicenseToken', t); if (/(^|\.)coredrop\.fun$/.test(location.hostname)) document.cookie = 'coreTok=' + encodeURIComponent(t) + '; domain=.coredrop.fun; path=/; max-age=' + 30 * 86400 + '; secure; samesite=lax'; }
 function clearTok() { localStorage.removeItem('coreLicenseToken'); if (/(^|\.)coredrop\.fun$/.test(location.hostname)) document.cookie = 'coreTok=; domain=.coredrop.fun; path=/; max-age=0; secure; samesite=lax'; }
-import { buildCourse, createSim, CORE_V, DT, FLOOR, X_END, FREE_TAPS, TAP } from './core.js?v=6';
+import { buildCourse, createSim, CORE_V, DT, FLOOR, X_END, FREE_TAPS, TAP, refillAt } from './core.js?v=7';
 
 // ---------- i18n ----------
 const T = {
@@ -468,7 +468,7 @@ function drawScarf(x, y, vx, vy, sc) { // short scarf fluttering against the mot
 // ---------- drawing ----------
 /** Free quick taps, bottom right: one little grapple hook per tap. A real swing refills them, with none left the next tap jams the hook. */
 function drawTaps(now) {
-  const left = Math.max(0, FREE_TAPS - G.heat), jam = G.t < G.jamT, swing = G.hook && G.hookT >= TAP, refill = swing && left < FREE_TAPS; // letting go now refills everything
+  const left = Math.max(0, FREE_TAPS - G.heat), jam = G.t < G.jamT, swing = G.hook && G.hookT >= refillAt(course?.rules || 2), refill = swing && left < FREE_TAPS; // letting go now refills everything
   const A = (fx.taps ||= { left, t: 0, up: false }); if (A.left !== left) { A.up = left > A.left; A.left = left; A.t = now; }
   const k = Math.min(1, (now - A.t) / 450), gap = 32, gy = H - 22 - (parseFloat(getComputedStyle(document.body).paddingBottom) || 0), x0 = W - 30 - gap * (FREE_TAPS - 1), pulse = 0.5 + 0.5 * Math.sin(now / 90);
   ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.textAlign = 'right'; ctx.font = '800 12px Inter';
