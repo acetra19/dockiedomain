@@ -73,7 +73,7 @@ canvas{display:block;width:100vw;height:100dvh;touch-action:none}
 function getTok() { const c = document.cookie.match(/(?:^|; )coreTok=([^;]+)/); const l = localStorage.getItem('coreLicenseToken'); const t = l || (c ? decodeURIComponent(c[1]) : null); if (t && !l) localStorage.setItem('coreLicenseToken', t); if (t && !c) setTok(t); return t; }
 function setTok(t) { localStorage.setItem('coreLicenseToken', t); if (/(^|\.)coredrop\.fun$/.test(location.hostname)) document.cookie = 'coreTok=' + encodeURIComponent(t) + '; domain=.coredrop.fun; path=/; max-age=' + 30 * 86400 + '; secure; samesite=lax'; }
 function clearTok() { localStorage.removeItem('coreLicenseToken'); if (/(^|\.)coredrop\.fun$/.test(location.hostname)) document.cookie = 'coreTok=; domain=.coredrop.fun; path=/; max-age=0; secure; samesite=lax'; }
-import { buildCourse, createSim, CORE_V, DT, FLOOR, X_END, FREE_TAPS, TAP, refillAt } from './core.js?v=7';
+import { buildCourse, createSim, CORE_V, DT, FLOOR, X_END, TAP, refillAt, freeTaps } from './core.js?v=8';
 
 // ---------- i18n ----------
 const T = {
@@ -86,7 +86,7 @@ const T = {
     'vs. last run': 'vs. letzter Lauf', 'Place today': 'Platz heute', 'Tap for the next run': 'Tippen für den nächsten Lauf', 'checking run…': 'Lauf wird geprüft …',
     'Prizes': 'Preise', 'How to play': 'Anleitung', 'Strong block: pulls hard': 'Starker Block: zieht kräftig', 'Dashed block: breaks after a moment': 'Gestrichelter Block: reißt nach kurzer Zeit', 'Gold ghost: best run today, hook on for a short tow': 'Goldener Geist: Tagesbester, kurz einhaken und mitziehen lassen', 'Blue ghost: the player before you, or your last run': 'Blauer Geist: der Spieler vor dir oder dein letzter Lauf', 'Over Mach 1 you break the sound barrier': 'Ab Mach 1 durchbrichst du die Schallmauer', 'Every block is a real Core block from yesterday: busy blocks pull hard, empty ones break.': 'Jeder Block ist ein echter Core-Block von gestern: volle Blöcke ziehen stark, leere reißen.',
     'Hooking a ghost never uses up a tap.': 'Einen Geist anzuhaken kostet nie einen Tipp.',
-    'Swing, don’t mash: only a real swing gives a boost. Three quick taps in a row are fine, more overheat the hook and it jams.': 'Schwingen statt hämmern: Nur ein echter Schwung gibt Schub. Dreimal schnell hintereinander tippen ist okay, danach überhitzt der Haken und klemmt.', 'TAPS': 'TIPPS', 'SWING!': 'SCHWINGEN!', 'JAMMED': 'KLEMMT', 'FULL': 'VOLL', 'Hook jammed!': 'Haken klemmt!',
+    'Swing, don’t mash: only a real swing gives a boost. Four quick taps in a row are fine, more overheat the hook and it jams.': 'Schwingen statt hämmern: Nur ein echter Schwung gibt Schub. Viermal schnell hintereinander tippen ist okay, danach überhitzt der Haken und klemmt.', 'Swing, don’t mash: only a real swing gives a boost. Three quick taps in a row are fine, more overheat the hook and it jams.': 'Schwingen statt hämmern: Nur ein echter Schwung gibt Schub. Dreimal schnell hintereinander tippen ist okay, danach überhitzt der Haken und klemmt.', 'TAPS': 'TIPPS', 'SWING!': 'SCHWINGEN!', 'JAMMED': 'KLEMMT', 'FULL': 'VOLL', 'Hook jammed!': 'Haken klemmt!',
     'Today': 'Heute', 'Month': 'Monat', 'No runs yet today. Be the first!': 'Heute noch keine Läufe. Sei die Erste oder der Erste!', 'points': 'Punkte', 'days': 'Tage',
     'How prizes work': 'So funktionieren die Preise', 'Yesterday\'s winner': 'Gewinner von gestern', 'Latest payouts': 'Letzte Auszahlungen',
     'Day (UTC): places 1–3 win {a} dOckie, if at least {n} players played. A finish beats any crash, otherwise the furthest crash counts.': 'Tag (UTC): Platz 1–3 gewinnen {a} dOckie, wenn mindestens {n} Spieler mitgespielt haben. Ziel schlägt jeden Absturz, sonst zählt der weiteste Absturz.',
@@ -105,7 +105,7 @@ const T = {
     'vs. last run': '前回との差', 'Place today': '今日の順位', 'Tap for the next run': 'タップで次のラン', 'checking run…': 'ランを確認中…',
     'Prizes': '賞品', 'How to play': '遊び方', 'Strong block: pulls hard': '強いブロック:強く引っぱる', 'Dashed block: breaks after a moment': '点線ブロック:少しで切れる', 'Gold ghost: best run today, hook on for a short tow': '金のゴースト:今日のベスト。少しの間つかまって引っぱってもらえる', 'Blue ghost: the player before you, or your last run': '青のゴースト:前のプレイヤーか、あなたの前回のラン', 'Over Mach 1 you break the sound barrier': 'マッハ1を超えると音速の壁を突破', 'Every block is a real Core block from yesterday: busy blocks pull hard, empty ones break.': 'ブロックはすべて昨日の本物のCoreブロック。混んでいるブロックは強く引き、空のブロックは切れます。',
     'Hooking a ghost never uses up a tap.': 'ゴーストにフックしてもタップは減りません。',
-    'Swing, don’t mash: only a real swing gives a boost. Three quick taps in a row are fine, more overheat the hook and it jams.': '連打ではなくスイング:しっかり振ったときだけ加速します。素早いタップは3回まで大丈夫、それ以上続けるとフックが過熱して動かなくなります。', 'TAPS': '連打', 'SWING!': 'スイング!', 'JAMMED': '故障中', 'FULL': '回復', 'Hook jammed!': 'フック故障!',
+    'Swing, don’t mash: only a real swing gives a boost. Four quick taps in a row are fine, more overheat the hook and it jams.': '連打ではなくスイング:しっかり振ったときだけ加速します。素早いタップは4回まで大丈夫、それ以上続けるとフックが過熱して動かなくなります。', 'Swing, don’t mash: only a real swing gives a boost. Three quick taps in a row are fine, more overheat the hook and it jams.': '連打ではなくスイング:しっかり振ったときだけ加速します。素早いタップは3回まで大丈夫、それ以上続けるとフックが過熱して動かなくなります。', 'TAPS': '連打', 'SWING!': 'スイング!', 'JAMMED': '故障中', 'FULL': '回復', 'Hook jammed!': 'フック故障!',
     'Today': '今日', 'Month': '今月', 'No runs yet today. Be the first!': 'まだ今日の記録はありません。一番乗りしよう!', 'points': 'ポイント', 'days': '日',
     'How prizes work': '賞品のしくみ', 'Yesterday\'s winner': '昨日の1位', 'Latest payouts': '最近の支払い',
     'Day (UTC): places 1–3 win {a} dOckie, if at least {n} players played. A finish beats any crash, otherwise the furthest crash counts.': '日間(UTC):1〜3位に{a} dOckie({n}人以上参加時)。ゴールはどのクラッシュにも勝ち、ゴールがなければ一番遠くまで進んだランが勝ちます。',
@@ -315,7 +315,7 @@ async function openBoard(tab) {
         <div><i>👑</i><span>${tr('Gold ghost: best run today, hook on for a short tow')}</span></div>
         <div><i style="color:#60a5fa">👻</i><span>${tr('Blue ghost: the player before you, or your last run')}</span></div>
         <div><i style="color:#22d3ee">◆</i><span>${tr('Echo hooks from your last run')}</span></div>
-        ${course?.rules >= 3 ? `<div><i>🔥</i><span>${tr('Swing, don’t mash: only a real swing gives a boost. Three quick taps in a row are fine, more overheat the hook and it jams.')}${course?.rules >= 5 ? ' ' + tr('Hooking a ghost never uses up a tap.') : ''}</span></div>` : ''}
+        ${course?.rules >= 3 ? `<div><i>🔥</i><span>${tr(course?.rules >= 8 ? 'Swing, don’t mash: only a real swing gives a boost. Four quick taps in a row are fine, more overheat the hook and it jams.' : 'Swing, don’t mash: only a real swing gives a boost. Three quick taps in a row are fine, more overheat the hook and it jams.')}${course?.rules >= 5 ? ' ' + tr('Hooking a ghost never uses up a tap.') : ''}</span></div>` : ''}
         <div><i>💥</i><span>${tr('Over Mach 1 you break the sound barrier')}</span></div>
       </div>
       <div class="small">${tr('Every block is a real Core block from yesterday: busy blocks pull hard, empty ones break.')}</div>`;
@@ -468,6 +468,7 @@ function drawScarf(x, y, vx, vy, sc) { // short scarf fluttering against the mot
 // ---------- drawing ----------
 /** Free quick taps, bottom right: one little grapple hook per tap. A real swing refills them, with none left the next tap jams the hook. */
 function drawTaps(now) {
+  const FREE_TAPS = freeTaps(course?.rules || 2);
   const left = Math.max(0, FREE_TAPS - G.heat), jam = G.t < G.jamT, swing = G.hook && G.hookT >= refillAt(course?.rules || 2), refill = swing && left < FREE_TAPS; // letting go now refills everything
   const A = (fx.taps ||= { left, t: 0, up: false }); if (A.left !== left) { A.up = left > A.left; A.left = left; A.t = now; }
   const k = Math.min(1, (now - A.t) / 450), gap = 32, gy = H - 22 - (parseFloat(getComputedStyle(document.body).paddingBottom) || 0), x0 = W - 30 - gap * (FREE_TAPS - 1), pulse = 0.5 + 0.5 * Math.sin(now / 90);
