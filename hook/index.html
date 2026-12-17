@@ -69,7 +69,7 @@ canvas{display:block;width:100vw;height:100dvh;touch-action:none}
 <div id="ui"></div>
 <div id="panel"><div class="sheet" id="sheet"></div></div>
 <script type="module">
-import { buildCourse, createSim, CORE_V, DT, FLOOR, X_END } from './core.js?v=4';
+import { buildCourse, createSim, CORE_V, DT, FLOOR, X_END, FREE_TAPS, TAP } from './core.js?v=4';
 
 // ---------- i18n ----------
 const T = {
@@ -81,7 +81,7 @@ const T = {
     'Log in with CorePass': 'Mit CorePass anmelden', 'Finish!': 'Ziel!', 'New personal best': 'Neue Bestzeit', 'Best of the day!': 'Tagesbestzeit!', 'vs. your best': 'vs. deine Bestzeit',
     'vs. last run': 'vs. letzter Lauf', 'Place today': 'Platz heute', 'Tap for the next run': 'Tippen für den nächsten Lauf', 'checking run…': 'Lauf wird geprüft …',
     'Prizes': 'Preise', 'How to play': 'Anleitung', 'Strong block: pulls hard': 'Starker Block: zieht kräftig', 'Dashed block: breaks after a moment': 'Gestrichelter Block: reißt nach kurzer Zeit', 'Gold ghost: best run today, hook on for a short tow': 'Goldener Geist: Tagesbester, kurz einhaken und mitziehen lassen', 'Blue ghost: the player before you, or your last run': 'Blauer Geist: der Spieler vor dir oder dein letzter Lauf', 'Over Mach 1 you break the sound barrier': 'Ab Mach 1 durchbrichst du die Schallmauer', 'Every block is a real Core block from yesterday: busy blocks pull hard, empty ones break.': 'Jeder Block ist ein echter Core-Block von gestern: volle Blöcke ziehen stark, leere reißen.',
-    'Swing, don’t mash: only a real swing gives a boost. Three quick taps in a row are fine, more overheat the hook and it jams.': 'Schwingen statt hämmern: Nur ein echter Schwung gibt Schub. Dreimal schnell hintereinander tippen ist okay, danach überhitzt der Haken und klemmt.', 'Hook jammed!': 'Haken klemmt!',
+    'Swing, don’t mash: only a real swing gives a boost. Three quick taps in a row are fine, more overheat the hook and it jams.': 'Schwingen statt hämmern: Nur ein echter Schwung gibt Schub. Dreimal schnell hintereinander tippen ist okay, danach überhitzt der Haken und klemmt.', 'TAPS': 'TIPPS', 'SWING!': 'SCHWINGEN!', 'JAMMED': 'KLEMMT', 'FULL': 'VOLL', 'Hook jammed!': 'Haken klemmt!',
     'Today': 'Heute', 'Month': 'Monat', 'No runs yet today. Be the first!': 'Heute noch keine Läufe. Sei die Erste oder der Erste!', 'points': 'Punkte', 'days': 'Tage',
     'How prizes work': 'So funktionieren die Preise', 'Yesterday\'s winner': 'Gewinner von gestern', 'Latest payouts': 'Letzte Auszahlungen',
     'Day (UTC): places 1–3 win {a} dOckie, if at least {n} players played. A finish beats any crash, otherwise the furthest crash counts.': 'Tag (UTC): Platz 1–3 gewinnen {a} dOckie, wenn mindestens {n} Spieler mitgespielt haben. Ziel schlägt jeden Absturz, sonst zählt der weiteste Absturz.',
@@ -99,7 +99,7 @@ const T = {
     'Log in with CorePass': 'CorePassでログイン', 'Finish!': 'ゴール!', 'New personal best': '自己ベスト更新', 'Best of the day!': '今日の1位!', 'vs. your best': 'ベストとの差',
     'vs. last run': '前回との差', 'Place today': '今日の順位', 'Tap for the next run': 'タップで次のラン', 'checking run…': 'ランを確認中…',
     'Prizes': '賞品', 'How to play': '遊び方', 'Strong block: pulls hard': '強いブロック:強く引っぱる', 'Dashed block: breaks after a moment': '点線ブロック:少しで切れる', 'Gold ghost: best run today, hook on for a short tow': '金のゴースト:今日のベスト。少しの間つかまって引っぱってもらえる', 'Blue ghost: the player before you, or your last run': '青のゴースト:前のプレイヤーか、あなたの前回のラン', 'Over Mach 1 you break the sound barrier': 'マッハ1を超えると音速の壁を突破', 'Every block is a real Core block from yesterday: busy blocks pull hard, empty ones break.': 'ブロックはすべて昨日の本物のCoreブロック。混んでいるブロックは強く引き、空のブロックは切れます。',
-    'Swing, don’t mash: only a real swing gives a boost. Three quick taps in a row are fine, more overheat the hook and it jams.': '連打ではなくスイング:しっかり振ったときだけ加速します。素早いタップは3回まで大丈夫、それ以上続けるとフックが過熱して動かなくなります。', 'Hook jammed!': 'フック故障!',
+    'Swing, don’t mash: only a real swing gives a boost. Three quick taps in a row are fine, more overheat the hook and it jams.': '連打ではなくスイング:しっかり振ったときだけ加速します。素早いタップは3回まで大丈夫、それ以上続けるとフックが過熱して動かなくなります。', 'TAPS': '連打', 'SWING!': 'スイング!', 'JAMMED': '故障中', 'FULL': '回復', 'Hook jammed!': 'フック故障!',
     'Today': '今日', 'Month': '今月', 'No runs yet today. Be the first!': 'まだ今日の記録はありません。一番乗りしよう!', 'points': 'ポイント', 'days': '日',
     'How prizes work': '賞品のしくみ', 'Yesterday\'s winner': '昨日の1位', 'Latest payouts': '最近の支払い',
     'Day (UTC): places 1–3 win {a} dOckie, if at least {n} players played. A finish beats any crash, otherwise the furthest crash counts.': '日間(UTC):1〜3位に{a} dOckie({n}人以上参加時)。ゴールはどのクラッシュにも勝ち、ゴールがなければ一番遠くまで進んだランが勝ちます。',
@@ -459,6 +459,25 @@ function drawScarf(x, y, vx, vy, sc) { // short scarf fluttering against the mot
 }
 
 // ---------- drawing ----------
+/** Free quick taps, bottom right: one little grapple hook per tap. A real swing refills them, with none left the next tap jams the hook. */
+function drawTaps(now) {
+  const left = Math.max(0, FREE_TAPS - G.heat), jam = G.t < G.jamT, swing = G.hook && G.hookT >= TAP, refill = swing && left < FREE_TAPS; // letting go now refills everything
+  const A = (fx.taps ||= { left, t: 0, up: false }); if (A.left !== left) { A.up = left > A.left; A.left = left; A.t = now; }
+  const k = Math.min(1, (now - A.t) / 450), gap = 32, gy = H - 22 - (parseFloat(getComputedStyle(document.body).paddingBottom) || 0), x0 = W - 30 - gap * (FREE_TAPS - 1), pulse = 0.5 + 0.5 * Math.sin(now / 90);
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.textAlign = 'right'; ctx.font = '800 12px Inter';
+  const [label, col] = jam ? [tr('JAMMED') + ' ' + (G.jamT - G.t).toFixed(1), '#ff4d6d'] : refill || (A.up && k < 1) ? [tr('FULL'), '#22e584'] : left === 0 ? [tr('SWING!'), '#fb923c'] : [tr('TAPS'), '#71717a'];
+  ctx.fillStyle = col; ctx.fillText(label, W - 16, gy - 38);
+  for (let i = 0; i < FREE_TAPS; i++) {
+    const on = i < left || refill, x = x0 + i * gap, just = !A.up && i === left && k < 1, pop = just ? 1 + (1 - k) * 0.5 : A.up && k < 1 ? 1 + Math.sin(k * Math.PI) * 0.25 : 1;
+    ctx.save(); ctx.translate(x, gy - 13); ctx.scale(pop, pop);
+    const c = jam ? '#ff4d6d' : refill || (A.up && k < 1) ? '#22e584' : on ? '#facc15' : left === 0 ? '#fb923c' : '#a1a1aa';
+    ctx.globalAlpha = jam ? 0.35 : on ? 1 : left === 0 ? 0.3 + 0.4 * pulse : just ? 1 - k * 0.7 : 0.3;
+    ctx.strokeStyle = c; ctx.lineWidth = on ? 4 : 2.5; if (on && !jam) { ctx.shadowColor = c; ctx.shadowBlur = 8; }
+    ctx.beginPath(); ctx.arc(0, -10, 3, 0, 6.28); ctx.moveTo(0, -6.5); ctx.lineTo(0, 5); ctx.arc(-6, 5, 6, 0, Math.PI * 0.95); ctx.moveTo(-12, 5.5); ctx.lineTo(-8.5, 2.5); ctx.stroke(); ctx.restore();
+  }
+  if (jam) { const w = gap * (FREE_TAPS - 1) + 28; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,255,255,.1)'; ctx.beginPath(); ctx.moveTo(W - 16 - w, gy + 8); ctx.lineTo(W - 16, gy + 8); ctx.stroke(); ctx.strokeStyle = '#ff4d6d'; ctx.beginPath(); ctx.moveTo(W - 16 - w, gy + 8); ctx.lineTo(W - 16 - w + w * (1 - (G.jamT - G.t) / G.jamLen), gy + 8); ctx.stroke(); }
+  ctx.restore();
+}
 function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 function gAt(g, f) { if (!g) return null; const i = Math.floor(f / 2); const a = g.p[i], b = g.p[i + 1]; if (!a) return null; if (!b) return { x: a[0], y: a[1], end: true, vx: 0, vy: 0 }; const k = (f % 2) / 2; return { x: a[0] + (b[0] - a[0]) * k, y: a[1] + (b[1] - a[1]) * k, vx: (b[0] - a[0]) * 60, vy: (b[1] - a[1]) * 60 }; }
 function delta() { if (!best || !G.running) return null; const p = best.p; for (let i = 0; i < p.length; i++) if (p[i][0] >= G.P.x) return G.t - i * 2 * DT; return null; }
@@ -559,6 +578,7 @@ function draw(now) {
     ctx.font = '800 13px Syne'; ctx.fillStyle = m >= 1 ? '#ff4d6d' : '#71717a'; ctx.fillText('MACH ' + m.toFixed(1), gx + r + 12, gy - 38);
     ctx.restore();
   }
+  if (G.running && !G.done && !G.dead && course?.rules >= 3) drawTaps(now);
   const top = 52 + (window.visualViewport ? 0 : 0);
   ctx.textAlign = 'left'; ctx.fillStyle = '#f4f4f5'; ctx.font = '800 26px Syne'; ctx.fillText(fmt(G.t), 16, top + 26);
   const d = delta(); if (d != null && !G.done) { ctx.textAlign = 'right'; ctx.font = '800 18px Syne'; ctx.fillStyle = d <= 0 ? '#22e584' : '#ff4d6d'; ctx.fillText((d <= 0 ? '−' : '+') + fmt(Math.abs(d)), W - 16, top + 24); }
