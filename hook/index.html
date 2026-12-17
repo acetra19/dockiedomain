@@ -73,7 +73,7 @@ canvas{display:block;width:100vw;height:100dvh;touch-action:none}
 function getTok() { const c = document.cookie.match(/(?:^|; )coreTok=([^;]+)/); const l = localStorage.getItem('coreLicenseToken'); const t = l || (c ? decodeURIComponent(c[1]) : null); if (t && !l) localStorage.setItem('coreLicenseToken', t); if (t && !c) setTok(t); return t; }
 function setTok(t) { localStorage.setItem('coreLicenseToken', t); if (/(^|\.)coredrop\.fun$/.test(location.hostname)) document.cookie = 'coreTok=' + encodeURIComponent(t) + '; domain=.coredrop.fun; path=/; max-age=' + 30 * 86400 + '; secure; samesite=lax'; }
 function clearTok() { localStorage.removeItem('coreLicenseToken'); if (/(^|\.)coredrop\.fun$/.test(location.hostname)) document.cookie = 'coreTok=; domain=.coredrop.fun; path=/; max-age=0; secure; samesite=lax'; }
-import { buildCourse, createSim, CORE_V, DT, FLOOR, X_END, TAP, refillAt, freeTaps } from './core.js?v=12';
+import { buildCourse, createSim, CORE_V, DT, FLOOR, X_END, TAP, refillAt, freeTaps } from './core.js?v=13';
 
 // ---------- i18n ----------
 const T = {
@@ -509,11 +509,12 @@ function draw(now) {
   ctx.restore();
   ctx.setTransform(DPR * SZ, 0, 0, DPR * SZ, (-cam.x + sx) * DPR * SZ, (-cam.y + sy) * DPR * SZ);
   for (const z of G.gas) { if (z.x > cam.x + vw + 50 || z.x + z.w < cam.x - 50) continue; const g = ctx.createLinearGradient(z.x, 0, z.x + z.w, 0); g.addColorStop(0, 'rgba(34,229,132,0)'); g.addColorStop(.5, 'rgba(34,229,132,.13)'); g.addColorStop(1, 'rgba(34,229,132,0)'); ctx.fillStyle = g; ctx.fillRect(z.x, cam.y - 50, z.w, vh + 100);
-    ctx.fillStyle = 'rgba(34,229,132,.55)'; ctx.font = '800 22px Syne'; ctx.textAlign = 'center'; ctx.fillText('GAS ◂', z.x + z.w / 2, cam.y + 110); }
+    ctx.fillStyle = 'rgba(34,229,132,.55)'; ctx.font = '800 22px Syne'; ctx.textAlign = 'center'; ctx.fillText(course?.rules >= 12 ? 'GAS ◂▴' : 'GAS ◂', z.x + z.w / 2, cam.y + 110); }
   ctx.fillStyle = '#ff4d6d22'; ctx.fillRect(cam.x - 100, FLOOR, vw + 200, 400); ctx.strokeStyle = '#ff4d6d'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cam.x - 100, FLOOR); ctx.lineTo(cam.x + vw + 100, FLOOR); ctx.stroke();
   ctx.fillStyle = '#facc15'; for (let y = cam.y - 50; y < FLOOR; y += 40) { ctx.globalAlpha = (Math.floor(y / 40) % 2) ? 0.9 : 0.25; ctx.fillRect(X_END, y, 14, 40); } ctx.globalAlpha = 1;
   ctx.strokeStyle = 'rgba(250,204,21,.12)'; ctx.lineWidth = 2; ctx.setLineDash([6, 8]); ctx.beginPath(); let first = true; for (const a of G.anchors) { if (a.x < cam.x - 500 || a.x > cam.x + vw + 500) continue; first ? ctx.moveTo(a.x, a.y) : ctx.lineTo(a.x, a.y); first = false; } ctx.stroke(); ctx.setLineDash([]);
   const tg = !G.hook && !G.dead && !G.done && G.t >= G.jamT ? sim.target() : null;
+  if (G.want && !G.hook && !G.dead && !G.done && G.t >= G.jamT) { ctx.save(); ctx.strokeStyle = '#facc15'; ctx.globalAlpha = 0.5 + 0.4 * Math.sin(now / 70); ctx.lineWidth = 2.5; ctx.setLineDash([5, 7]); ctx.lineDashOffset = -now / 30; ctx.beginPath(); ctx.arc(G.P.x, G.P.y, 34, 0, 6.28); ctx.stroke(); ctx.restore(); } // holding: waiting for something in reach
   ctx.textAlign = 'center';
   for (const a of G.anchors) { if (a.x < cam.x - 80 || a.x > cam.x + vw + 80) continue; const s = a.type === 'strong' ? 30 : a.type === 'weak' ? 20 : 24;
     ctx.save(); ctx.translate(a.x, a.y); if (a.broken) ctx.globalAlpha = 0.15;
