@@ -73,7 +73,7 @@ canvas{display:block;width:100vw;height:100dvh;touch-action:none}
 function getTok() { const c = document.cookie.match(/(?:^|; )coreTok=([^;]+)/); const l = localStorage.getItem('coreLicenseToken'); const t = l || (c ? decodeURIComponent(c[1]) : null); if (t && !l) localStorage.setItem('coreLicenseToken', t); if (t && !c) setTok(t); return t; }
 function setTok(t) { localStorage.setItem('coreLicenseToken', t); if (/(^|\.)coredrop\.fun$/.test(location.hostname)) document.cookie = 'coreTok=' + encodeURIComponent(t) + '; domain=.coredrop.fun; path=/; max-age=' + 30 * 86400 + '; secure; samesite=lax'; }
 function clearTok() { localStorage.removeItem('coreLicenseToken'); if (/(^|\.)coredrop\.fun$/.test(location.hostname)) document.cookie = 'coreTok=; domain=.coredrop.fun; path=/; max-age=0; secure; samesite=lax'; }
-import { buildCourse, createSim, CORE_V, DT, FLOOR, X_END, FREE_TAPS, TAP } from './core.js?v=5';
+import { buildCourse, createSim, CORE_V, DT, FLOOR, X_END, FREE_TAPS, TAP } from './core.js?v=6';
 
 // ---------- i18n ----------
 const T = {
