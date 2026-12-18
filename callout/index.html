@@ -1484,7 +1484,9 @@ async function renderVs(a, b) {
   for (const x of r.shared) { const v = (val) => x.type === 'yesno' ? val + '%' : fmtVal(x, val); const row = el('div', 'rounded-2xl border border-line bg-card p-3 mb-2 text-sm'); row.append(el('p', '', x.question), el('p', 'text-xs text-zinc-400 mt-1', `${r.a.name}: ${v(x.a)}${x.aPoints !== undefined ? ' (' + pts(x.aPoints) + ')' : ''} · ${r.b.name}: ${v(x.b)}${x.bPoints !== undefined ? ' (' + pts(x.bPoints) + ')' : ''}${x.outcome !== undefined ? tr(' · result {o}', { o: x.type === 'yesno' ? tr(x.outcome ? 'YES' : 'NO') : fmtVal(x, x.outcome) }) : ''}`)); list.append(row); }
 }
 
-function render() {
+// 18.12.: the focus view must refresh after every render, also on ranking/profile/duel views (they return early)
+function render() { renderMain(); if (focusId) focusFill(); }
+function renderMain() {
   const h = location.hash.slice(1).split('/').map(decodeURIComponent);
   const list = $('list'); list.textContent = ''; list.className = 'grid sm:grid-cols-2 gap-3';
   $('newBox').classList.toggle('hidden', tab !== 'new' || !!h[0]); $('howBox').classList.toggle('hidden', tab !== 'how' || !!h[0]);
@@ -1505,7 +1507,6 @@ function render() {
   if (!ms.length) { list.className = 'block'; list.append(el('div', 'rounded-3xl border border-line bg-card p-8 text-center text-zinc-500', tab === 'open' ? 'No open questions here.' : 'Nothing settled yet.')); }
   if (tab === 'open' && cat === 'All' && (!me || me.calls === 0)) list.append(practiceCard());
   ms.forEach((m, i) => list.append(card(m, i)));
-  if (focusId) focusFill();
 }
 window.addEventListener('hashchange', render);
 
