@@ -48,6 +48,7 @@ canvas{display:block;width:100vw;height:100dvh;touch-action:none}
 .tab.on{background:#facc15;color:#07070c;border-color:#facc15}
 .li{display:grid;grid-template-columns:30px 38px 1fr auto;align-items:center;gap:10px;padding:12px 8px;border-bottom:1px solid rgba(255,255,255,.06);font-size:16px}
 .li.me{background:rgba(250,204,21,.08);border-radius:10px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 10px}.mode{padding:9px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:transparent;color:#a1a1aa;font-weight:800;font-size:14px;cursor:pointer}.mode.on{background:#c084fc22;border-color:#c084fc;color:#f3e8ff}
 .li.gap{display:block;text-align:center;color:#52525b;padding:2px 0;border:0;letter-spacing:4px}
 .li .n{font-weight:800;color:#a1a1aa;text-align:center}.li .n.p1{color:#facc15}.li .n.p2{color:#e4e4e7}.li .n.p3{color:#fb923c}
 .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:19px;overflow:hidden}
@@ -74,7 +75,7 @@ canvas{display:block;width:100vw;height:100dvh;touch-action:none}
 function getTok() { const c = document.cookie.match(/(?:^|; )coreTok=([^;]+)/); const l = localStorage.getItem('coreLicenseToken'); const t = l || (c ? decodeURIComponent(c[1]) : null); if (t && !l) localStorage.setItem('coreLicenseToken', t); if (t && !c) setTok(t); return t; }
 function setTok(t) { localStorage.setItem('coreLicenseToken', t); if (/(^|\.)coredrop\.fun$/.test(location.hostname)) document.cookie = 'coreTok=' + encodeURIComponent(t) + '; domain=.coredrop.fun; path=/; max-age=' + 30 * 86400 + '; secure; samesite=lax'; }
 function clearTok() { localStorage.removeItem('coreLicenseToken'); if (/(^|\.)coredrop\.fun$/.test(location.hostname)) document.cookie = 'coreTok=; domain=.coredrop.fun; path=/; max-age=0; secure; samesite=lax'; }
-import { buildCourse, createSim, CORE_V, DT, FLOOR, X_END, TAP, refillAt, freeTaps, orbAt } from './core.js?v=17';
+import { buildCourse, createSim, CORE_V, DT, FLOOR, X_END, TAP, refillAt, freeTaps, orbAt, starsOf } from './core.js?v=18';
 
 // ---------- i18n ----------
 const T = {
@@ -84,7 +85,7 @@ const T = {
     'Hold to start · PC: space': 'Halten zum Start · PC: Leertaste', 'Best today': 'Deine Bestzeit heute', 'Your place': 'Dein Platz', 'Best of the day': 'Tagesbester',
     'Daily top 3 win {d} dOckie · month top 3: {m}': 'Tages-Top-3 gewinnen {d} dOckie · Monat Top 3: {m}', 'Log in to save runs & win': 'Anmelden, um Läufe zu speichern und zu gewinnen',
     'Share': 'Teilen', 'Best of the day in dOckie Hook: {t} 🪝👑 Can you beat it? $DOCKIE': 'Tagesbestzeit bei dOckie Hook: {t} 🪝👑 Schaffst du das? $DOCKIE', 'New personal best in dOckie Hook: {t} 🪝 Place #{p} today. Can you beat it? $DOCKIE': 'Neue Bestzeit bei dOckie Hook: {t} 🪝 Heute Platz {p}. Schaffst du das? $DOCKIE', 'New personal best in dOckie Hook: {t} 🪝 Can you beat it? $DOCKIE': 'Neue Bestzeit bei dOckie Hook: {t} 🪝 Schaffst du das? $DOCKIE', 'Log in with CorePass': 'Mit CorePass anmelden', 'Finish!': 'Ziel!', 'New personal best': 'Neue Bestzeit', 'Best of the day!': 'Tagesbestzeit!', 'vs. your best': 'vs. deine Bestzeit',
-    'vs. last run': 'vs. letzter Lauf', 'Place today': 'Platz heute', 'Tap for the next run': 'Tippen für den nächsten Lauf', 'checking run…': 'Lauf wird geprüft …',
+    'vs. last run': 'vs. letzter Lauf', 'Stars': 'Sterne', 'Best Star Run of the day!': 'Bester Star Run des Tages!', 'Most stars on a finished run wins, the time breaks ties.': 'Die meisten Sterne in einem Lauf bis ins Ziel gewinnen, bei Gleichstand zählt die Zeit.', '{n} stars on today\'s course.': '{n} Sterne auf der heutigen Strecke.', 'Place today': 'Platz heute', 'Tap for the next run': 'Tippen für den nächsten Lauf', 'checking run…': 'Lauf wird geprüft …',
     'Prizes': 'Preise', 'How to play': 'Anleitung', 'Strong block: pulls hard': 'Starker Block: zieht kräftig', 'Dashed block: breaks after a moment': 'Gestrichelter Block: reißt nach kurzer Zeit', 'Gold ghost: best run today, hook on for a short tow': 'Goldener Geist: Tagesbester, kurz einhaken und mitziehen lassen', 'Blue ghost: the player before you, or your last run': 'Blauer Geist: der Spieler vor dir oder dein letzter Lauf', 'Over Mach 1 you break the sound barrier': 'Ab Mach 1 durchbrichst du die Schallmauer', 'Every block is a real Core block from yesterday: busy blocks pull hard, empty ones break.': 'Jeder Block ist ein echter Core-Block von gestern: volle Blöcke ziehen stark, leere reißen.',
     'Hooking a ghost never uses up a tap.': 'Einen Geist anzuhaken kostet nie einen Tipp.', 'A ghost pulls you up over it.': 'Ein Geist zieht dich nach oben über sich.',
     'Swing, don’t mash: only a real swing gives a boost. Five quick taps in a row are fine, more overheat the hook and it jams.': 'Schwingen statt hämmern: Nur ein echter Schwung gibt Schub. Fünfmal schnell hintereinander tippen ist okay, danach überhitzt der Haken und klemmt.', 'Swing, don’t mash: only a real swing gives a boost. Three quick taps in a row are fine, more overheat the hook and it jams.': 'Schwingen statt hämmern: Nur ein echter Schwung gibt Schub. Dreimal schnell hintereinander tippen ist okay, danach überhitzt der Haken und klemmt.', 'TAPS': 'TIPPS', 'SWING!': 'SCHWINGEN!', 'JAMMED': 'KLEMMT', 'FULL': 'VOLL', 'Hook jammed!': 'Haken klemmt!',
@@ -103,7 +104,7 @@ const T = {
     'Hold to start · PC: space': '長押しでスタート · PC:スペース', 'Best today': '今日のベスト', 'Your place': 'あなたの順位', 'Best of the day': '今日の1位',
     'Daily top 3 win {d} dOckie · month top 3: {m}': '日間トップ3に{d} dOckie · 月間トップ3:{m}', 'Log in to save runs & win': 'ログインして記録を保存&賞品を獲得',
     'Share': 'シェア', 'Best of the day in dOckie Hook: {t} 🪝👑 Can you beat it? $DOCKIE': 'dOckie Hookで今日の1位:{t} 🪝👑 抜けるかな? $DOCKIE', 'New personal best in dOckie Hook: {t} 🪝 Place #{p} today. Can you beat it? $DOCKIE': 'dOckie Hookで自己ベスト:{t} 🪝 今日{p}位。抜けるかな? $DOCKIE', 'New personal best in dOckie Hook: {t} 🪝 Can you beat it? $DOCKIE': 'dOckie Hookで自己ベスト:{t} 🪝 抜けるかな? $DOCKIE', 'Log in with CorePass': 'CorePassでログイン', 'Finish!': 'ゴール!', 'New personal best': '自己ベスト更新', 'Best of the day!': '今日の1位!', 'vs. your best': 'ベストとの差',
-    'vs. last run': '前回との差', 'Place today': '今日の順位', 'Tap for the next run': 'タップで次のラン', 'checking run…': 'ランを確認中…',
+    'vs. last run': '前回との差', 'Stars': 'スター', 'Best Star Run of the day!': '今日のベストStar Run!', 'Most stars on a finished run wins, the time breaks ties.': 'ゴールしたランでスターを一番多く集めた人の勝ち。同数ならタイムで決まります。', '{n} stars on today\'s course.': '今日のコースのスターは{n}個。', 'Place today': '今日の順位', 'Tap for the next run': 'タップで次のラン', 'checking run…': 'ランを確認中…',
     'Prizes': '賞品', 'How to play': '遊び方', 'Strong block: pulls hard': '強いブロック:強く引っぱる', 'Dashed block: breaks after a moment': '点線ブロック:少しで切れる', 'Gold ghost: best run today, hook on for a short tow': '金のゴースト:今日のベスト。少しの間つかまって引っぱってもらえる', 'Blue ghost: the player before you, or your last run': '青のゴースト:前のプレイヤーか、あなたの前回のラン', 'Over Mach 1 you break the sound barrier': 'マッハ1を超えると音速の壁を突破', 'Every block is a real Core block from yesterday: busy blocks pull hard, empty ones break.': 'ブロックはすべて昨日の本物のCoreブロック。混んでいるブロックは強く引き、空のブロックは切れます。',
     'Hooking a ghost never uses up a tap.': 'ゴーストにフックしてもタップは減りません。', 'A ghost pulls you up over it.': 'ゴーストはあなたを上へ引き上げます。',
     'Swing, don’t mash: only a real swing gives a boost. Five quick taps in a row are fine, more overheat the hook and it jams.': '連打ではなくスイング:しっかり振ったときだけ加速します。素早いタップは5回まで大丈夫、それ以上続けるとフックが過熱して動かなくなります。', 'Swing, don’t mash: only a real swing gives a boost. Three quick taps in a row are fine, more overheat the hook and it jams.': '連打ではなくスイング:しっかり振ったときだけ加速します。素早いタップは3回まで大丈夫、それ以上続けるとフックが過熱して動かなくなります。', 'TAPS': '連打', 'SWING!': 'スイング!', 'JAMMED': '故障中', 'FULL': '回復', 'Hook jammed!': 'フック故障!',
@@ -145,6 +146,7 @@ const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } cat
 
 // ---------- state ----------
 let state = null, course = null, day = localDay(), online = false;
+let starG = null; // Star Run: the day's best star ghost (only shown, never hooked)
 let best = null;   // hookable ghost {id?, name, time, p}
 let relay = null;  // "before you" ghost (or your last run when offline)
 let echoes = [];   // used for the next run (server's copy when logged in)
@@ -159,7 +161,7 @@ async function load() {
     const s = await api('/hook/api/state'); if (!s.course) throw new Error(s.error || 'no course');
     state = s; online = true; day = s.day; course = s.course;
     local = store.get('hook-local-' + day) || { best: null, last: null };
-    best = s.best; relay = s.relay || mineGhost(); echoes = s.me ? s.me.echoes || [] : (local.last?.rel || []);
+    best = s.best; starG = s.starGhost || null; relay = s.relay || mineGhost(); echoes = s.me ? s.me.echoes || [] : (local.last?.rel || []);
     if (!s.me) { // logged out: race your own local best if the server has none
       if (!best && local.best) best = { name: tr('BEST'), time: local.best.time, p: local.best.p, local: true };
     }
@@ -209,7 +211,7 @@ function onFinish(time) {
   [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => sfx(f, 0.08), i * 90)); burst(G.P.x, G.P.y, '#facc15', 50); confetti();
   fx.winT = performance.now(); bubble('WUFF!', true);
   const prevBest = state?.me ? state.me.best : local.best?.time ?? null;
-  result = { time, prevBest, lastTime, isBest: prevBest == null || time < prevBest, pending: !!state?.me };
+  result = { time, prevBest, lastTime, isBest: prevBest == null || time < prevBest, pending: !!state?.me, stars: G.ores.filter((o) => o.got && o.kind === 'hi').length, starsMax: starsOf(course) };
   lastTime = time; keepRun(time); uiState = 'done'; renderUI();
 }
 function keepRun(time) {
@@ -230,7 +232,8 @@ async function submit(run) {
   const r = await api('/hook/api/run', { method: 'POST', body: JSON.stringify({ day, coreV: CORE_V, ghost: run.ghost, echoes: run.echoes, inputs: run.inputs, time: run.time, ua: navigator.userAgent }) }).catch((e) => ({ error: e.message }));
   if (r.ok) {
     echoes = r.echoes || []; state.me.best = r.best; state.me.bestPct = r.bestPct; state.me.place = r.place; state.board = r.board || state.board; state.players = r.players;
-    if (r.ghost) best = r.ghost; relay = r.relay || mineGhost();
+    if (r.ghost) best = r.ghost; relay = r.relay || mineGhost(); if (r.starGhost) starG = r.starGhost; if (r.starBoard) state.starBoard = r.starBoard; if (r.star) state.me.star = r.star;
+    if (result && run.time != null) { result.starPlace = r.star?.place; result.dayStar = r.dayStar; result.newStar = r.newStar; }
     if (result && run.time != null && result.pending) { result.pending = false; result.place = r.place; result.dayBest = r.dayBest; result.newBest = r.newBest; result.serverTime = r.time; if (uiState === 'done') renderUI(); }
   } else {
     if (result && result.pending) { result.pending = false; result.error = r.error || 'error'; if (uiState === 'done') renderUI(); }
@@ -298,6 +301,7 @@ function renderUI() {
       ${r.dayBest ? `<span class="tag gold">👑 ${tr('Best of the day!')}</span> ` : ''}${r.isBest ? `<span class="tag">${tr('New personal best')}</span>` : ''}
       ${vs != null ? `<div class="row"><span>${tr('vs. your best')}</span><b class="${vs <= 0 ? 'good' : 'bad'}">${vs <= 0 ? '−' : '+'}${fmt(Math.abs(vs))}</b></div>` : ''}
       ${r.lastTime != null ? `<div class="row"><span>${tr('vs. last run')}</span><b class="${r.time <= r.lastTime ? 'good' : 'bad'}">${r.time <= r.lastTime ? '−' : '+'}${fmt(Math.abs(r.time - r.lastTime))}</b></div>` : ''}
+      <div class="row"><span>⭐ ${tr('Stars')}</span><b>${r.stars}/${r.starsMax}${r.starPlace ? ` · ${tr('Star Run')} #${r.starPlace}` : ''}</b></div>${r.dayStar ? `<span class="tag" style="background:#c084fc33;color:#e9d5ff">⭐ ${tr('Best Star Run of the day!')}</span>` : ''}
       ${r.pending ? `<div class="row"><span>${tr('checking run…')}</span><b>⏳</b></div>` : r.error ? `<div class="row"><span class="bad">${esc(tr('Run not saved: {e}', { e: r.error }))}</span></div>` : r.place ? `<div class="row"><span>${tr('Place today')}</span><b class="good">#${r.place}</b></div>` : ''}
       ${!state?.me && online ? `<div class="btns"><button class="btn solid" data-a="login">${tr('Log in with CorePass')}</button></div><div class="small">${tr('Log in to save runs & win')}</div>` : `<div class="btns"><button class="btn" data-a="board">🏆 ${tr('Board')}</button>${r.isBest || r.dayBest ? `<button class="btn" data-a="share">𝕏 ${tr('Share')}</button>` : ''}</div>`}
       <div class="hint">${tr('Tap for the next run')}</div></div>`;
@@ -313,7 +317,7 @@ function shareRun() {
 }
 
 // ---------- board & prizes ----------
-let boardTab = 'day';
+let boardTab = 'day', boardMode = 'time'; // day board: ⏱ Time Race or ⭐ Star Run
 const avatar = (r) => `<span class="av" style="background:${esc(r.color || '#27272a')}33">${r.img ? `<img src="${API}${esc(r.img)}" alt="">` : esc(r.avatar || '🐕')}</span>`;
 async function openBoard(tab) {
   boardTab = tab; $('panel').classList.add('on');
@@ -323,12 +327,14 @@ async function openBoard(tab) {
   const TABS = [['day', '🏆', tr('Today')], ['month', '📅', tr('Month')], ['prizes', '🎁', tr('Prizes')], ['help', '❓', tr('How to play')]];
   let body = '';
   if (tab === 'day' || tab === 'month') {
-    const rows = (!s ? [] : tab === 'day' ? s.board : s.month).slice(0, 10); // 18.12. (Flo): top 10, then your own place below if you are not in it
+    const star = tab === 'day' && boardMode === 'star';
+    const rows = (!s ? [] : star ? s.starBoard || [] : tab === 'day' ? s.board : s.month).slice(0, 10); // 18.12. (Flo): top 10, then your own place below if you are not in it
     const mineRow = !s?.me || rows.some((r) => r.uid === meId) ? null
+      : star ? (s.me.star?.place ? { ...s.me, place: s.me.star.place, uid: meId, stars: s.me.star.n, time: s.me.star.time } : null)
       : tab === 'day' ? (s.me.place ? { place: s.me.place, uid: meId, ...s.me, time: s.me.best, pct: s.me.bestPct } : null)
       : s.me.month ? { ...s.me, ...s.me.month, uid: meId } : null;
-    body = (rows.length ? rows.map((r) => `<div class="li ${r.uid === meId ? 'me' : ''}"><span class="n p${r.place}">${r.place <= 3 ? ['🥇', '🥈', '🥉'][r.place - 1] : r.place}</span>${avatar(r)}<span class="nm">${esc(r.name)}</span><b>${tab === 'day' ? score(r) : nf(r.points) + ' ' + tr('points')}</b></div>`).join('') : `<p style="color:#a1a1aa;text-align:center;font-size:15px;margin:24px 0">${tr('No runs yet today. Be the first!')}</p>`)
-      + (mineRow ? `<div class="li gap">⋯</div><div class="li me"><span class="n">${mineRow.place}</span>${avatar(mineRow)}<span class="nm">${esc(mineRow.name)}</span><b>${tab === 'day' ? score(mineRow) : nf(mineRow.points) + ' ' + tr('points')}</b></div>` : '')
+    body = (tab === 'day' ? `<div class="modes"><button class="mode ${star ? '' : 'on'}" data-mode="time">⏱ Time Race</button><button class="mode ${star ? 'on' : ''}" data-mode="star">⭐ Star Run</button></div>${star ? `<div class="small" style="text-align:center;margin:-4px 0 8px">${tr('Most stars on a finished run wins, the time breaks ties.')}${s?.starsMax ? ' ' + tr('{n} stars on today\'s course.', { n: s.starsMax }) : ''}</div>` : ''}` : '') + (rows.length ? rows.map((r) => `<div class="li ${r.uid === meId ? 'me' : ''}"><span class="n p${r.place}">${r.place <= 3 ? ['🥇', '🥈', '🥉'][r.place - 1] : r.place}</span>${avatar(r)}<span class="nm">${esc(r.name)}</span><b>${star ? '⭐ ' + r.stars + ' · ' + score(r) : tab === 'day' ? score(r) : nf(r.points) + ' ' + tr('points')}</b></div>`).join('') : `<p style="color:#a1a1aa;text-align:center;font-size:15px;margin:24px 0">${tr('No runs yet today. Be the first!')}</p>`)
+      + (mineRow ? `<div class="li gap">⋯</div><div class="li me"><span class="n">${mineRow.place}</span>${avatar(mineRow)}<span class="nm">${esc(mineRow.name)}</span><b>${star ? '⭐ ' + mineRow.stars + ' · ' + score(mineRow) : tab === 'day' ? score(mineRow) : nf(mineRow.points) + ' ' + tr('points')}</b></div>` : '')
       + (s ? `<div class="small" style="text-align:center">${tr('New course in {h}', { h: hh + 'h ' + mm + 'm' })}</div>` : '');
   } else if (tab === 'prizes') {
     const med = (list) => `<div class="medals">${arr(list).map((a, i) => `<div class="medal"><i>${['🥇', '🥈', '🥉'][i]}</i><b>${kfmt(a)}</b><span>dOckie</span></div>`).join('')}</div>`;
@@ -357,6 +363,7 @@ async function openBoard(tab) {
 }
 function wireSheet() {
   $('sheet').querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => openBoard(b.dataset.tab)));
+  $('sheet').querySelectorAll('[data-mode]').forEach((b) => (b.onclick = () => { boardMode = b.dataset.mode; openBoard('day'); }));
   $('sheet').querySelectorAll('[data-a]').forEach((b) => (b.onclick = async (e) => { e.preventDefault(); const a = b.dataset.a; if (a === 'close') closePanel(); else if (a === 'login') openLogin(); else if (a === 'logout') { await api('/quest/api/logout', { method: 'POST' }).catch(() => {}); token = null; clearTok(); closePanel(); load(); } }));
 }
 function closePanel() { $('panel').classList.remove('on'); clearInterval(loginPoll); }
@@ -569,6 +576,7 @@ function draw(now) {
   const ghostDraw = (g, tint, label, hi, ly = 52) => { const p = gAt(g, f); if (!p) return; drawDog(p.x, p.y, { vx: p.vx, vy: p.vy, alpha: 0.42, tint, mood: G.running ? 'fly' : 'idle', now, scale: 1.2 });
     ctx.save(); ctx.globalAlpha = 0.85; ctx.fillStyle = tint; ctx.font = '800 12px Inter'; ctx.textAlign = 'center'; ctx.fillText(label, p.x, p.y - ly); if (hi) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, 44, 0, 6.28); ctx.stroke(); } ctx.restore(); };
   if (relay && relay.p !== best?.p && !(relay.id && relay.id === best?.id)) ghostDraw(relay, '#60a5fa', (relay.local ? tr('YOU LAST') : '↻ ' + tr('BEFORE YOU') + ' · ' + relay.name).slice(0, 34), false, 52);
+  if (starG && starG.id !== best?.id) ghostDraw(starG, '#c084fc', ('⭐ ' + (starG.stars ?? '') + ' · ' + starG.name).slice(0, 30), false, 84);
   if (best) { const cool = G.t < G.gCool; ghostDraw(best, '#facc15', (cool ? '⏳ ' + Math.ceil(G.gCool - G.t) + ' · ' : '👑 ') + (best.local ? tr('BEST') : best.name).slice(0, 24), tg && tg.kind === 'g', 68); }
   // rope from the collar
   if (G.hook) { const p = sim.pivot(); if (p) { ctx.strokeStyle = G.hook.kind === 'g' ? '#fde68a' : G.hook.kind === 'e' ? '#22d3ee' : '#facc15'; ctx.lineWidth = 3; ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 10; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(P.x + 9, P.y - 12); ctx.stroke(); ctx.shadowBlur = 0; } }
@@ -627,9 +635,10 @@ function draw(now) {
   if (G.running && !G.done && !G.dead && course?.rules >= 3) drawTaps(now);
   const top = 52 + (window.visualViewport ? 0 : 0);
   ctx.textAlign = 'left'; ctx.fillStyle = '#f4f4f5'; ctx.font = '800 26px Syne'; ctx.fillText(fmt(G.t), 16, top + 26);
+  { const got = G.ores.filter((o) => o.got && o.kind === 'hi').length, all = G.ores.filter((o) => o.kind === 'hi').length; if (all) { ctx.font = '800 15px Syne'; ctx.fillStyle = '#e9d5ff'; ctx.fillText('⭐ ' + got + '/' + all, 16, top + 64); } }
   const d = delta(); if (d != null && !G.done) { ctx.textAlign = 'right'; ctx.font = '800 18px Syne'; ctx.fillStyle = d <= 0 ? '#22e584' : '#ff4d6d'; ctx.fillText((d <= 0 ? '−' : '+') + fmt(Math.abs(d)), W - 16, top + 24); }
   ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fillRect(16, top + 38, W - 32, 4); ctx.fillStyle = '#facc15'; ctx.fillRect(16, top + 38, (W - 32) * Math.min(1, Math.max(0, P.x / X_END)), 4);
-  for (const [g, c] of [[relay, '#60a5fa'], [best, '#fde68a']]) { const p = gAt(g, f); if (p) { ctx.fillStyle = c; ctx.fillRect(16 + (W - 32) * Math.min(1, p.x / X_END) - 1, top + 34, 3, 12); } }
+  for (const [g, c] of [[relay, '#60a5fa'], [starG, '#c084fc'], [best, '#fde68a']]) { const p = gAt(g, f); if (p) { ctx.fillStyle = c; ctx.fillRect(16 + (W - 32) * Math.min(1, p.x / X_END) - 1, top + 34, 3, 12); } }
 }
 
 // ---------- loop (fixed physics step) ----------
