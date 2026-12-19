@@ -264,7 +264,7 @@ function getTok() { const c = document.cookie.match(/(?:^|; )coreTok=([^;]+)/); 
 function setTok(t) { localStorage.setItem('coreLicenseToken', t); if (/(^|\.)coredrop\.fun$/.test(location.hostname)) document.cookie = 'coreTok=' + encodeURIComponent(t) + '; domain=.coredrop.fun; path=/; max-age=' + 30 * 86400 + '; secure; samesite=lax'; }
 function clearTok() { localStorage.removeItem('coreLicenseToken'); if (/(^|\.)coredrop\.fun$/.test(location.hostname)) document.cookie = 'coreTok=; domain=.coredrop.fun; path=/; max-age=0; secure; samesite=lax'; }
 // ---------- languages: EN / DE / JA (button in the header; first visit follows the browser) ----------
-const LANGS = { en: 'EN', de: 'DE', ja: '日本語', zh: '中文', nl: 'Nederlands' };
+const LANGS = { en: 'EN', de: 'DE', ja: '日本語', zh: '中文', nl: 'NL' };
 const LANG = (() => { const s = localStorage.getItem('ccLang'); if (LANGS[s]) return s; const n = (navigator.language || 'en').slice(0, 2).toLowerCase(); return LANGS[n] ? n : 'en'; })();
 const LOC = { en: 'en-GB', de: 'de-DE', ja: 'ja-JP', zh: 'zh-CN', nl: 'nl-NL' }[LANG];
 document.documentElement.lang = LANG;
