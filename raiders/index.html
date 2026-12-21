@@ -162,7 +162,7 @@
       <h3 class="cz text-lg font-bold text-volt" data-t>The code of the raid</h3>
       <ol class="mt-3 space-y-2 list-decimal list-inside marker:text-volt">
         <li data-t>Post on X in your own words about Core, dOckie or anything on coredrop.</li>
-        <li data-t>Every raid needs #CoreRaiders and #ad (or #Anzeige): you get paid for it, so it is an ad.</li>
+        <li data-t>Every raid needs #CoreRaiders. Also welcome: $CTN $XCB #CoreBlockchain $dOckie</li>
         <li data-t>Your own posts, quote posts and replies in your own thread count. Replies under other people's posts do not.</li>
         <li data-t>At least 8 words of your own, nothing copied, 2 minutes between raids. Only posts from today count.</li>
         <li data-t>Up to 10 raids a day. Chests open at 3, 6 and 10 raids.</li>
@@ -201,7 +201,7 @@ const DE = {
   'Won': 'Gewonnen', 'Paid out': 'Ausgezahlt', 'Payout': 'Auszahlung', 'Every Monday to your CorePass': 'Jeden Montag auf dein CorePass',
   'The code of the raid': 'Der Kodex des Raids',
   'Post on X in your own words about Core, dOckie or anything on coredrop.': 'Poste auf X in eigenen Worten über Core, dOckie oder etwas auf coredrop.',
-  'Every raid needs #CoreRaiders and #ad (or #Anzeige): you get paid for it, so it is an ad.': 'Jeder Raid braucht #CoreRaiders und #Anzeige (oder #ad): Du bekommst etwas dafür, also ist es Werbung.',
+  'Every raid needs #CoreRaiders. Also welcome: $CTN $XCB #CoreBlockchain $dOckie': 'Jeder Raid braucht #CoreRaiders. Gern gesehen sind auch $CTN $XCB #CoreBlockchain $dOckie',
   "Your own posts, quote posts and replies in your own thread count. Replies under other people's posts do not.": 'Es zählen eigene Posts, Zitat-Posts und Antworten im eigenen Thread. Antworten unter fremden Posts zählen nicht.',
   'At least 8 words of your own, nothing copied, 2 minutes between raids. Only posts from today count.': 'Mindestens 8 eigene Wörter, nichts kopiert, 2 Minuten zwischen zwei Raids. Es zählen nur Posts von heute.',
   'Up to 10 raids a day. Chests open at 3, 6 and 10 raids.': 'Bis zu 10 Raids am Tag. Truhen öffnen sich bei 3, 6 und 10 Raids.',
@@ -217,7 +217,7 @@ const DE = {
 };
 const ERR_DE = {
   'Paste the link of your post': 'Füge den Link deines Posts ein', 'Only posts from today count': 'Es zählen nur Posts von heute', 'must contain #CoreRaiders': 'muss #CoreRaiders enthalten',
-  'add #ad or #Anzeige': 'füge #Anzeige oder #ad hinzu', 'already counted': 'wurde schon gezählt', 'Too close to': 'Zu ähnlich wie', 'Leave at least': 'Lass mindestens',
+  'already counted': 'wurde schon gezählt', 'Too close to': 'Zu ähnlich wie', 'Leave at least': 'Lass mindestens',
 };
 let LANG = localStorage.getItem('raidLang') || ((navigator.language || '').startsWith('de') ? 'de' : 'en');
 const tr = (s, v = {}) => { let o = LANG === 'de' && DE[s] ? DE[s] : s; for (const k in v) o = o.replace('{' + k + '}', v[k]); return o; };
@@ -386,7 +386,7 @@ function composeText() {
   const ideas = de
     ? ['Was mir an Core Blockchain gefällt: ', 'Heute auf CalloutCore getippt: ', 'Mein Tipp für Core diese Woche: ', 'Warum ich dOckie halte: ']
     : ['What I like about Core Blockchain: ', 'Made my call on CalloutCore today: ', 'My Core take this week: ', 'Why I hold dOckie: '];
-  return ideas[Math.floor(Math.random() * ideas.length)] + '\n\n#CoreRaiders ' + (de ? '#Anzeige' : '#ad') + ' coredrop.fun';
+  return ideas[Math.floor(Math.random() * ideas.length)] + '\n\n#CoreRaiders #CoreBlockchain $XCB $CTN $dOckie coredrop.fun';
 }
 function render(s, quiet) {
   $('loginBox').classList.add('hidden'); $('logout').classList.remove('hidden');
