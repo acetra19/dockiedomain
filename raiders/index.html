@@ -178,7 +178,7 @@
 
   <div class="panel rounded-2xl p-5 sm:p-6">
     <div class="flex items-center justify-between"><h3 class="cz text-lg font-bold text-volt" data-t>Raiding today</h3><p class="text-xs text-zinc-400"><b id="total" class="text-zinc-100">0</b> <span data-t>raiders enlisted</span></p></div>
-    <a href="https://t.me/RaidersOfTheCore" target="_blank" rel="noopener" class="mt-3 flex items-center gap-3 rounded-xl border border-sky-400/40 bg-sky-400/10 px-3 py-2 hover:border-sky-300"><span class="text-xl">✈</span><span class="flex-1 text-sm"><b class="text-sky-200" data-t>Telegram: Raiders of the Core</b><span class="block text-xs text-zinc-400" data-t>Every raid lands there. Support your fellow raiders with likes and reposts.</span></span><span class="text-sky-200">›</span></a>
+    <button id="tgJoin" class="mt-3 w-full text-left flex items-center gap-3 rounded-xl border border-sky-400/40 bg-sky-400/10 px-3 py-2 hover:border-sky-300"><span class="text-xl">✈</span><span class="flex-1 text-sm"><b class="text-sky-200" data-t>Telegram: Raiders of the Core</b><span class="block text-xs text-zinc-400" data-t>Every raid lands there. Support your fellow raiders with likes and reposts.</span><span class="block text-[11px] text-sky-300/80 mt-0.5" data-t>Private channel: entry only with a CorePass login (bot protection).</span></span><span class="text-sky-200">›</span></button>
     <div id="board" class="mt-3 flex flex-wrap gap-2 text-sm"></div>
   </div>
   <p class="text-center text-[11px] text-zinc-500 max-w-2xl mx-auto pt-2" data-t>Core Raiders is in beta. Rules, missions, chests and odds may change at any time. There is no claim to rewards; we may cap, pause or end the program and stop payouts for misuse. Posts are your own responsibility and must follow the rules of X.</p>
@@ -215,6 +215,7 @@ const DE = {
   'waiting for Monday': 'wartet auf Montag', 'checked by hand': 'wird von Hand geprüft', 'blocked': 'gesperrt', 'deleted raids found: checked by hand': 'gelöschte Raids gefunden: wird von Hand geprüft', 'prize wallet is being refilled': 'Preistopf wird aufgefüllt',
   'Core Raiders is in beta. Rules, missions, chests and odds may change at any time. There is no claim to rewards; we may cap, pause or end the program and stop payouts for misuse. Posts are your own responsibility and must follow the rules of X.': 'Core Raiders ist eine Beta-Version. Regeln, Missionen, Truhen und Gewinnchancen können sich jederzeit ändern. Ein Anspruch auf Belohnungen besteht nicht; wir können das Programm begrenzen, pausieren oder beenden und bei Missbrauch Auszahlungen stoppen. Für deine Posts bist du selbst verantwortlich, es gelten die Regeln von X.',
   'Telegram: Raiders of the Core': 'Telegram: Raiders of the Core', 'Every raid lands there. Support your fellow raiders with likes and reposts.': 'Dort landet jeder Raid. Unterstütze die anderen Raider mit Likes und Reposts.',
+  'Private channel: entry only with a CorePass login (bot protection).': 'Privater Kanal: Zutritt nur mit CorePass-Login (Bot-Schutz).', 'Log in with CorePass first, then you get your invite link.': 'Melde dich zuerst mit CorePass an, dann bekommst du deinen Einladungslink.', 'Your personal invite link is ready (valid 15 minutes, one use).': 'Dein persönlicher Einladungslink ist bereit (15 Minuten gültig, einmal nutzbar).', 'Open Telegram': 'Telegram öffnen',
   'Nobody yet. Be the first raider today.': 'Noch niemand. Sei heute der erste Raider.',
 };
 const ERR_DE = {
@@ -432,6 +433,15 @@ async function join(link) {
 }
 $('joinNow').onclick = () => join(); $('joinGo').onclick = () => join($('joinLink').value.trim());
 
+$('tgJoin').onclick = async () => {
+  if (!token) { toast(tr('Log in with CorePass first, then you get your invite link.'), true); showLogin(); $('loginBox').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  const r = await call(R, '/telegram', { method: 'POST', body: '{}' });
+  if (r.error) { toast(r.error, true); return; }
+  const box = $('tgJoin'); const a = el('a', 'mt-2 block rounded-xl bg-sky-400 text-black font-bold px-4 py-2.5 text-center', tr('Open Telegram')); a.href = r.link; a.target = '_blank'; a.rel = 'noopener';
+  const n = el('p', 'text-xs text-sky-200 mt-2', tr('Your personal invite link is ready (valid 15 minutes, one use).'));
+  box.nextElementSibling?.dataset.tg && box.nextElementSibling.remove(); const w = el('div'); w.dataset.tg = 1; w.append(n, a); box.after(w);
+  location.href = r.link;
+};
 async function board() {
   const b = await fetch(R + '/board').then((r) => r.json()).catch(() => null); if (!b) return;
   $('total').textContent = b.raiders; const box = $('board'); box.textContent = '';
