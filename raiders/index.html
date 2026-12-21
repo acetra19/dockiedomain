@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Core Raiders – post, raid, open chests for $DOCKIE</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="Join the Core Raiders: up to 10 raids a day on X, open bronze, silver and gold chests, win up to 10,000 $DOCKIE." />
+  <meta property="og:title" content="Core Raiders" />
+  <meta property="og:description" content="10 raids a day. Three chests. Up to 10,000 $DOCKIE. Hold the line." />
+  <meta property="og:image" content="https://raiders.coredrop.fun/og.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="https://mcp.coredrop.fun/logos/dockie-32.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { theme: { extend: { colors: { volt: '#facc15' } } } };</script>
+  <style>
+    @font-face { font-family: 'Cinzel'; src: url('cinzel.woff2') format('woff2'); font-weight: 400 900; font-display: swap; }
+    html { background: #000; }
+    body { background: #050505; font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+    .cz { font-family: 'Cinzel', Georgia, serif; letter-spacing: .06em; }
+    .hero > video, .hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,.55) 55%, #050505 100%); }
+    .panel { background: linear-gradient(180deg, rgba(24,24,27,.85), rgba(9,9,11,.92)); border: 1px solid rgba(250,204,21,.18); }
+    .hex { clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%); }
+    /* shield: 10 segments */
+    .seg { transition: fill .35s, filter .35s; }
+    .seg.on { fill: #facc15; filter: drop-shadow(0 0 6px rgba(250,204,21,.8)); }
+    .seg.new { animation: segpop .7s ease-out; }
+    @keyframes segpop { 0% { fill: #fff; filter: drop-shadow(0 0 18px #fff); } 100% { fill: #facc15; } }
+    /* chests */
+    .chest { position: relative; cursor: default; user-select: none; -webkit-tap-highlight-color: transparent; }
+    .chest svg { width: 100%; height: auto; overflow: visible; }
+    .chest .lid { transform-origin: 50% 62%; transform-box: fill-box; transition: transform .5s cubic-bezier(.3,1.6,.5,1); }
+    .chest.ready { cursor: pointer; }
+    .chest.ready svg { animation: wobble 2.4s ease-in-out infinite; filter: drop-shadow(0 0 14px var(--glow)); }
+    .chest.ready:hover svg { animation-duration: .9s; }
+    .chest.shake svg { animation: shake .09s linear infinite; filter: drop-shadow(0 0 26px var(--glow)); }
+    .chest.open .lid { transform: rotate(-24deg) translate(-6px,-26px); }
+    .chest.locked { opacity: .45; filter: grayscale(.7); }
+    .chest .rays { opacity: 0; transition: opacity .3s; }
+    .chest.open .rays { opacity: 1; animation: spin 9s linear infinite; transform-origin: 50% 50%; transform-box: fill-box; }
+    @keyframes wobble { 0%, 86%, 100% { transform: rotate(0); } 89% { transform: rotate(-4deg); } 92% { transform: rotate(4deg); } 95% { transform: rotate(-2deg); } }
+    @keyframes shake { 0% { transform: translate(0,0) rotate(0); } 25% { transform: translate(-3px,1px) rotate(-2deg); } 50% { transform: translate(2px,-2px) rotate(2deg); } 75% { transform: translate(-1px,2px) rotate(-1deg); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .win { animation: winpop .6s cubic-bezier(.2,1.8,.4,1) both; }
+    @keyframes winpop { 0% { transform: scale(.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    #fx { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
+    .toast { animation: toast 4.5s ease both; }
+    @keyframes toast { 0% { transform: translateY(20px); opacity: 0; } 8%, 85% { transform: none; opacity: 1; } 100% { opacity: 0; } }
+    .qr svg { width: 100%; height: auto; display: block; }
+    .odds td { padding: .2rem .5rem; }
+  </style>
+</head>
+<body class="text-zinc-100 antialiased min-h-screen">
+<canvas id="fx"></canvas>
+
+<section class="hero relative overflow-hidden min-h-[62vh] sm:min-h-[70vh] flex flex-col">
+  <img src="bg.jpg" alt="" />
+  <video src="bg.mp4" poster="bg.jpg" autoplay muted loop playsinline></video>
+  <nav class="relative z-10 w-full max-w-4xl mx-auto px-4 py-5 flex items-center justify-between">
+    <a href="https://dockie.coredrop.fun/" class="flex items-center gap-3">
+      <img src="https://mcp.coredrop.fun/logos/dockie-64.png" alt="" class="w-9 h-9 rounded-full border border-volt/60" />
+      <span class="text-xs uppercase tracking-[0.3em] text-volt/90">$DOCKIE</span>
+    </a>
+    <div class="flex items-center gap-3 text-xs">
+      <a href="https://callout.coredrop.fun/" class="text-zinc-300 hover:text-volt" data-t>CalloutCore</a>
+      <button id="lang" class="rounded-full border border-zinc-600 px-2 py-1 text-zinc-300 hover:text-volt">DE</button>
+      <button id="logout" class="hidden text-zinc-400 hover:text-volt" data-t>Log out</button>
+    </div>
+  </nav>
+  <div class="relative z-10 flex-1 flex flex-col items-center justify-center text-center px-4 pb-10">
+    <svg viewBox="0 0 100 100" class="w-16 h-16 sm:w-20 sm:h-20 drop-shadow-[0_0_18px_rgba(250,204,21,.7)]"><polygon points="27,8 73,8 96,50 73,92 27,92 4,50" fill="#0a0a0a" stroke="#facc15" stroke-width="5"/><path d="M44 24h12v20h20v12H56v20H44V56H24V44h20z" fill="#facc15"/></svg>
+    <h1 class="cz text-5xl sm:text-7xl font-black mt-4 leading-none">CORE <span class="text-volt">RAIDERS</span></h1>
+    <span class="mt-3 rounded-full border border-volt/60 bg-black/60 px-3 py-0.5 text-[10px] font-bold uppercase tracking-[0.3em] text-volt">Beta</span>
+    <p class="mt-4 max-w-xl text-zinc-200 text-sm sm:text-base" data-t>Post about Core on X. Ten raids a day. Three chests. Up to 10,000 $DOCKIE in a single chest.</p>
+    <p class="mt-2 text-[11px] uppercase tracking-[0.35em] text-volt/80 cz">Hold the line</p>
+  </div>
+</section>
+
+<main class="relative z-10 max-w-4xl mx-auto px-4 -mt-6 pb-24 space-y-5">
+
+  <!-- login -->
+  <div id="loginBox" class="panel rounded-2xl p-5 sm:p-6 hidden">
+    <h2 class="cz text-xl font-bold text-volt" data-t>Enlist with CorePass</h2>
+    <p class="text-sm text-zinc-300 mt-1" data-t>Same login as CalloutCore, dOckie Hook and the Core License.</p>
+    <button id="login" class="mt-4 rounded-xl bg-volt text-black font-bold px-5 py-2.5 hover:brightness-110" data-t>Log in with CorePass</button>
+    <div id="loginQr" class="hidden mt-4 flex flex-col sm:flex-row gap-4 items-center">
+      <div class="qr w-48 rounded-xl bg-white p-2"></div>
+      <div class="text-sm text-zinc-300 space-y-2">
+        <p data-t>Scan with CorePass.</p>
+        <a id="loginOpen" class="hidden inline-block rounded-xl border border-volt/60 text-volt px-4 py-2" href="#" data-t>Open in CorePass</a>
+        <p id="loginState" class="text-xs text-zinc-500"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- join -->
+  <div id="joinBox" class="panel rounded-2xl p-5 sm:p-6 hidden">
+    <h2 class="cz text-xl font-bold text-volt" data-t>Join the Core Raiders</h2>
+    <div id="joinLic" class="hidden mt-2">
+      <p class="text-sm text-zinc-300"><span data-t>Your X account from the Core License:</span> <b id="licHandle" class="text-volt"></b></p>
+      <button id="joinNow" class="mt-4 rounded-xl bg-volt text-black font-bold px-5 py-2.5 hover:brightness-110" data-t>⚔ Join with this account</button>
+    </div>
+    <div id="joinPost" class="hidden mt-2 text-sm text-zinc-300 space-y-3">
+      <p data-t>Link your X account once: post a short hello with #CoreRaiders and your code, then paste the link.</p>
+      <p><span data-t>Your code:</span> <b id="myCode" class="font-mono text-volt"></b></p>
+      <a id="joinIntent" target="_blank" rel="noopener" class="inline-block rounded-xl border border-volt/60 text-volt px-4 py-2 hover:bg-volt/10" data-t>Write the post on X</a>
+      <div class="flex gap-2"><input id="joinLink" class="flex-1 min-w-0 rounded-xl bg-black/50 border border-zinc-700 px-3 py-2.5 text-sm" placeholder="https://x.com/…/status/…" /><button id="joinGo" class="rounded-xl bg-volt text-black font-bold px-4" data-t>Join</button></div>
+    </div>
+    <p id="joinErr" class="text-sm text-red-400 mt-3"></p>
+  </div>
+
+  <!-- raider dashboard -->
+  <div id="me" class="hidden space-y-5">
+    <div class="panel rounded-2xl p-5 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p class="text-[11px] uppercase tracking-[0.25em] text-zinc-500" data-t>Today's raids</p>
+          <p class="cz text-2xl font-bold"><span id="handle" class="text-volt"></span></p>
+        </div>
+        <div class="text-right text-xs text-zinc-400">
+          <p><span data-t>Streak</span>: <b id="streak" class="text-zinc-100"></b> 🔥</p>
+          <p><span data-t>New raids in</span> <b id="reset" class="text-zinc-100 tabular-nums"></b></p>
+        </div>
+      </div>
+      <div class="mt-4 grid sm:grid-cols-[200px_1fr] gap-5 items-center">
+        <div class="mx-auto w-44 sm:w-full relative">
+          <svg id="shield" viewBox="0 0 200 230"></svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+            <p class="cz text-4xl font-black drop-shadow"><span id="count">0</span><span class="text-zinc-500 text-2xl">/10</span></p>
+          </div>
+        </div>
+        <div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <a id="compose" target="_blank" rel="noopener" class="rounded-xl bg-volt text-black font-bold px-4 py-2.5 whitespace-nowrap text-center hover:brightness-110" data-t>✍ Write a raid</a>
+            <div class="flex flex-1 gap-2 min-w-0"><input id="raidLink" class="flex-1 min-w-0 rounded-xl bg-black/50 border border-zinc-700 px-3 py-2.5 text-sm" placeholder="https://x.com/…/status/…" />
+            <button id="raidGo" class="rounded-xl border border-volt/70 text-volt font-bold px-4 hover:bg-volt/10" data-t>Submit</button></div>
+          </div>
+          <p id="raidMsg" class="text-sm mt-2 min-h-[1.25rem]"></p>
+          <p class="text-[11px] uppercase tracking-[0.25em] text-zinc-500 mt-3" data-t>Special missions today</p>
+          <div id="specials" class="mt-2 space-y-1.5"></div>
+          <p id="legendHint" class="text-xs text-zinc-400 mt-2" data-t>Clear all three and your gold chest turns legendary.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel rounded-2xl p-5 sm:p-6">
+      <p class="text-[11px] uppercase tracking-[0.25em] text-zinc-500" data-t>Your chests</p>
+      <div id="chests" class="mt-3 grid grid-cols-3 gap-3 sm:gap-6"></div>
+      <p id="vault" class="hidden text-sm text-amber-300 mt-3" data-t>The vault is empty for today. New raids and chests at midnight.</p>
+    </div>
+
+    <div class="panel rounded-2xl p-5 sm:p-6 grid sm:grid-cols-3 gap-4 text-center">
+      <div><p class="text-[11px] uppercase tracking-[0.25em] text-zinc-500" data-t>Won</p><p class="cz text-2xl font-bold text-volt"><span id="credited">0</span></p></div>
+      <div><p class="text-[11px] uppercase tracking-[0.25em] text-zinc-500" data-t>Paid out</p><p class="cz text-2xl font-bold"><span id="paid">0</span></p></div>
+      <div><p class="text-[11px] uppercase tracking-[0.25em] text-zinc-500" data-t>Payout</p><p id="hold" class="text-sm mt-1.5 text-zinc-300" data-t>Every Monday to your CorePass</p></div>
+    </div>
+  </div>
+
+  <!-- rules + odds (always visible) -->
+  <div class="grid sm:grid-cols-2 gap-5">
+    <div class="panel rounded-2xl p-5 sm:p-6 text-sm text-zinc-300">
+      <h3 class="cz text-lg font-bold text-volt" data-t>The code of the raid</h3>
+      <ol class="mt-3 space-y-2 list-decimal list-inside marker:text-volt">
+        <li data-t>Post on X in your own words about Core, dOckie or anything on coredrop.</li>
+        <li data-t>Every raid needs #CoreRaiders and #ad (or #Anzeige): you get paid for it, so it is an ad.</li>
+        <li data-t>Your own posts, quote posts and replies in your own thread count. Replies under other people's posts do not.</li>
+        <li data-t>At least 8 words of your own, nothing copied, 2 minutes between raids. Only posts from today count.</li>
+        <li data-t>Up to 10 raids a day. Chests open at 3, 6 and 10 raids.</li>
+        <li data-t>Wins are paid every Monday. Deleted raids or farm accounts stop the payout.</li>
+      </ol>
+    </div>
+    <div class="panel rounded-2xl p-5 sm:p-6 text-sm">
+      <h3 class="cz text-lg font-bold text-volt" data-t>Open odds</h3>
+      <p class="text-xs text-zinc-400 mt-1" data-t>No tricks, no fine print. The server rolls when you open a chest.</p>
+      <div id="odds" class="mt-3 space-y-3"></div>
+    </div>
+  </div>
+
+  <div class="panel rounded-2xl p-5 sm:p-6">
+    <div class="flex items-center justify-between"><h3 class="cz text-lg font-bold text-volt" data-t>Raiding today</h3><p class="text-xs text-zinc-400"><b id="total" class="text-zinc-100">0</b> <span data-t>raiders enlisted</span></p></div>
+    <div id="board" class="mt-3 flex flex-wrap gap-2 text-sm"></div>
+  </div>
+  <p class="text-center text-[11px] text-zinc-500 max-w-2xl mx-auto pt-2" data-t>Core Raiders is in beta. Rules, missions, chests and odds may change at any time. There is no claim to rewards; we may cap, pause or end the program and stop payouts for misuse. Posts are your own responsibility and must follow the rules of X.</p>
+</main>
+
+<div id="toasts" class="fixed bottom-4 inset-x-0 flex flex-col items-center gap-2 z-50 pointer-events-none px-4"></div>
+
+<script>
+// ---------- language ----------
+const DE = {
+  'CalloutCore': 'CalloutCore', 'Log out': 'Abmelden',
+  'Post about Core on X. Ten raids a day. Three chests. Up to 10,000 $DOCKIE in a single chest.': 'Poste auf X über Core. Zehn Raids am Tag. Drei Truhen. Bis zu 10.000 $DOCKIE in einer einzigen Truhe.',
+  'Enlist with CorePass': 'Mit CorePass anmelden', 'Same login as CalloutCore, dOckie Hook and the Core License.': 'Derselbe Login wie bei CalloutCore, dOckie Hook und der Core License.',
+  'Log in with CorePass': 'Mit CorePass einloggen', 'Scan with CorePass.': 'Mit CorePass scannen.', 'Open in CorePass': 'In CorePass öffnen',
+  'Join the Core Raiders': 'Tritt den Core Raiders bei', 'Your X account from the Core License:': 'Dein X-Konto aus der Core License:', '⚔ Join with this account': '⚔ Mit diesem Konto beitreten',
+  'Link your X account once: post a short hello with #CoreRaiders and your code, then paste the link.': 'Verknüpfe einmal dein X-Konto: poste ein kurzes Hallo mit #CoreRaiders und deinem Code, dann füge den Link ein.',
+  'Your code:': 'Dein Code:', 'Write the post on X': 'Post auf X schreiben', 'Join': 'Beitreten',
+  "Today's raids": 'Raids heute', 'Streak': 'Serie', 'New raids in': 'Neue Raids in', '✍ Write a raid': '✍ Raid schreiben', 'Submit': 'Einreichen',
+  'Special missions today': 'Spezialmissionen heute', 'Clear all three and your gold chest turns legendary.': 'Schaffst du alle drei, wird deine Gold-Truhe legendär.',
+  'Your chests': 'Deine Truhen', 'The vault is empty for today. New raids and chests at midnight.': 'Die Schatzkammer ist für heute leer. Neue Raids und Truhen um Mitternacht.',
+  'Won': 'Gewonnen', 'Paid out': 'Ausgezahlt', 'Payout': 'Auszahlung', 'Every Monday to your CorePass': 'Jeden Montag auf dein CorePass',
+  'The code of the raid': 'Der Kodex des Raids',
+  'Post on X in your own words about Core, dOckie or anything on coredrop.': 'Poste auf X in eigenen Worten über Core, dOckie oder etwas auf coredrop.',
+  'Every raid needs #CoreRaiders and #ad (or #Anzeige): you get paid for it, so it is an ad.': 'Jeder Raid braucht #CoreRaiders und #Anzeige (oder #ad): Du bekommst etwas dafür, also ist es Werbung.',
+  "Your own posts, quote posts and replies in your own thread count. Replies under other people's posts do not.": 'Es zählen eigene Posts, Zitat-Posts und Antworten im eigenen Thread. Antworten unter fremden Posts zählen nicht.',
+  'At least 8 words of your own, nothing copied, 2 minutes between raids. Only posts from today count.': 'Mindestens 8 eigene Wörter, nichts kopiert, 2 Minuten zwischen zwei Raids. Es zählen nur Posts von heute.',
+  'Up to 10 raids a day. Chests open at 3, 6 and 10 raids.': 'Bis zu 10 Raids am Tag. Truhen öffnen sich bei 3, 6 und 10 Raids.',
+  'Wins are paid every Monday. Deleted raids or farm accounts stop the payout.': 'Gewinne werden jeden Montag ausgezahlt. Gelöschte Raids oder Farm-Konten stoppen die Auszahlung.',
+  'Open odds': 'Offene Gewinnchancen', 'No tricks, no fine print. The server rolls when you open a chest.': 'Keine Tricks, kein Kleingedrucktes. Der Server würfelt, wenn du eine Truhe öffnest.',
+  'Raiding today': 'Heute im Raid', 'raiders enlisted': 'Raider dabei',
+  'Bronze': 'Bronze', 'Silver': 'Silber', 'Gold': 'Gold', 'Legendary': 'Legendär', 'after {n} raids': 'ab {n} Raids', 'average {v}': 'Schnitt {v}',
+  'Tap to open': 'Tippen zum Öffnen', '{n} more raids': 'noch {n} Raids', 'opened': 'geöffnet', 'Gold, all specials done': 'Gold + alle Spezialmissionen',
+  '✓ Raid counted!': '✓ Raid gezählt!', '✓ Raid counted, special mission done!': '✓ Raid gezählt, Spezialmission geschafft!', 'Checking your post on X…': 'Prüfe deinen Post auf X …',
+  'waiting for Monday': 'wartet auf Montag', 'checked by hand': 'wird von Hand geprüft', 'blocked': 'gesperrt', 'deleted raids found: checked by hand': 'gelöschte Raids gefunden: wird von Hand geprüft', 'prize wallet is being refilled': 'Preistopf wird aufgefüllt',
+  'Core Raiders is in beta. Rules, missions, chests and odds may change at any time. There is no claim to rewards; we may cap, pause or end the program and stop payouts for misuse. Posts are your own responsibility and must follow the rules of X.': 'Core Raiders ist eine Beta-Version. Regeln, Missionen, Truhen und Gewinnchancen können sich jederzeit ändern. Ein Anspruch auf Belohnungen besteht nicht; wir können das Programm begrenzen, pausieren oder beenden und bei Missbrauch Auszahlungen stoppen. Für deine Posts bist du selbst verantwortlich, es gelten die Regeln von X.',
+  'Nobody yet. Be the first raider today.': 'Noch niemand. Sei heute der erste Raider.',
+};
+const ERR_DE = {
+  'Paste the link of your post': 'Füge den Link deines Posts ein', 'Only posts from today count': 'Es zählen nur Posts von heute', 'must contain #CoreRaiders': 'muss #CoreRaiders enthalten',
+  'add #ad or #Anzeige': 'füge #Anzeige oder #ad hinzu', 'already counted': 'wurde schon gezählt', 'Too close to': 'Zu ähnlich wie', 'Leave at least': 'Lass mindestens',
+};
+let LANG = localStorage.getItem('raidLang') || ((navigator.language || '').startsWith('de') ? 'de' : 'en');
+const tr = (s, v = {}) => { let o = LANG === 'de' && DE[s] ? DE[s] : s; for (const k in v) o = o.replace('{' + k + '}', v[k]); return o; };
+const ORIG = new Map();
+function applyLang() {
+  document.documentElement.lang = LANG; document.getElementById('lang').textContent = LANG === 'de' ? 'EN' : 'DE';
+  document.querySelectorAll('[data-t]').forEach((e) => { if (!ORIG.has(e)) ORIG.set(e, e.textContent.trim()); e.textContent = tr(ORIG.get(e)); });
+}
+document.getElementById('lang').onclick = () => { LANG = LANG === 'de' ? 'en' : 'de'; localStorage.setItem('raidLang', LANG); applyLang(); if (ME) render(ME); odds(); };
+
+// ---------- login (shared token for *.coredrop.fun) ----------
+function getTok() { const c = document.cookie.match(/(?:^|; )coreTok=([^;]+)/); const l = localStorage.getItem('coreLicenseToken'); const t = l || (c ? decodeURIComponent(c[1]) : null); if (t && !l) localStorage.setItem('coreLicenseToken', t); if (t && !c) setTok(t); return t; }
+function setTok(t) { localStorage.setItem('coreLicenseToken', t); if (/(^|\.)coredrop\.fun$/.test(location.hostname)) document.cookie = 'coreTok=' + encodeURIComponent(t) + '; domain=.coredrop.fun; path=/; max-age=' + 30 * 86400 + '; secure; samesite=lax'; }
+function clearTok() { localStorage.removeItem('coreLicenseToken'); if (/(^|\.)coredrop\.fun$/.test(location.hostname)) document.cookie = 'coreTok=; domain=.coredrop.fun; path=/; max-age=0; secure; samesite=lax'; }
+const Q = 'https://mcp.coredrop.fun/quest/api', R = 'https://mcp.coredrop.fun/raiders/api';
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const fmt = (n) => Number(n).toLocaleString(LANG === 'de' ? 'de-DE' : 'en-US');
+const isPhone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+let token = getTok(), ME = null;
+async function call(base, path, opt = {}) {
+  const r = await fetch(base + path, { ...opt, headers: { 'content-type': 'application/json', ...(token ? { authorization: 'Bearer ' + token } : {}) } });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401 && token) { token = null; clearTok(); showLogin(); }
+  return j;
+}
+async function finishAppLink() {
+  const q = new URLSearchParams(location.search); const sig = q.get('signature'), sess = q.get('session'), id = q.get('coreID');
+  if (!sig || !sess || !id) return false;
+  history.replaceState({}, '', location.pathname + location.hash);
+  await fetch('https://mcp.coredrop.fun/quest/login-callback', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ signature: sig, session: sess, coreID: id }) }).catch(() => {});
+  const s = await (await fetch(Q + '/login/' + sess)).json().catch(() => ({}));
+  if (s.status === 'ok') { setTok(s.token); token = s.token; return true; }
+  return false;
+}
+function showLogin() { $('loginBox').classList.remove('hidden'); $('joinBox').classList.add('hidden'); $('me').classList.add('hidden'); $('logout').classList.add('hidden'); }
+let loginPoll;
+$('login').onclick = async () => {
+  const r = await call(Q, '/login?return=' + encodeURIComponent(location.origin + location.pathname), { method: 'POST' });
+  if (!r.session) return;
+  $('loginQr').classList.remove('hidden'); $('loginQr').querySelector('.qr').innerHTML = r.qr; $('loginOpen').href = r.app || r.corepass; $('loginOpen').classList.toggle('hidden', !isPhone);
+  if (isPhone) location.href = r.app || r.corepass;
+  clearInterval(loginPoll);
+  loginPoll = setInterval(async () => {
+    const s = await call(Q, '/login/' + r.session);
+    if (s.status === 'ok') { clearInterval(loginPoll); token = s.token; setTok(token); load(); }
+    else if (s.status === 'expired') { clearInterval(loginPoll); $('loginState').textContent = 'Login expired, try again.'; }
+  }, 3000);
+};
+$('logout').onclick = async () => { await call(Q, '/logout', { method: 'POST' }); token = null; clearTok(); showLogin(); };
+
+// ---------- shield ----------
+(function shield() {
+  const s = $('shield'); const ns = 'http://www.w3.org/2000/svg';
+  const outline = 'M100 6 L190 30 L184 120 Q170 190 100 224 Q30 190 16 120 L10 30 Z';
+  const bg = document.createElementNS(ns, 'path'); bg.setAttribute('d', outline); bg.setAttribute('fill', '#0b0b0c'); bg.setAttribute('stroke', '#facc15'); bg.setAttribute('stroke-width', '4'); s.append(bg);
+  // 10 wedges around the centre, clipped to the shield
+  const clip = document.createElementNS(ns, 'clipPath'); clip.id = 'sc'; const cp = document.createElementNS(ns, 'path'); cp.setAttribute('d', outline); clip.append(cp); s.append(clip);
+  const g = document.createElementNS(ns, 'g'); g.setAttribute('clip-path', 'url(#sc)'); s.append(g);
+  const cx = 100, cy = 112, R1 = 54, R2 = 160;
+  for (let i = 0; i < 10; i++) {
+    const a0 = (-90 + i * 36 + 1.6) * Math.PI / 180, a1 = (-90 + (i + 1) * 36 - 1.6) * Math.PI / 180;
+    const p = (r, a) => (cx + r * Math.cos(a)).toFixed(1) + ' ' + (cy + r * Math.sin(a)).toFixed(1);
+    const w = document.createElementNS(ns, 'path');
+    w.setAttribute('d', `M${p(R1, a0)} L${p(R2, a0)} A${R2} ${R2} 0 0 1 ${p(R2, a1)} L${p(R1, a1)} A${R1} ${R1} 0 0 0 ${p(R1, a0)} Z`);
+    w.setAttribute('fill', '#27272a'); w.classList.add('seg'); w.dataset.i = i; g.append(w);
+  }
+  const hub = document.createElementNS(ns, 'circle'); hub.setAttribute('cx', cx); hub.setAttribute('cy', cy); hub.setAttribute('r', R1 - 4); hub.setAttribute('fill', '#050505'); hub.setAttribute('stroke', '#facc15'); hub.setAttribute('stroke-opacity', '.4'); s.append(hub);
+})();
+let shown = -1;
+function setShield(n) {
+  document.querySelectorAll('.seg').forEach((w) => { const i = +w.dataset.i; w.classList.toggle('on', i < n); if (shown >= 0 && i >= shown && i < n) { w.classList.remove('new'); void w.getBBox(); w.classList.add('new'); } });
+  $('count').textContent = n; shown = n;
+}
+
+// ---------- chests ----------
+const TIER = {
+  bronze: { name: 'Bronze', c1: '#b8692e', c2: '#6b3a17', glow: 'rgba(205,127,50,.8)' },
+  silver: { name: 'Silver', c1: '#d4d4d8', c2: '#71717a', glow: 'rgba(226,232,240,.8)' },
+  gold: { name: 'Gold', c1: '#facc15', c2: '#a16207', glow: 'rgba(250,204,21,.9)' },
+  legendary: { name: 'Legendary', c1: '#fff7c2', c2: '#facc15', glow: 'rgba(255,255,255,.95)' },
+};
+function chestSvg(t) {
+  const T = TIER[t];
+  return `<svg viewBox="0 0 120 110">
+  <g class="rays"><g opacity=".55">${Array.from({ length: 12 }, (_, i) => `<polygon points="60,52 ${60 + 70 * Math.cos((i * 30 - 4) * Math.PI / 180)},${52 + 70 * Math.sin((i * 30 - 4) * Math.PI / 180)} ${60 + 70 * Math.cos((i * 30 + 4) * Math.PI / 180)},${52 + 70 * Math.sin((i * 30 + 4) * Math.PI / 180)}" fill="${T.c1}"/>`).join('')}</g></g>
+  <rect x="14" y="52" width="92" height="50" rx="6" fill="#111" stroke="${T.c1}" stroke-width="3"/>
+  <rect x="14" y="62" width="92" height="6" fill="${T.c2}"/><rect x="26" y="52" width="8" height="50" fill="${T.c2}"/><rect x="86" y="52" width="8" height="50" fill="${T.c2}"/>
+  <g class="lid"><path d="M12 54 Q12 22 60 20 Q108 22 108 54 Z" fill="#161616" stroke="${T.c1}" stroke-width="3"/><path d="M26 52 Q28 28 34 25 L34 52Z M86 52 L86 25 Q92 28 94 52Z" fill="${T.c2}"/></g>
+  <polygon points="52,52 68,52 72,60 68,70 52,70 48,60" fill="${T.c1}"/><rect x="58" y="57" width="4" height="8" fill="#111"/>
+</svg>`;
+}
+function renderChests(s) {
+  const box = $('chests'); box.textContent = '';
+  for (const c of s.chests) {
+    const T = TIER[c.tier];
+    const w = el('div', 'flex flex-col items-center text-center');
+    const ch = el('div', 'chest w-full max-w-[150px]'); ch.style.setProperty('--glow', T.glow); ch.innerHTML = chestSvg(c.tier);
+    const name = el('p', 'cz font-bold mt-1 text-sm sm:text-base', tr(T.name)); name.style.color = T.c1;
+    const sub = el('p', 'text-[11px] text-zinc-400 min-h-[2.2em]');
+    const amt = el('p', 'cz text-xl sm:text-2xl font-black min-h-[1.6em]');
+    if (c.opened) { ch.classList.add('open'); amt.textContent = '+' + fmt(c.opened.amount); amt.style.color = T.c1; sub.textContent = tr('opened'); }
+    else if (c.ready && s.potToday) { ch.classList.add('ready'); sub.textContent = tr('Tap to open'); ch.onclick = () => openChest(c, ch, amt, sub, T); }
+    else { ch.classList.add('locked'); sub.textContent = c.ready ? '' : tr('{n} more raids', { n: c.at - s.raids.length }); }
+    w.append(ch, name, sub, amt); box.append(w);
+  }
+  $('vault').classList.toggle('hidden', s.potToday || s.chests.every((c) => c.opened || !c.ready));
+}
+let opening = false;
+async function openChest(c, ch, amt, sub, T) {
+  if (opening) return; opening = true;
+  ch.classList.remove('ready'); ch.classList.add('shake'); sub.textContent = '';
+  const [r] = await Promise.all([call(R, '/open', { method: 'POST', body: JSON.stringify({ tier: c.id }) }), new Promise((ok) => setTimeout(ok, 1300))]);
+  ch.classList.remove('shake');
+  if (r.error) { toast(r.error, true); opening = false; ch.classList.add('ready'); return; }
+  ch.classList.add('open');
+  const v = r.opened.amount, big = v >= 1000;
+  const rect = ch.getBoundingClientRect(); burst(rect.left + rect.width / 2, rect.top + rect.height * .45, T.c1, big ? 160 : 70);
+  if (v >= 3000) flash(T.c1);
+  // count up
+  const t0 = performance.now(), dur = big ? 1600 : 900; amt.style.color = T.c1; amt.classList.add('win');
+  (function step(t) { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); amt.textContent = '+' + fmt(Math.round(v * e)); if (k < 1) requestAnimationFrame(step); })(t0);
+  sub.textContent = 'dOckie';
+  setTimeout(() => { ME = r; render(r, true); opening = false; }, dur + 900);
+}
+
+// ---------- particles ----------
+const cv = $('fx'), cx2 = cv.getContext('2d'); let P = [];
+const size = () => { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; }; size(); addEventListener('resize', size);
+function burst(x, y, col, n) {
+  for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (Math.random() - .5) * 2.4, sp = 4 + Math.random() * 10; P.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 3 + Math.random() * 5, life: 1, col: Math.random() < .25 ? '#fff' : col, rot: Math.random() * 6, coin: Math.random() < .6 }); }
+  if (P.length === n) requestAnimationFrame(tick);
+}
+function tick() {
+  const d = devicePixelRatio; cx2.clearRect(0, 0, cv.width, cv.height);
+  for (const p of P) { p.x += p.vx; p.y += p.vy; p.vy += .32; p.vx *= .985; p.life -= .012; p.rot += .2;
+    cx2.globalAlpha = Math.max(0, p.life); cx2.fillStyle = p.col;
+    if (p.coin) { cx2.beginPath(); cx2.ellipse(p.x * d, p.y * d, p.r * d * Math.abs(Math.cos(p.rot)) + 1, p.r * d, 0, 0, 7); cx2.fill(); }
+    else cx2.fillRect(p.x * d, p.y * d, p.r * d * .6, p.r * d * .6); }
+  P = P.filter((p) => p.life > 0 && p.y < innerHeight + 40);
+  if (P.length) requestAnimationFrame(tick); else cx2.clearRect(0, 0, cv.width, cv.height);
+}
+function flash(col) { const f = el('div', 'fixed inset-0 z-40 pointer-events-none'); f.style.background = `radial-gradient(circle, ${col}55, transparent 70%)`; f.style.transition = 'opacity .9s'; document.body.append(f); requestAnimationFrame(() => setTimeout(() => { f.style.opacity = 0; setTimeout(() => f.remove(), 1000); }, 120)); }
+function toast(msg, bad) { const t = el('div', 'toast rounded-xl px-4 py-2.5 text-sm font-semibold shadow-xl ' + (bad ? 'bg-red-950 text-red-200 border border-red-800' : 'bg-volt text-black'), msg); $('toasts').append(t); setTimeout(() => t.remove(), 4600); }
+
+// ---------- odds ----------
+async function odds() {
+  const s = ME || (await fetch(R + '/me').then((r) => r.json()).catch(() => ({})));
+  const O = s.odds || { bronze: { at: 3, table: [[50, 45], [100, 35], [250, 15], [500, 5]], ev: 120 }, silver: { at: 6, table: [[100, 40], [250, 35], [500, 18], [1000, 7]], ev: 288 }, gold: { at: 10, table: [[200, 40], [500, 32], [1000, 18], [3000, 7], [10000, 3]], ev: 930 }, legendary: { at: 10, table: [[500, 35], [1000, 32], [2500, 20], [5000, 9], [10000, 4]], ev: 1845 } };
+  const box = $('odds'); box.textContent = '';
+  for (const k of ['bronze', 'silver', 'gold', 'legendary']) {
+    const o = O[k], T = TIER[k]; const d = el('div');
+    const h = el('div', 'flex items-baseline justify-between'); const n = el('p', 'cz font-bold', tr(T.name)); n.style.color = T.c1;
+    h.append(n, el('p', 'text-[11px] text-zinc-500', k === 'legendary' ? tr('Gold, all specials done') : tr('after {n} raids', { n: o.at })));
+    const row = el('div', 'mt-1 flex rounded-lg overflow-hidden h-6 text-[10px] font-bold');
+    o.table.forEach(([v, p], i) => { const c = el('div', 'flex items-center justify-center whitespace-nowrap overflow-hidden', p >= 15 ? fmt(v) : ''); c.style.width = p + '%'; c.style.background = T.c1; c.style.opacity = .35 + .65 * (i / (o.table.length - 1)); c.style.color = '#000'; c.title = fmt(v) + ' dOckie: ' + p + ' %'; row.append(c); });
+    const leg = el('p', 'text-[11px] text-zinc-400 mt-1', o.table.map(([v, p]) => fmt(v) + ' (' + p + ' %)').join(' · ') + ' — ' + tr('average {v}', { v: fmt(o.ev ?? Math.round(o.table.reduce((a, [v, p]) => a + v * p / 100, 0))) }));
+    d.append(h, row, leg); box.append(d);
+  }
+}
+
+// ---------- page ----------
+const HOLD = { review: 'checked by hand', admin: 'checked by hand', blocked: 'blocked', deleted_posts: 'deleted raids found: checked by hand', wallet_low: 'prize wallet is being refilled' };
+function composeText() {
+  const de = LANG === 'de';
+  const ideas = de
+    ? ['Was mir an Core Blockchain gefällt: ', 'Heute auf CalloutCore getippt: ', 'Mein Tipp für Core diese Woche: ', 'Warum ich dOckie halte: ']
+    : ['What I like about Core Blockchain: ', 'Made my call on CalloutCore today: ', 'My Core take this week: ', 'Why I hold dOckie: '];
+  return ideas[Math.floor(Math.random() * ideas.length)] + '\n\n#CoreRaiders ' + (de ? '#Anzeige' : '#ad') + ' coredrop.fun';
+}
+function render(s, quiet) {
+  $('loginBox').classList.add('hidden'); $('logout').classList.remove('hidden');
+  if (!s.joined) {
+    $('me').classList.add('hidden'); $('joinBox').classList.remove('hidden');
+    $('joinLic').classList.toggle('hidden', !s.licenseX); $('joinPost').classList.toggle('hidden', !!s.licenseX);
+    if (s.licenseX) $('licHandle').textContent = '@' + s.licenseX;
+    $('myCode').textContent = s.code;
+    $('joinIntent').href = 'https://x.com/intent/post?text=' + encodeURIComponent((LANG === 'de' ? 'Ich trete den Core Raiders bei. ⚔ ' : 'Joining the Core Raiders. ⚔ ') + s.code + ' #CoreRaiders coredrop.fun');
+    return;
+  }
+  $('joinBox').classList.add('hidden'); $('me').classList.remove('hidden');
+  $('handle').textContent = '@' + s.handle; $('streak').textContent = s.streak;
+  setShield(s.raids.length);
+  $('compose').href = 'https://x.com/intent/post?text=' + encodeURIComponent(composeText());
+  const sp = $('specials'); sp.textContent = '';
+  for (const x of s.specials) { const r = el('div', 'flex items-center gap-2 text-sm ' + (x.done ? 'text-volt' : 'text-zinc-300')); r.append(el('span', 'w-5 text-center', x.done ? '✓' : x.icon), el('span', x.done ? 'line-through decoration-volt/50' : '', LANG === 'de' ? x.de : x.en)); sp.append(r); }
+  $('legendHint').classList.toggle('text-volt', s.legendary);
+  $('raidGo').disabled = s.raids.length >= s.perDay; $('raidLink').disabled = s.raids.length >= s.perDay;
+  if (!opening) renderChests(s);
+  $('credited').textContent = fmt(s.credited); $('paid').textContent = fmt(s.paid);
+  $('hold').textContent = s.hold ? tr(HOLD[s.hold] || s.hold) : tr(s.credited > s.paid ? 'waiting for Monday' : 'Every Monday to your CorePass');
+}
+$('raidGo').onclick = async () => {
+  const link = $('raidLink').value.trim(); if (!link) return;
+  $('raidGo').disabled = true; $('raidMsg').className = 'text-sm mt-2 min-h-[1.25rem] text-zinc-400'; $('raidMsg').textContent = tr('Checking your post on X…');
+  const r = await call(R, '/raid', { method: 'POST', body: JSON.stringify({ link }) });
+  $('raidGo').disabled = false;
+  if (r.error) { let m = r.error; if (LANG === 'de') for (const k in ERR_DE) if (m.includes(k)) m = m.replace(k, ERR_DE[k]); $('raidMsg').className = 'text-sm mt-2 min-h-[1.25rem] text-red-400'; $('raidMsg').textContent = m; return; }
+  $('raidLink').value = ''; $('raidMsg').className = 'text-sm mt-2 min-h-[1.25rem] text-volt';
+  $('raidMsg').textContent = tr(r.added?.special ? '✓ Raid counted, special mission done!' : '✓ Raid counted!');
+  const box = $('shield').getBoundingClientRect(); burst(box.left + box.width / 2, box.top + box.height / 2, '#facc15', 40);
+  ME = r; render(r); board();
+};
+$('raidLink').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('raidGo').click(); });
+async function join(link) {
+  $('joinErr').textContent = '';
+  const r = await call(R, '/join', { method: 'POST', body: JSON.stringify(link ? { link } : {}) });
+  if (r.error) { $('joinErr').textContent = r.error; return; }
+  const m = await call(R, '/me'); ME = m; render(m); burst(innerWidth / 2, innerHeight / 3, '#facc15', 120); board();
+}
+$('joinNow').onclick = () => join(); $('joinGo').onclick = () => join($('joinLink').value.trim());
+
+async function board() {
+  const b = await fetch(R + '/board').then((r) => r.json()).catch(() => null); if (!b) return;
+  $('total').textContent = b.raiders; const box = $('board'); box.textContent = '';
+  if (!b.today.length) box.append(el('p', 'text-zinc-500', tr('Nobody yet. Be the first raider today.')));
+  for (const x of b.today) { const c = el('span', 'rounded-full border px-3 py-1 ' + (x.raids >= 10 ? 'border-volt text-volt' : 'border-zinc-700 text-zinc-300')); c.textContent = '@' + x.handle + ' · ' + x.raids + '/10'; box.append(c); }
+}
+// countdown to midnight Berlin
+function nextReset() { const now = new Date(); const b = new Date(now.toLocaleString('en-US', { timeZone: 'Europe/Berlin' })); const m = new Date(b); m.setHours(24, 0, 0, 0); return now.getTime() + (m - b); }
+let resetAt = nextReset();
+setInterval(() => { let s = Math.max(0, Math.round((resetAt - Date.now()) / 1000)); if (!s) { resetAt = nextReset(); shown = -1; load(); } $('reset').textContent = String(Math.floor(s / 3600)).padStart(2, '0') + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }, 1000);
+
+async function load() {
+  if (!token) { showLogin(); return; }
+  const s = await call(R, '/me'); if (s.error) { if (token) toast(s.error, true); return; }
+  ME = s; render(s); odds();
+}
+applyLang(); odds(); board();
+finishAppLink().then(() => { token = getTok(); load(); });
+</script>
+</body>
+</html>
