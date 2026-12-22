@@ -523,8 +523,8 @@ const MEMES = ['m9', 'm8', 'm7', 'm6', 'm5', 'm4', 'm3', 'm2', 'm1'];
 const memeBase = location.hostname.startsWith('raiders.') ? '/memes/' : 'memes/';
 for (const m of MEMES) {
   const a = el('a', 'group relative block rounded-xl overflow-hidden border border-zinc-800 hover:border-volt/60');
-  a.href = memeBase + m + '.jpg'; a.download = 'core-raiders-' + m + '.jpg';
-  const img = el('img', 'w-full aspect-square object-cover transition group-hover:scale-[1.03]'); img.src = memeBase + m + '.jpg'; img.alt = ''; img.loading = 'lazy';
+  a.href = memeBase + m + '.jpg?v=2'; a.download = 'core-raiders-' + m + '.jpg';
+  const img = el('img', 'w-full aspect-square object-cover transition group-hover:scale-[1.03]'); img.src = memeBase + m + '.jpg?v=2'; img.alt = ''; img.loading = 'lazy';
   a.append(img, el('span', 'absolute right-2 bottom-2 rounded-lg bg-black/70 text-volt text-xs font-bold px-2 py-1', '⬇'));
   $('ammo').append(a);
 }
