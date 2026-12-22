@@ -521,13 +521,32 @@ $('ttGo').onclick = async () => {
 // ---------- ammunition: memes for raids (raiders/memes/mN.jpg, newest first) ----------
 const MEMES = ['m12', 'm11', 'm10', 'm9', 'm8', 'm7', 'm6', 'm5', 'm4', 'm3', 'm2', 'm1'];
 const memeBase = location.hostname.startsWith('raiders.') ? '/memes/' : 'memes/';
-for (const m of MEMES) {
-  const a = el('a', 'group relative block rounded-xl overflow-hidden border border-zinc-800 hover:border-volt/60');
-  a.href = memeBase + m + '.jpg?v=3'; a.download = 'core-raiders-' + m + '.jpg';
-  const img = el('img', 'w-full aspect-square object-cover transition group-hover:scale-[1.03]'); img.src = memeBase + m + '.jpg?v=3'; img.alt = ''; img.loading = 'lazy';
-  a.append(img, el('span', 'absolute right-2 bottom-2 rounded-lg bg-black/70 text-volt text-xs font-bold px-2 py-1', '⬇'));
-  $('ammo').append(a);
-}
+const memeUrl = (m) => memeBase + m + '.jpg?v=3';
+MEMES.forEach((m, k) => {
+  const tile = el('div', 'group relative rounded-xl overflow-hidden border border-zinc-800 hover:border-volt/60 cursor-zoom-in');
+  const img = el('img', 'w-full aspect-square object-cover transition group-hover:scale-[1.03]'); img.src = memeUrl(m); img.alt = ''; img.loading = 'lazy';
+  tile.onclick = () => lbOpen(k);
+  const dl = el('a', 'absolute right-2 bottom-2 rounded-lg bg-black/70 text-volt text-xs font-bold px-2 py-1 hover:bg-black', '⬇'); dl.href = memeUrl(m); dl.download = 'core-raiders-' + m + '.jpg'; dl.onclick = (e) => e.stopPropagation();
+  tile.append(img, dl); $('ammo').append(tile);
+});
+// lightbox: click a meme to see it large, arrows / swipe to browse, Esc or tap outside to close
+let lbI = 0;
+const lb = el('div', 'fixed inset-0 z-50 hidden items-center justify-center bg-black/90 p-3');
+const lbImg = el('img', 'max-h-[86vh] max-w-full rounded-xl shadow-2xl select-none');
+const lbBar = el('div', 'absolute bottom-4 left-0 right-0 flex justify-center gap-2');
+const lbBtn = (t, f) => { const b = el('button', 'rounded-xl bg-zinc-900/90 border border-zinc-700 text-zinc-100 font-bold px-4 py-2.5 hover:border-volt', t); b.onclick = (e) => { e.stopPropagation(); f(); }; return b; };
+const lbDl = el('a', 'rounded-xl bg-volt text-black font-bold px-4 py-2.5', '⬇');
+lbDl.onclick = (e) => e.stopPropagation();
+lbBar.append(lbBtn('‹', () => lbShow(lbI - 1)), lbDl, lbBtn('›', () => lbShow(lbI + 1)), lbBtn('✕', lbClose));
+lb.append(lbImg, lbBar); document.body.append(lb);
+lbImg.onclick = (e) => e.stopPropagation();
+lb.onclick = lbClose;
+function lbShow(k) { lbI = (k + MEMES.length) % MEMES.length; const u = memeUrl(MEMES[lbI]); lbImg.src = u; lbDl.href = u; lbDl.download = 'core-raiders-' + MEMES[lbI] + '.jpg'; }
+function lbOpen(k) { lbShow(k); lb.classList.remove('hidden'); lb.classList.add('flex'); document.body.style.overflow = 'hidden'; }
+function lbClose() { lb.classList.add('hidden'); lb.classList.remove('flex'); document.body.style.overflow = ''; }
+addEventListener('keydown', (e) => { if (lb.classList.contains('hidden')) return; if (e.key === 'Escape') lbClose(); else if (e.key === 'ArrowLeft') lbShow(lbI - 1); else if (e.key === 'ArrowRight') lbShow(lbI + 1); });
+let lbX = null; lb.addEventListener('touchstart', (e) => { lbX = e.touches[0].clientX; }, { passive: true });
+lb.addEventListener('touchend', (e) => { if (lbX == null) return; const d = e.changedTouches[0].clientX - lbX; lbX = null; if (Math.abs(d) > 50) lbShow(lbI + (d < 0 ? 1 : -1)); });
 $('raidLink').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('raidGo').click(); });
 async function join(link) {
   $('joinErr').textContent = '';
