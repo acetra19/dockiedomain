@@ -46,6 +46,8 @@
     .tt-note { box-shadow: 3px 3px 0 #22d3ee, -3px -3px 0 #e879f9; animation: wobble 4s ease-in-out infinite; }
     #tt.done { border-color: rgba(250,204,21,.6); } #tt.done .tt-glow { display: none; }
     @media (prefers-reduced-motion: reduce) { .tt-glow, .tt-note, .tt-pop.show { animation: none; } }
+    .tgt .victory { background: linear-gradient(135deg, #fde68a, #facc15 45%, #b45309); color: #1a1206; box-shadow: 0 0 18px rgba(250,204,21,.55); animation: vshine 2.4s ease-in-out infinite; letter-spacing: .08em; }
+    @keyframes vshine { 0%, 100% { box-shadow: 0 0 10px rgba(250,204,21,.4); } 50% { box-shadow: 0 0 26px rgba(250,204,21,.85); } }
     .tgt-ring { animation: spin 9s linear infinite; transform-origin: 50% 50%; }
     .tgt-ping { animation: tping 1.8s ease-out infinite; }
     @keyframes tping { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.7); opacity: 0; } }
@@ -474,6 +476,7 @@ function render(s, quiet) {
   $('tgtName').textContent = (T.name && T.name !== th ? T.name + ' ' : '') + '@' + th;
   $('tgtInfo').textContent = tr(T.hit ? 'Target hit! +{b} $dOckie bonus.' : 'Find a fitting post of theirs and raid it with something valuable: reply or quote with #CoreRaiders. No spam. +{b} $dOckie bonus.', { b: fmt(T.bonus || 0) });
   $('tgtHit').classList.toggle('hidden', !T.hit); $('tgtGo').href = 'https://x.com/' + encodeURIComponent(th);
+  $('tgtGo').textContent = T.hit ? '🏆 VICTORY' : '🎯 Raid'; $('tgtGo').classList.toggle('victory', !!T.hit);
   $('replyInfo').textContent = tr("Replies under other people's posts today: {n}/{m} (the target does not count)", { n: s.replies || 0, m: s.replyMax || 3 });
   const sp = $('specials'); sp.textContent = '';
   for (const x of s.specials) { const r = el('div', 'flex items-center gap-2 text-sm ' + (x.done ? 'text-volt' : 'text-zinc-300')); r.append(el('span', 'w-5 text-center', x.done ? '✓' : x.icon), el('span', x.done ? 'line-through decoration-volt/50' : '', x[LANG] || x.en)); sp.append(r); }
