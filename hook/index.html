@@ -315,7 +315,7 @@ function renderUI() {
 function shareRun() {
   const r = result; if (!r || r.time == null) return;
   const text = tr(r.dayBest ? 'Best of the day in dOckie Hook: {t} 🪝👑 Can you beat it? $DOCKIE' : r.place ? 'New personal best in dOckie Hook: {t} 🪝 Place #{p} today. Can you beat it? $DOCKIE' : 'New personal best in dOckie Hook: {t} 🪝 Can you beat it? $DOCKIE', { t: fmt(r.time), p: r.place });
-  window.open('https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent('https://dockie.coredrop.fun/hook/'), '_blank', 'noopener');
+  window.open('https://x.com/intent/post?text=' + encodeURIComponent(text + ' #CoreRaiders') + '&url=' + encodeURIComponent('https://dockie.coredrop.fun/hook/'), '_blank', 'noopener');   // ready for the Raiders special 'hooktime'
 }
 
 // ---------- board & prizes ----------
